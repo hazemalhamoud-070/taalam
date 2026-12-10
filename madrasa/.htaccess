@@ -1,0 +1,80 @@
+# مدرسة الطريق — Apache / LiteSpeed (Hostinger public_html) config. Owner: SECURITY.
+# Works on Apache 2.4 and on Hostinger's LiteSpeed (which reads .htaccess). Every block is
+# wrapped in <IfModule> so a missing module never causes a 500 error. See docs/SECURITY.md.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+ServerSignature Off
+AddDefaultCharset utf-8
+
+# ---------- MIME types (needed because of X-Content-Type-Options: nosniff) ----------
+<IfModule mod_mime.c>
+  AddType text/javascript .js .mjs
+  AddType text/css .css
+  AddType application/manifest+json .webmanifest
+  AddType image/svg+xml .svg
+  AddType image/png .png
+  AddType image/x-icon .ico
+  AddType font/woff2 .woff2
+  AddType application/json .json
+  AddCharset utf-8 .html .js .mjs .css .webmanifest .json .svg
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # ---------- force HTTPS (also behind Hostinger's proxy / CDN) ----------
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # ---------- never serve private / development files ----------
+  # dotfiles and dot-folders (.git, .env, .htaccess, .github …) except /.well-known/ (SSL checks)
+  RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+  # development folders (legacy/ still holds the old claude.ai-only Notion module)
+  RewriteRule ^(legacy|docs|tests|deploy|tools|node_modules|test-results|playwright-report)(/|$) - [F,L]
+  # project / package files and editor leftovers
+  RewriteRule (^|/)(package(-lock)?\.json|npm-shrinkwrap\.json|[^/]*\.(md|mjs|log|sh|bak|old|orig|swp|tmp|zip|tar|gz))$ - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # ---------- security headers ----------
+  # script-src has no 'unsafe-inline' and no 'unsafe-eval': only our own files run.
+  # style-src needs 'unsafe-inline' for style="" attributes (progress-bar widths etc.) the views render.
+  # img-src needs data: for the small SVG icons inside css/app.css.
+  # connect-src lists the font hosts because the service worker fetches and caches them.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; child-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  # HSTS, 1 year (browsers ignore it on plain HTTP). Add "; includeSubDomains" once every subdomain has HTTPS.
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+
+  # ---------- caching ----------
+  # File names are not fingerprinted, so code and the app shell are revalidated every time
+  # (cheap 304s via ETag); the service worker is what keeps the app fast and offline.
+  <FilesMatch "\.(html|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(js|mjs|css|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "^sw\.js$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+  # images, icons and fonts change rarely: long cache
+  <FilesMatch "\.(png|jpe?g|webp|avif|gif|svg|ico|woff2?)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+
+# ---------- compression ----------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>
