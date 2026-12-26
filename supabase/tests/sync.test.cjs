@@ -1,17 +1,18 @@
 /* node supabase/tests/sync.test.cjs   Progress merge and sync against a mock client: two devices, one account. No network. */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-const src = fs.readFileSync(path.join(__dirname, '../../brand/auth.js'), 'utf8'), DAY = 864e5, NOW = Date.now();
+const src = fs.readFileSync(process.env.AUTH_JS || path.join(__dirname, '../../brand/auth.js'), 'utf8'), DAY = 864e5, NOW = Date.now();
 const copy = o => o === undefined ? o : JSON.parse(JSON.stringify(o)), tick = (n = 30) => new Promise(r => setTimeout(r, n));
 const ymd = (n, pad) => { const d = new Date(NOW - n * DAY); return pad ? d.toISOString().slice(0, 10) : d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate(); };
 const UA = '00000000-0000-4000-8000-00000000000a', UB = '00000000-0000-4000-8000-00000000000b';
 
-function server() { return { progress: [], consents: [], fail: false, beforeWrite: null, writes: 0 }; }
+function server() { return { progress: [], consents: [], fail: false, reads: 0, beforeWrite: null, writes: 0 }; }
 function client(db, uid) {
   let cb = null;
   const from = table => {
     const q = { f: [], op: 'select' };
     const run = async () => {
-      if (db.fail) return { data: null, error: { message: 'Failed to fetch', status: 0 } };
+      if (q.op === 'select') db.reads++;
+      if (db.fail) return db.fail === true ? { data: null, status: 0, error: { message: 'Failed to fetch' } } : { data: null, status: db.fail, error: { message: 'x', code: 'x' } };
       const mine = r => r.user_id === uid && q.f.every(([k, v]) => r[k] === v);
       if (q.op === 'insert') { db.writes++; const r = Object.assign({ user_id: uid, rev: 1, generation: 0 }, copy(q.v)); assert.equal(r.user_id, uid);
         if (table === 'progress') { if (db.progress.some(x => x.user_id === uid && x.section === r.section)) return { error: { code: '23505' } }; assert(JSON.stringify(r.data).length <= 262144); }
@@ -24,16 +25,41 @@ function client(db, uid) {
     const api = { select: () => api, eq: (k, v) => (q.f.push([k, v]), api), order: () => api, limit: () => api, maybeSingle: () => (q.one = 1, api), insert: v => (q.op = 'insert', q.v = v, api), update: v => (q.op = 'update', q.v = v, api), then: (a, b) => run().then(a, b) };
     return api;
   };
-  return { from, auth: { onAuthStateChange: f => { cb = f; }, getSession: async () => ({ data: {} }) }, signIn: () => cb('SIGNED_IN', { user: { id: uid, email: 'x@example.com' } }), signOut: () => cb('SIGNED_OUT', null) };
+  /* like the real client: 'local' forgets the session first and only then tells the server; 'global' keeps it when the server cannot be reached */
+  const signOut = async ({ scope }) => { const error = db.fail ? { message: 'Failed to fetch', status: 0 } : null; if (scope === 'local' || !error) cb('SIGNED_OUT', null); await tick(1); return { error }; };
+  return { from, auth: { signOut, getUserIdentities: async () => ({ data: { identities: [] } }), onAuthStateChange: f => { cb = f; }, getSession: async () => ({ data: {} }) }, as: id => { uid = id; }, signIn: () => cb('SIGNED_IN', { user: { id: uid, email: 'x@example.com' } }), signOut: () => cb('SIGNED_OUT', null) };
+}
+/* as much of a page as the account sheet needs */
+function dom() {
+  const all = e => e.kids.flatMap(k => typeof k === 'string' ? [] : [k, ...all(k)]);
+  class El {
+    constructor(tag) { Object.assign(this, { tag, kids: [], on: {}, at: {}, up: null, className: '', open: false, style: {} }); }
+    get textContent() { return this.kids.map(k => typeof k === 'string' ? k : k.textContent).join(''); } set textContent(v) { this.kids = v ? [String(v)] : []; }
+    get childNodes() { return this.kids; } get firstChild() { return this.kids[0]; } get isConnected() { return this === body || !!this.up && this.up.isConnected; }
+    append(...a) { a.forEach(k => { if (k === '') return; if (typeof k !== 'string') k.up = this; this.kids.push(k); }); } appendChild(k) { this.append(k); return k; }
+    replaceChildren(...a) { this.kids.forEach(k => { if (typeof k !== 'string') k.up = null; }); this.kids = []; this.append(...a); }
+    remove() { if (this.up) { this.up.kids = this.up.kids.filter(k => k !== this); this.up = null; } }
+    setAttribute(k, v) { this.at[k] = String(v); } getAttribute(k) { return k in this.at ? this.at[k] : null; } removeAttribute(k) { delete this.at[k]; }
+    addEventListener(k, f) { (this.on[k] = this.on[k] || []).push(f); } click() { (this.on.click || []).forEach(f => f({ target: this })); }
+    showModal() { this.open = true; } close() { this.open = false; } focus() {} scrollIntoView() {} querySelector() { return null; }
+  }
+  const body = new El('body'), sheet = () => body.kids[body.kids.length - 1];
+  return { body, createElement: t => new El(t), text: () => sheet() ? sheet().textContent : '', title: () => sheet() ? all(sheet()).find(e => e.tag === 'h2').textContent : '',
+    press: async (label, wait = 60) => { const b = all(sheet()).find(e => e.tag === 'button' && e.textContent === label); assert(b, 'no button ' + label + ' in: ' + sheet().textContent); b.click(); await tick(wait); },
+    shut: async () => { all(sheet()).find(e => e.className === 'ma-x').click(); await tick(60); } };
 }
 function device(store, page, shared) {
   const m = shared || new Map(Object.entries(store || {}).map(([k, v]) => [k, JSON.stringify(v)]));
   const ls = () => ({ getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) });
   const win = { MTConsent: { TERMS: '2026-12-26', termsAccepted: () => true, record: () => ({ terms: null, analytics: null }), granted: () => false, connect() {}, onChange() {}, track() { return false; }, forget() {} }, addEventListener() {} };
-  const ctx = { window: win, document: { currentScript: { src: 'https://x.test/taalam/brand/auth.js' }, documentElement: { lang: 'ar' }, visibilityState: 'visible', addEventListener() {} },
-    location: { href: 'https://x.test/taalam/' + (page === undefined ? 'kalimat/' : page), hash: '', reload() { win.reloaded = (win.reloaded || 0) + 1; } }, history: {}, navigator: { onLine: true }, localStorage: ls(), sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, URL, URLSearchParams, setTimeout, setInterval() {}, console, Date, Math, JSON };
+  const ui = dom(), clock = { add: 0, every: [] }, nav = { onLine: true };
+  class Clock extends Date { constructor(...a) { if (a.length) super(...a); else super(Clock.now()); } static now() { return Date.now() + clock.add; } }
+  const ctx = { window: win, document: { body: ui.body, createElement: ui.createElement, currentScript: { src: 'https://x.test/taalam/brand/auth.js' }, documentElement: { lang: 'ar' }, visibilityState: 'visible', addEventListener() {} },
+    location: { href: 'https://x.test/taalam/' + (page === undefined ? 'kalimat/' : page), hash: '', reload() { win.reloaded = (win.reloaded || 0) + 1; } }, history: {}, navigator: nav, localStorage: ls(), sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, URL, URLSearchParams, setTimeout, setInterval: (f, ms) => clock.every.push([f, ms]), console, Date: Clock, Math, JSON };
   vm.runInNewContext(src, ctx);
-  return { m, win, A: win.MTAuth, get: k => JSON.parse(m.get(k) || 'null'), put: (k, v) => m.set(k, JSON.stringify(v)), start: async c => { win.MTAuth.init({ client: c }); c.signIn(); await tick(); } };
+  /* let time pass in this browser */
+  const pass = async sec => { for (let i = 0; i < sec; i += 2) { clock.add += 2000; for (const [f, ms] of clock.every) if (ms === 2000) f(); await tick(8); } };
+  return { m, ui, nav, pass, win, A: win.MTAuth, get: k => JSON.parse(m.get(k) || 'null'), put: (k, v) => m.set(k, JSON.stringify(v)), start: async c => { win.MTAuth.init({ client: c }); c.signIn(); await tick(); } };
 }
 const L = 'nl-ar-a0-v1', G = 'nl-ar-games', D = 'rijbewijs-study-v1';
 const word = (b, seen, o) => Object.assign({ b, due: NOW, seen, wrong: 0, s: NOW - 5 * DAY }, o);
@@ -120,5 +146,63 @@ t('a reset while a sync is on its way still wins', async () => {
   const db = server(), a = device({ [L]: lang({ huis: word(2, 3) }) }); db.consents.push({ user_id: UA, type: 'terms', version: '2026-12-26' }); await a.start(client(db, UA));
   a.put(L, lang({ huis: word(3, 4) })); db.beforeWrite = () => { a.put(L, lang({})); a.A.resetProgress('lang'); };
   await a.A.syncNow(); await tick(); eq(a.get(L).w, {}); eq(db.progress.find(x => x.section === 'lang').data.w, {});
+});
+/* ---- signing out, automatic saving, two people on one device ---- */
+const OUT = 'تسجيل الخروج', AWAY = 'اخرج دون حفظ', RETRY = 'احفظ ثم اخرج', KEPT = 'mt-kept', X = 'nl-ar-a0-ui';
+const agreed = (...ids) => { const db = server(); ids.forEach(id => db.consents.push({ user_id: id, type: 'terms', version: '2026-12-26' })); return db; };
+const words = d => Object.keys(d ? d.w || d.data.w : {}).sort().join(), cloud = (db, id) => db.progress.find(x => x.section === 'lang' && x.user_id === id);
+for (const [why, code] of [['offline', true], ['server error', 500], ['session refused', 401]]) t('signing out with unsaved words stops and says so: ' + why, async () => {
+  const db = agreed(UA), c = client(db, UA), a = device({ [L]: lang({ huis: word(2, 3) }) }); await a.start(c); assert.equal(a.A.status().state, 'saved');
+  a.put(L, lang({ huis: word(2, 3), melk: word(1, 1) })); db.fail = code; a.A.open(); await a.ui.press(OUT);
+  assert(a.A.user(), 'still signed in'); assert(a.ui.title().includes('لم يُحفظ بعد'), a.ui.text()); assert(!a.ui.text().includes('تقدّمك باقٍ في حسابك'));
+  if (code !== 401) { db.fail = false; await a.ui.press(RETRY); assert.equal(a.A.user(), null); assert.equal(words(cloud(db, UA)), 'huis,melk'); assert(a.ui.text().includes('باقٍ في حسابك')); return; }
+  await a.ui.press('ادخل من جديد'); assert.equal(a.A.user(), null); db.fail = false; c.signIn(); await tick(60); assert.equal(words(cloud(db, UA)), 'huis,melk');
+});
+t('leaving with unsaved words: told the truth, kept for that account, uploaded later', async () => {
+  const db = agreed(UA, UB), c = client(db, UA), a = device({ [L]: lang({ huis: word(2, 3) }) }); await a.start(c);
+  a.put(L, lang({ huis: word(2, 3), melk: word(1, 1) })); db.fail = true; a.nav.onLine = false; a.A.open(); await a.ui.press(OUT); await a.ui.press(AWAY);
+  assert.equal(a.A.user(), null); assert(a.ui.title().includes('خرجت') && a.ui.text().includes('على هذا الجهاز فقط') && !a.ui.text().includes(OUT), a.ui.text());
+  db.fail = false; a.nav.onLine = true; c.as(UB); c.signIn(); await tick(60); assert.equal(words(a.get(L)), '', 'another person starts with their own'); assert.equal(words(cloud(db, UB)), '');
+  c.signOut(); c.as(UA); c.signIn(); await tick(60); assert.equal(words(a.get(L)), 'huis,melk'); assert.equal(words(cloud(db, UA)), 'huis,melk');
+});
+t('everything saved: signing out offline works and leaves no half-signed-out sheet', async () => {
+  const db = agreed(UA), a = device({ [L]: lang({ huis: word(2, 3) }) }); await a.start(client(db, UA)); db.fail = true; a.A.open(); await a.ui.press(OUT);
+  assert.equal(a.A.user(), null); assert(a.ui.title().includes('خرجت'), a.ui.text()); assert(a.ui.text().includes('باقٍ في حسابك'));
+});
+t('a session that ends by itself replaces the account sheet and names the unsaved words', async () => {
+  const db = agreed(UA), c = client(db, UA), a = device({ [L]: lang({ huis: word(2, 3) }) }); await a.start(c); a.A.open();
+  a.put(L, lang({ huis: word(2, 3), melk: word(1, 1) })); c.signOut(); await tick(); assert(a.ui.title().includes('لم تعد داخل حسابك'), a.ui.text()); assert(a.ui.text().includes('لم يصل إلى حسابك'));
+});
+t('new words are saved by themselves within seconds, with few requests, and the state is true', async () => {
+  const db = agreed(UA), a = device({ [L]: lang({ huis: word(2, 3) }) }); await a.start(client(db, UA)); await a.pass(20); const reads = db.reads, seen = []; a.A.onChange((u, s) => seen.push(s.state));
+  await a.pass(60); assert.equal(db.reads, reads, 'nothing new: no requests');
+  a.put(L, lang({ huis: word(2, 3), melk: word(1, 1) })); await a.pass(2); assert.notEqual(a.A.status().state, 'saved'); assert.equal(words(cloud(db, UA)), 'huis');
+  await a.pass(8); assert.equal(words(cloud(db, UA)), 'huis,melk'); assert.equal(a.A.status().state, 'saved'); eq(seen, ['unsaved', 'syncing', 'saved']);
+  const w0 = db.writes; for (let i = 0; i < 30; i++) { a.put(L, lang({ huis: word(2, 10 + i) })); await a.pass(4); } assert(db.writes - w0 >= 4 && db.writes - w0 <= 9, 'two minutes of answers: ' + (db.writes - w0) + ' saves');
+});
+t('without internet it says so, asks nothing, and saves when the server is back', async () => {
+  const db = agreed(UA), a = device({ [L]: lang({ huis: word(2, 3) }) }); await a.start(client(db, UA)); await a.pass(20); const reads = db.reads;
+  a.nav.onLine = false; db.fail = true; a.put(L, lang({ melk: word(1, 1) })); await a.pass(30); assert.equal(a.A.status().state, 'offline'); assert.equal(db.reads, reads);
+  a.nav.onLine = true; await a.pass(120); assert(db.reads - reads <= 4, 'does not hammer: ' + (db.reads - reads)); db.fail = false; await a.pass(300); assert.equal(words(cloud(db, UA)), 'huis,melk'); assert.equal(a.A.status().state, 'saved');
+});
+t('second person: closing every sheet mixes nothing, and the first gets everything back', async () => {
+  const db = agreed(UA, UB), c = client(db, UA), a = device({ [L]: lang({ huis: word(2, 3) }), [X]: { name: 'A' } }); db.progress.push({ user_id: UB, section: 'lang', data: lang({ fiets: word(3, 5) }), generation: 0, rev: 1 }); await a.start(c); c.signOut();
+  c.as(UB); c.signIn(); await tick(60); if (a.ui.title()) await a.ui.shut(); assert.equal(words(a.get(L)), 'fiets', 'own progress'); eq(a.get(X), {});
+  a.put(L, lang({ fiets: word(3, 5), boek: word(1, 1) })); await a.A.syncNow(); assert.equal(words(cloud(db, UB)), 'boek,fiets'); assert.equal(words(cloud(db, UA)), 'huis');
+  c.signOut(); c.as(UA); c.signIn(); await tick(60); assert.equal(words(a.get(L)), 'huis'); eq(a.get(X), { name: 'A' }); assert.equal(words(cloud(db, UA)), 'huis'); eq(Object.keys(a.get(KEPT)), [UB]);
+});
+t('second person without internet starts apart too; no room: signed out, nothing changed', async () => {
+  const db = agreed(UA, UB), c = client(db, UA), a = device({ [L]: lang({ huis: word(2, 3) }) }); await a.start(c); c.signOut(); db.fail = true; c.as(UB); c.signIn(); await tick(60);
+  assert.equal(words(a.get(L)), ''); assert.equal(words(a.get(KEPT)[UA].d.lang), 'huis'); db.fail = false; c.signOut();
+  const e = device({ [L]: lang({ huis: word(2, 3) }) }), d = client(db, UA); await e.start(d); d.signOut(); const set = e.m.set.bind(e.m); e.m.set = (k, v) => { if (k === KEPT) throw new Error('quota'); return set(k, v); };
+  d.as(UB); d.signIn(); await tick(60); assert.equal(e.A.user(), null); assert.equal(words(e.get(L)), 'huis'); assert(e.ui.text().includes('مساحة'));
+});
+t('one person with two accounts can add the other progress, after a clear question', async () => {
+  const db = agreed(UA, UB), c = client(db, UA), a = device({ [L]: lang({ huis: word(2, 3) }) }); await a.start(c); c.signOut(); c.as(UB); c.signIn(); await tick(60);
+  a.A.open(); await a.ui.press('هذا تقدّمي أنا أيضاً'); assert.equal(words(a.get(L)), ''); await a.ui.press('نعم، أضفه إلى حسابي'); assert.equal(words(cloud(db, UB)), 'huis'); assert(a.get(KEPT)[UA], 'the other account keeps its copy'); a.A.open(); assert(!a.ui.text().includes('هذا تقدّمي'));
+});
+t('a page left open while the person changed reads again before it saves', async () => {
+  const db = agreed(UA, UB), c = client(db, UA), a = device({ [L]: lang({ huis: word(2, 3) }) }, ''); await a.start(c); const old = client(db, UA), b = device(null, '', a.m); await b.start(old);
+  c.signOut(); c.as(UB); c.signIn(); await tick(60); assert.equal(a.win.reloaded, 1); old.as(UB); old.signOut(); old.signIn(); await tick(60); assert.equal(b.win.reloaded, 1); await b.A.syncNow(); assert(!cloud(db, UB), 'nothing sent');
 });
 (async () => { let bad = 0; for (const [n, f] of tests) { try { await f(); console.log('PASS', n); } catch (e) { bad++; console.log('FAIL', n, '\n', e.stack.split('\n').slice(0, 12).join('\n')); } } console.log('failures', bad); process.exit(bad ? 1 : 0); })();

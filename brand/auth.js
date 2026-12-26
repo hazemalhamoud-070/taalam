@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var me = document.currentScript, ROOT = new URL('../', me && me.src || location.href).href, DAY = 864e5;
-  var RETURN_KEY = 'mt-auth-return', CODE_KEY = 'mt-auth-code', OPEN_KEY = 'mt-app-open', META_KEY = 'mt-sync', RELOAD_KEY = 'mt-sync-reload', FORMAT = 1;
+  var RETURN_KEY = 'mt-auth-return', CODE_KEY = 'mt-auth-code', OPEN_KEY = 'mt-app-open', META_KEY = 'mt-sync', RELOAD_KEY = 'mt-sync-reload', KEPT_KEY = 'mt-kept', UI_KEY = 'nl-ar-a0-ui', EXAM_KEY = 'madrasa-exam-v1', FORMAT = 1;
   var PATHS = ['', 'madrasa/', 'rijbewijs/'];
   var HASHES = ['#lesson', '#words', '#grammar', '#tests', '#games', '#badges', '#lessons', '#exam', '#smart', '#wrong', '#flash', '#settings'];
   var MIN_PW = 10, WAIT = 60;                        // seconds before another code may be asked: Supabase refuses sooner
@@ -118,21 +118,29 @@
   function filled(sec, d) { return sec === 'lang' ? Object.keys(d.w).length > 0 : sec === 'drive' ? Object.keys(d.seen).length + d.exams.length > 0 : canon(d) !== canon(clean('games', {})); }
 
   /* ================= state ================= */
-  var sb = null, providers = [], byMail = false, settled = false, captcha = null, user = null, listeners = [], pending = {}, foreign = false, ready = false, painter = null, lastChoice = '';
+  var sb = null, providers = [], byMail = false, settled = false, captcha = null, user = null, listeners = [], pending = {}, ready = false, painter = null, lastChoice = '';
   var status = { state: 'off', at: 0 }, running = null, again = false, touched = false, gate = 0, flowTerms = false, recovering = false, justIn = false, sent = null, note = '', agreedBy = '';
+  var sealed = {}, changed = { sig: '', at: 0, from: 0 }, nextTry = 0, fails = 0, leaving = false, onOut = null, ended = '', born = 0, reloading = false;
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function lsJson(k) { try { return JSON.parse(lsGet(k) || 'null'); } catch (e) { return null; } }
   function emit() { listeners.forEach(function (f) { try { f(user, status); } catch (e) {} }); }
   function setStatus(s) { status = { state: s, at: s === 'saved' ? Date.now() : status.at }; emit(); }
-  /* which account the progress in this browser belongs to, and how often each section was reset */
+  /* which account the progress in this browser belongs to, how often each section was reset, and how often another person's progress took its place (turn) */
   function meta() {
-    var m = lsJson(META_KEY), o = { uid: '', gen: {}, reset: {} }; if (!isObj(m)) return o;
+    var m = lsJson(META_KEY), o = { uid: '', gen: {}, reset: {}, turn: 0 }; if (!isObj(m)) return o; o.turn = count(m.turn);
     if (typeof m.uid === 'string' && /^[0-9a-f-]{36}$/i.test(m.uid)) o.uid = m.uid;
     SECTIONS.forEach(function (s) { if (isObj(m.gen) && num(m.gen[s], 0, 1e6)) o.gen[s] = m.gen[s]; if (isObj(m.reset) && m.reset[s] === true) o.reset[s] = true; });
     return o;
   }
-  function saveMeta(m) { lsSet(META_KEY, JSON.stringify(m)); }
+  function saveMeta(m) { return lsSet(META_KEY, JSON.stringify(m)); }
+  function fresh(uid) { return { uid: uid, gen: {}, reset: {}, turn: meta().turn }; }
+  born = meta().turn;
+  /* a page that was open while the person changed still holds the other person's progress in memory: read everything again before anything is saved */
+  function moved() {
+    if (!live().length || meta().turn === born) return false;
+    if (!reloading) { reloading = true; location.reload(); } return true;
+  }
 
   /* ================= sync ================= */
   function readLocal(sec) {                                                       // null = leave alone (an old driving save that the driving page must convert first)
@@ -147,9 +155,9 @@
 
   async function syncSection(sec, uid) {
     for (var tries = 0; tries < 4; tries++) {
-      var mine = readLocal(sec); if (!mine) return;
+      var raw = lsGet(KEYS[sec]), mine = readLocal(sec); if (!mine) return;
       var r = await sb.from('progress').select('data,generation,rev').eq('user_id', uid).eq('section', sec).maybeSingle();
-      if (r.error) throw r.error;
+      if (r.error) throw failed(r);
       if (!user || user.id !== uid) return;
       var row = r.data, m = meta(), w, out, gen, replace = false;
       if (!row) {
@@ -157,10 +165,10 @@
         if (filled(sec, mine)) {
           w = await sb.from('progress').insert({ user_id: uid, section: sec, data: Object.assign({ fmt: FORMAT }, mine), generation: gen });
           if (w.error && w.error.code === '23505') continue;                      // another device was first
-          if (w.error) throw w.error;
+          if (w.error) throw failed(w);
         }
         if (resetSince(sec, m)) continue;
-        own(sec, uid, gen); return;
+        own(sec, uid, gen); seal(sec, raw, mine); return;
       }
       if (isObj(row.data) && row.data.fmt > FORMAT) { var e = new Error('newer'); e.code = 'mt_newer'; throw e; }   // saved by a newer app: do not touch
       var theirs = clean(sec, row.data); gen = count(row.generation);
@@ -169,7 +177,7 @@
       else out = MERGE[sec](mine, theirs);
       if (gen !== row.generation || canon(out) !== canon(theirs)) {
         w = await sb.from('progress').update({ data: Object.assign({ fmt: FORMAT }, out), generation: gen }).eq('user_id', uid).eq('section', sec).eq('rev', row.rev).select('rev');
-        if (w.error) throw w.error;
+        if (w.error) throw failed(w);
         if (!w.data || !w.data.length) continue;                                  // changed meanwhile: read and merge again
       }
       if (!user || user.id !== uid) return;
@@ -177,31 +185,107 @@
       delete pending[sec];
       if (canon(out) !== canon(mine)) {
         if (live().indexOf(sec) >= 0) pending[sec] = { data: out, replace: replace, gen: gen, base: m.gen[sec] };
-        else { var now = readLocal(sec); writeLocal(sec, replace || !now ? out : MERGE[sec](now, out), replace); }
+        else { var now = readLocal(sec), same = lsGet(KEYS[sec]) === raw; if (writeLocal(sec, replace || !now ? out : MERGE[sec](now, out), replace) && same) { raw = lsGet(KEYS[sec]); mine = readLocal(sec); } }
       }
       if (!pending[sec] || !replace) own(sec, uid, gen);
-      return;
+      seal(sec, raw, mine); return;
     }
     throw new Error('busy');
   }
   function resetSince(sec, before) { return !!meta().reset[sec] && !before.reset[sec]; }
   function own(sec, uid, gen) { var m = meta(); m.uid = uid; m.gen[sec] = gen; delete m.reset[sec]; saveMeta(m); }
 
-  function sync() {
-    if (!sb || !user || !ready || foreign) return Promise.resolve(false);
+  /* what the account has for certain. dirty() = the sections with something in this browser that the account did not confirm */
+  function seal(sec, raw, mine) { sealed[sec] = { raw: raw, c: canon(mine) }; }
+  function dirty(canSave) {                                                       // canSave: leave out an old driving save, which only the driving page can convert
+    var m = meta();
+    return SECTIONS.filter(function (sec) {
+      if (m.reset[sec]) return true;
+      var o = sealed[sec], raw = lsGet(KEYS[sec]); if (o && o.raw === raw) return false;
+      var mine = readLocal(sec); if (!mine) return !canSave;
+      if (!o) return filled(sec, mine);
+      if (canon(mine) !== o.c) return true;
+      o.raw = raw; return false;                                                  // only something changed that stays on this device
+    });
+  }
+  function failed(r) { var e = r.error; try { if (e.status === undefined) e.status = r.status; } catch (x) {} return e; }
+  function sync(quiet, only) {
+    if (!sb || !user || !ready || moved()) return Promise.resolve(false);
     if (running) { again = true; return running; }
-    var uid = user.id; setStatus('syncing');
+    var uid = user.id, list = only || SECTIONS; changed.from = 0; if (quiet !== true) setStatus('syncing');
     running = (async function () {
       try {
-        for (var i = 0; i < SECTIONS.length; i++) await syncSection(SECTIONS[i], uid);
-        if (user && user.id === uid) setStatus('saved');
+        for (var i = 0; i < list.length; i++) await syncSection(list[i], uid);
+        if (!user || user.id !== uid) return false;                               // the session ended on the way
+        fails = 0; nextTry = only ? Date.now() + 15000 : 0;                                 // the next automatic save at the earliest
+        setStatus(dirty(true).length ? 'unsaved' : dirty().length ? 'old' : 'saved');
         return true;
       } catch (e) {
-        if (user && user.id === uid) setStatus(e && e.code === 'mt_newer' ? 'newer' : offline(e) ? 'offline' : 'error');
+        nextTry = Date.now() + Math.min(30000 * Math.pow(2, fails++), 3e5);
+        if (user && user.id === uid) setStatus(e && e.code === 'mt_newer' ? 'newer' : e && e.status === 401 ? 'expired' : offline(e) ? 'offline' : 'error');
         return false;
       } finally { running = null; if (again) { again = false; setTimeout(sync, 0); } }
     })();
     return running;
+  }
+  /* The pages write to this browser themselves. Look every two seconds; save when the learner has stopped for two (ten at most while busy),
+     never more than once in 15 seconds, and after a failure again after 30 seconds, 1, 2, 4 and then every 5 minutes. */
+  function tick() {
+    if (!user || recovering || leaving || document.visibilityState !== 'visible' || moved()) return;
+    var now = Date.now(), off = navigator.onLine === false, bad = status.state === 'offline' || status.state === 'error';
+    if (!ready) { if (bad && !off && now >= nextTry) { nextTry = now + 6e4; begin(); } return; }
+    if (running || status.state === 'newer' || status.state === 'expired') return;
+    var d = dirty(true);
+    if (!d.length) { changed.from = 0; if (status.state === 'unsaved') setStatus('saved'); if (bad && !off && now >= nextTry) sync(true); return; }
+    var sig = d.map(function (sec) { return lsGet(KEYS[sec]); }).join(); if (sig !== changed.sig) { changed.sig = sig; changed.at = now; } if (!changed.from) changed.from = now;
+    if (off) { if (status.state !== 'offline') setStatus('offline'); return; }
+    if (!bad && status.state !== 'unsaved') setStatus('unsaved');
+    if (now >= nextTry && (now - changed.at >= 2000 || now - changed.from >= 10000)) sync(bad, d);
+  }
+
+  /* ================= another person on this device ================= */
+  /* Progress of an account that is not signed in now is put aside under that account's id, and comes back when that account signs in here. */
+  function keptAll() {
+    var o = {}, k = lsJson(KEPT_KEY); if (!isObj(k)) return o;
+    Object.keys(k).forEach(function (id) { if (/^[0-9a-f-]{36}$/i.test(id) && isObj(k[id]) && isObj(k[id].d)) o[id] = k[id]; });
+    return o;
+  }
+  function putBack(k, v) { if (v === null || v === undefined) try { localStorage.removeItem(k); } catch (e) {} else lsSet(k, JSON.stringify(v)); }
+  /* '' = nothing to do, 'done' = the progress in this browser is now this person's own, 'full' = no room to put the other's aside: nothing changed */
+  function handOver(uid) {
+    var m = meta(), kept = keptAll(), other = !!m.uid && m.uid !== uid, back = has(kept, uid) ? kept[uid] : null, next = m;
+    if (!other && (!back || SECTIONS.some(function (sec) { return !readLocal(sec); }))) return '';
+    if (other) {
+      var d = {}; SECTIONS.forEach(function (sec) { d[sec] = lsJson(KEYS[sec]); });
+      if (SECTIONS.some(function (sec) { var l = readLocal(sec); return !l || filled(sec, l); })) {
+        kept[m.uid] = { t: Date.now(), d: d, ui: lsJson(UI_KEY), exam: lsJson(EXAM_KEY), gen: m.gen, reset: m.reset, used: [] };
+        if (!lsSet(KEPT_KEY, JSON.stringify(kept))) return 'full';
+      }
+      next = fresh(uid);
+    }
+    next.uid = uid; next.turn++;
+    if (back) { var b = { gen: isObj(back.gen) ? back.gen : {}, reset: isObj(back.reset) ? back.reset : {} }; SECTIONS.forEach(function (sec) { if (other || !has(next.gen, sec)) { if (has(b.gen, sec)) next.gen[sec] = b.gen[sec]; if (b.reset[sec] === true) next.reset[sec] = true; } }); }
+    saveMeta(next);                                                               // first: a page open in another tab must know before it reads or writes
+    SECTIONS.forEach(function (sec) {
+      var old = back && isObj(back.d[sec]) ? back.d[sec] : null;
+      if (other) putBack(KEYS[sec], old || (sec === 'drive' ? null : clean(sec, {})));   // open language pages take over an empty save, not a missing one; driving starts in the phone's language when it is missing
+      else if (old) writeLocal(sec, MERGE[sec](readLocal(sec), clean(sec, old)));
+    });
+    if (other) { putBack(UI_KEY, back && back.ui || {}); putBack(EXAM_KEY, back && back.exam); }   // UI_KEY holds the name typed on a certificate
+    if (back) { delete kept[uid]; if (Object.keys(kept).length) lsSet(KEPT_KEY, JSON.stringify(kept)); else putBack(KEPT_KEY, null); }
+    pending = {}; sealed = {}; return 'done';
+  }
+  /* the newest progress of another account that this person did not add yet */
+  function keptOther() {
+    var k = keptAll(); if (!user) return '';
+    return Object.keys(k).filter(function (id) { return id !== user.id && !(Array.isArray(k[id].used) && k[id].used.indexOf(user.id) >= 0) && SECTIONS.some(function (sec) { return filled(sec, clean(sec, k[id].d[sec])); }); })
+      .sort(function (a, b) { return stamp(k[b].t) - stamp(k[a].t); })[0] || '';
+  }
+  function addKept(id) {                                                          // one person with two accounts: the other account keeps its copy
+    var k = keptAll(), o = k[id]; if (!o) return;
+    SECTIONS.forEach(function (sec) { var mine = readLocal(sec); if (mine && isObj(o.d[sec])) writeLocal(sec, MERGE[sec](mine, clean(sec, o.d[sec]))); });
+    o.used = (Array.isArray(o.used) ? o.used : []).concat(user.id); lsSet(KEPT_KEY, JSON.stringify(k));
+    if (live().length) { leave('in'); location.reload(); } else { workView(); sync().then(function () { entered(true); }); }
   }
   /* A waiting copy is only good while the progress in this browser is still the one it was made from. After a reset (here or in another
      tab), a wipe on the privacy page or another account, it holds erased progress: drop it. */
@@ -237,14 +321,17 @@
 
   /* ================= after sign-in: terms, other person's progress, sync ================= */
   async function begin() {
-    var turn = ++gate, u = user; ready = false; foreign = false; if (!u) return;
+    var turn = ++gate, u = user; ready = false; if (!u) return;
     var came = justIn || takeReturn(true).view === 'in';                          // the learner has just signed in, here or before a reload
     if (!came && FORMS.indexOf(onView) >= 0) shut();                              // signed in from another tab
     if (came && !dlg) workView();                                                 // back from a provider: a slow connection must not look like nothing happened
     if (flowTerms || takeReturn(true).terms) agreedBy = u.id;                     // ticked just before signing in: not asked again if the connection drops here
+    var hand = moved() ? 'done' : handOver(u.id);                                 // before anything else, also without internet: two people's progress never mixes
+    if (hand === 'full') return noRoom();
+    if (hand === 'done') { if (live().length) { if (came) leave('in', agreedBy === u.id); if (!reloading) { reloading = true; location.reload(); } return; } born = meta().turn; }
     var C = window.MTConsent, r = await sb.from('consents').select('type,version,granted').order('id', { ascending: false }).limit(200);
     if (turn !== gate) return;
-    if (r.error) { setStatus(offline(r.error) ? 'offline' : 'error'); return entered(came); }
+    if (r.error) { setStatus(failed(r).status === 401 ? 'expired' : offline(r.error) ? 'offline' : 'error'); return entered(came); }
     var newest = function (type) { return (r.data || []).filter(function (c) { return c.type === type; })[0]; }, t = newest('terms');
     if (!t || t.version !== C.TERMS) {
       if (agreedBy === u.id) { if (!await recordTerms()) return entered(came); if (turn !== gate) return; }
@@ -255,9 +342,7 @@
     if (C.granted() && !(s && s.version === a.v && s.granted)) await sb.from('consents').insert({ type: 'analytics', version: a.v, granted: true });
     if (turn !== gate) return;
     lastChoice = a ? a.v + a.granted : '';
-    var m = meta();
-    if (m.uid && m.uid !== u.id && SECTIONS.some(function (x) { var l = readLocal(x); return !l || filled(x, l); })) { foreign = true; setStatus('foreign'); foreignView(); return; }
-    if (m.uid !== u.id) saveMeta({ uid: '', gen: {}, reset: {} });
+    if (meta().uid !== u.id) saveMeta(fresh(u.id));                                // progress made here before signing in belongs to this account from now on
     ready = true; await sync();
     if (turn !== gate) return;
     opened();
@@ -312,6 +397,7 @@
   /* ================= texts ================= */
   var STR = {
     ar: {
+      s_unsaved: 'آخر تقدّمك لم يصل إلى حسابك بعد. نحفظه تلقائياً بعد لحظات.', s_old: 'تقدّمك في رخصة القيادة من نسخة قديمة. افتح قسم رخصة القيادة مرة واحدة ليُحفظ في حسابك.', s_expired: 'انتهت مدة دخولك. آخر تقدّمك باقٍ على هذا الجهاز. ادخل من جديد بالحساب نفسه ليُحفظ.', holdT: 'آخر تقدّمك لم يُحفظ بعد', holdOff: 'لا يوجد اتصال، ولم يصل آخر ما تعلّمته إلى حسابك. شغّل الإنترنت، ثم حاول من جديد.', holdErr: 'حدث خطأ عندنا، ولم يصل آخر ما تعلّمته إلى حسابك. انتظر دقيقة، ثم حاول من جديد.', holdTry: 'احفظ ثم اخرج', holdStay: 'ابقَ في حسابي', holdOr: 'أو اخرج الآن', holdP: 'ما لم يُحفظ يبقى على هذا الجهاز، ونحفظه عندما تدخل من هنا بالحساب نفسه. إن حذفت بيانات هذا الجهاز قبل ذلك، يضيع.', holdGo: 'اخرج دون حفظ', outLeft: 'آخر تقدّمك باقٍ على هذا الجهاز فقط، وليس في حسابك. ادخل من هنا بالحساب نفسه ليُحفظ. إن حذفت بيانات هذا الجهاز قبل ذلك، يضيع.', endT: 'لم تعد داخل حسابك', endP: 'تقدّمك محفوظ في حسابك وعلى هذا الجهاز. ادخل من جديد ليستمر الحفظ.', endLeft: 'آخر تقدّمك باقٍ على هذا الجهاز، ولم يصل إلى حسابك بعد. ادخل من جديد بالحساب نفسه ليُحفظ.', keptT: 'على هذا الجهاز تقدّم من حساب آخر', keptP: 'وضعناه جانباً ولم نخلطه بتقدّمك. يعود عندما يدخل صاحبه بحسابه من هنا.', keptBtn: 'هذا تقدّمي أنا أيضاً', keptQ: 'هل هذا تقدّمك أنت؟', keptW: 'نضيفه إلى حسابك هذا، ولا يمكن فصله بعد ذلك. إن كان لشخص آخر، فاضغط «إلغاء».', keptY: 'نعم، أضفه إلى حسابي', full: 'لا توجد مساحة كافية في هذا المتصفح لنضع تقدّم الحساب الآخر جانباً، فأخرجناك من حسابك ولم نغيّر شيئاً. أفرغ مساحة على الجهاز، ثم ادخل من جديد.',
       close: 'إغلاق', back: 'رجوع', cancel: 'إلغاء', wait: 'لحظة…', go: 'متابعة التعلّم',
       soonT: 'الحسابات تفتح قريباً', soonP: 'نجهّز الدخول بحساب Google أو Microsoft (Hotmail)، أو بالبريد الإلكتروني. لم يُفتح بعد، ولا نحتاج بريدك الآن.', soonQ: 'تعلّم كما تريد. تقدّمك محفوظ في هذا المتصفح.',
       startT: 'ادخل أو أنشئ حساباً', startP: 'يُحفظ تقدّمك في حسابك، وتجده على كل أجهزتك.', with: 'المتابعة باستخدام @', email: 'المتابعة بالبريد الإلكتروني', or: 'أو',
@@ -321,14 +407,15 @@
       codeT: 'اكتب الرمز', codeUp: 'أرسلنا رمزاً إلى هذا البريد إن كان جديداً عندنا. افتح بريدك، ثم ارجع إلى هنا واكتب الرمز.', codeRe: 'إن كان لهذا البريد حساب، فستصلك رسالة فيها رمز. افتح بريدك، ثم ارجع إلى هنا واكتب الرمز.', codeL: 'الرمز من الرسالة', codeOk: 'تأكيد', badCode: 'اكتب الأرقام كلها كما في الرسالة، 6 أرقام على الأقل.', resend: 'أرسل رمزاً جديداً', resent: 'أرسلنا رمزاً جديداً. استعمل الرمز الأخير فقط.',
       forgotT: 'نسيت كلمة السر؟', forgotP: 'اكتب بريدك لنرسل لك رمزاً. بعده تختار كلمة سر جديدة.', send: 'أرسل الرمز', newT: 'اختر كلمة سر جديدة', newOk: 'احفظ كلمة السر', newDone: 'حُفظت كلمة السر الجديدة. استعملها في المرة القادمة.',
       termsT: 'وافق على الشروط', termsP: 'حسابك يحتاج موافقتك على شروط الاستعمال. لن نحفظ تقدّمك في الحساب قبل ذلك.', accept: 'متابعة', out: 'تسجيل الخروج', outAll: 'تسجيل الخروج من كل الأجهزة',
-      forT: 'على هذا الجهاز تقدّم من حساب آخر', forP: 'ماذا نفعل بالتقدّم الموجود في هذا المتصفح؟', forMine: 'استعمل تقدّم حسابي فقط', forMineP: 'يُستبدل التقدّم الموجود هنا. ما حُفظ في الحساب الآخر يبقى فيه.', forBoth: 'ادمج الاثنين في حسابي',
+     
       accT: 'حسابي', ways: 'طرق الدخول', link: 'اربط', unlink: 'افصل', notLinked: 'غير مربوط', only: 'طريقة الدخول الوحيدة', unlinkT: 'فصل هذه الطريقة؟', unlinkP: 'لن تستطيع الدخول بها بعد ذلك. تبقى لك طرق الدخول الأخرى.', unlinkY: 'نعم، افصل', unlinked: 'فُصلت طريقة الدخول. ادخل من الآن بالطرق الباقية.',
-      syncH: 'تقدّمك', s_off: 'المزامنة متوقفة.', s_syncing: 'يُحفظ الآن…', s_saved: 'محفوظ في حسابك.', s_offline: 'لا يوجد اتصال. تقدّمك محفوظ على هذا الجهاز، ونحاول من جديد عند عودة الاتصال.', s_error: 'تعذّر الحفظ في الحساب. تقدّمك محفوظ على هذا الجهاز. اضغط «احفظ الآن» لتحاول من جديد.', s_newer: 'تقدّمك محفوظ من نسخة أحدث للتطبيق. أعد تحميل الصفحة لتحديث التطبيق.', s_terms: 'المزامنة تنتظر موافقتك على الشروط.', s_foreign: 'المزامنة تنتظر اختيارك.', syncNow: 'احفظ الآن', bring: 'أظهر تقدّمي من أجهزتي الأخرى', choose: 'اختر الآن',
+      syncH: 'تقدّمك', s_off: 'المزامنة متوقفة.', s_syncing: 'يُحفظ الآن…', s_saved: 'محفوظ في حسابك.', s_offline: 'لا يوجد اتصال. تقدّمك محفوظ على هذا الجهاز، ونحاول من جديد عند عودة الاتصال.', s_error: 'تعذّر الحفظ في الحساب. تقدّمك محفوظ على هذا الجهاز. اضغط «احفظ الآن» لتحاول من جديد.', s_newer: 'تقدّمك محفوظ من نسخة أحدث للتطبيق. أعد تحميل الصفحة لتحديث التطبيق.', s_terms: 'المزامنة تنتظر موافقتك على الشروط.', syncNow: 'احفظ الآن', bring: 'أظهر تقدّمي من أجهزتي الأخرى', choose: 'اختر الآن',
       dataH: 'بياناتك', privacyBtn: 'خيارات الخصوصية', exportB: 'نزّل نسخة من بياناتي', exported: 'نُزّلت النسخة. تجدها في مجلد التنزيلات على جهازك.', del: 'احذف حسابي', delT: 'حذف حسابك نهائياً؟', delP: 'يُحذف الحساب والتقدّم المحفوظ فيه من خادمنا. لا يمكن التراجع. التقدّم في هذا المتصفح يبقى حتى تحذفه من صفحة الخصوصية.', delY: 'نعم، احذف الحساب', delDone: 'حُذف حسابك',
       resendIn: 'أرسل رمزاً جديداً بعد @ ثانية', editMail: 'غيّر البريد', noMail: 'لم تصلك رسالة؟ انظر في مجلد الرسائل غير المرغوبة (Spam). وإن كان لديك حساب بهذا البريد من قبل، فلن يصلك رمز: ادخل به.', noMailRe: 'لم تصلك رسالة؟ انظر في مجلد الرسائل غير المرغوبة (Spam)، وتأكّد من كتابة البريد.', otherWay: 'طرق الدخول الأخرى', confirmFirst: 'بريدك لم يؤكَّد بعد. أرسلنا لك رمزاً جديداً.', workT: 'لحظة…', workP: 'ندخلك إلى حسابك ونحفظ تقدّمك.', doneT: 'تمّ. أنت الآن في حسابك', doneP: 'تقدّمك محفوظ في حسابك. على هاتف آخر ادخل بالطريقة نفسها فتجده.', doneOff: 'دخلت إلى حسابك، لكن الحفظ لم يكتمل. تقدّمك باقٍ على هذا الجهاز. تابع التعلّم، وسنحفظه عند عودة الاتصال.', nWords: 'كلمات هولندية تعلّمتها', nDrive: 'أسئلة قيادة تدرّبت عليها', outT: 'خرجت من حسابك', outP: 'تقدّمك باقٍ في حسابك، وعلى هذا الجهاز أيضاً. إن كان الجهاز لشخص آخر، فاحذفه من هنا:', wipe: 'حذف بياناتي من هذا الجهاز', again: 'ادخل من جديد', delP2: 'تقدّمك باقٍ في هذا المتصفح، ويمكنك متابعة التعلّم. لحذفه أيضاً:', wayHint: 'اربط طريقة ثانية، فتدخل بها إن فقدت الأولى.', pwBtn: 'اختر كلمة سر جديدة', e_mail: 'هذا البريد غير مقبول. راجع كتابته أو استعمل بريداً آخر.', e_mailrate: 'لا نستطيع إرسال رسالة إلى هذا البريد الآن. انتظر قليلاً، أو اختر طريقة دخول أخرى.', e_other: 'لم ينجح الدخول بهذه الطريقة. إن كان لديك حساب، فادخل بالطريقة التي استعملتها أول مرة، ثم اربط هذه من «حسابي».', e_again: 'انتهت جلستك. اخرج وادخل من جديد، ثم أعد المحاولة.',
       e_default: 'حدث خطأ عندنا. انتظر دقيقة، ثم حاول مرة أخرى.', e_net: 'لا يوجد اتصال بالإنترنت. لم يضع شيء: شغّل الإنترنت، ثم اضغط الزر مرة أخرى.', e_cred: 'البريد أو كلمة السر غير صحيحة. راجعهما، أو اضغط «نسيت كلمة السر؟».', e_rate: 'محاولات كثيرة. انتظر 5 دقائق، ثم حاول مرة أخرى.', e_weak: 'كلمة السر هذه ضعيفة أو معروفة. اختر غيرها.', e_same: 'هذه كلمة السر القديمة. اختر غيرها.', e_code: 'الرمز غير صحيح أو انتهى وقته. راجع الأرقام، أو اطلب رمزاً جديداً. آخر رمز وصلك هو الذي يعمل.', e_taken: 'هذا الحساب مربوط بمستخدم آخر هنا. اختر حساباً آخر، أو اخرج وادخل به.', e_cancel: 'لم يكتمل الدخول. اضغط الزر لتحاول مرة أخرى، أو اختر طريقة أخرى.', e_prov: 'هذه الطريقة غير متاحة الآن. اختر طريقة أخرى.', e_last: 'هذه طريقة دخولك الوحيدة. اربط طريقة ثانية أولاً، ثم افصلها.', e_exists: 'يوجد حساب بهذا البريد. اضغط «لدي حساب: الدخول».'
     },
     tr: {
+      s_unsaved: 'Son ilerlemen henüz hesabına ulaşmadı. Birazdan kendiliğinden kaydedilir.', s_old: 'Ehliyet bölümündeki ilerlemen eski bir sürümden. Hesabına kaydedilmesi için Ehliyet bölümünü bir kez aç.', s_expired: 'Oturumunun süresi doldu. Son ilerlemen bu cihazda duruyor. Kaydedilmesi için aynı hesapla yeniden giriş yap.', holdT: 'Son ilerlemen henüz kaydedilmedi', holdOff: 'Bağlantı yok ve son öğrendiklerin hesabına ulaşmadı. İnterneti aç, sonra yeniden dene.', holdErr: 'Bizde bir hata oldu ve son öğrendiklerin hesabına ulaşmadı. Bir dakika bekle, sonra yeniden dene.', holdTry: 'Kaydet ve çık', holdStay: 'Hesabımda kal', holdOr: 'Ya da şimdi çık', holdP: 'Kaydedilmeyenler bu cihazda kalır; buradan aynı hesapla giriş yapınca kaydederiz. Ondan önce bu cihazdaki verileri silersen kaybolur.', holdGo: 'Kaydetmeden çık', outLeft: 'Son ilerlemen yalnızca bu cihazda, hesabında değil. Kaydedilmesi için buradan aynı hesapla giriş yap. Ondan önce bu cihazdaki verileri silersen kaybolur.', endT: 'Artık hesabında değilsin', endP: 'İlerlemen hesabında ve bu cihazda kayıtlı. Kaydetmenin sürmesi için yeniden giriş yap.', endLeft: 'Son ilerlemen bu cihazda duruyor, ama henüz hesabına ulaşmadı. Kaydedilmesi için aynı hesapla yeniden giriş yap.', keptT: 'Bu cihazda başka bir hesabın ilerlemesi var', keptP: 'Onu ayrı tuttuk, seninkiyle karıştırmadık. Sahibi buradan kendi hesabıyla giriş yapınca geri gelir.', keptBtn: 'Bu ilerleme de benim', keptQ: 'Bu ilerleme senin mi?', keptW: 'Onu bu hesabına ekleriz ve sonra ayrılamaz. Başka birininse “İptal”e bas.', keptY: 'Evet, hesabıma ekle', full: 'Bu tarayıcıda diğer hesabın ilerlemesini ayrı tutacak yer yok. Hesabından çıkardık ve hiçbir şeyi değiştirmedik. Cihazda yer aç, sonra yeniden giriş yap.',
       close: 'Kapat', back: 'Geri', cancel: 'İptal', wait: 'Bir saniye…', go: 'Öğrenmeye devam et',
       soonT: 'Hesaplar yakında açılıyor', soonP: 'Google, Microsoft (Hotmail) hesabıyla veya e-postayla girişi hazırlıyoruz. Henüz açık değil; şimdilik e-postana ihtiyacımız yok.', soonQ: 'İstediğin gibi öğren. İlerlemen bu tarayıcıda saklanır.',
       startT: 'Giriş yap veya hesap aç', startP: 'İlerlemen hesabına kaydedilir ve onu bütün cihazlarında bulursun.', with: '@ ile devam et', email: 'E-posta ile devam et', or: 'veya',
@@ -338,14 +425,15 @@
       codeT: 'Kodu yaz', codeUp: 'Bu e-posta bizde yeniyse ona bir kod gönderdik. E-postanı aç, sonra buraya dönüp kodu yaz.', codeRe: 'Bu e-postanın hesabı varsa içinde kod olan bir ileti alırsın. E-postanı aç, sonra buraya dönüp kodu yaz.', codeL: 'İletideki kod', codeOk: 'Onayla', badCode: 'Bütün rakamları iletideki gibi yaz, en az 6 rakam.', resend: 'Yeni kod gönder', resent: 'Yeni bir kod gönderdik. Yalnızca son kodu kullan.',
       forgotT: 'Parolanı mı unuttun?', forgotP: 'Kod göndermemiz için e-postanı yaz. Sonra yeni bir parola seçersin.', send: 'Kodu gönder', newT: 'Yeni bir parola seç', newOk: 'Parolayı kaydet', newDone: 'Yeni parolan kaydedildi. Bir dahaki sefere onu kullan.',
       termsT: 'Koşulları kabul et', termsP: 'Hesabın için kullanım koşullarını kabul etmen gerekir. Bundan önce ilerlemeni hesaba kaydetmeyiz.', accept: 'Devam et', out: 'Çıkış yap', outAll: 'Bütün cihazlardan çıkış yap',
-      forT: 'Bu cihazda başka bir hesabın ilerlemesi var', forP: 'Bu tarayıcıdaki ilerlemeyi ne yapalım?', forMine: 'Yalnızca hesabımın ilerlemesini kullan', forMineP: 'Buradaki ilerlemenin yerini alır. Diğer hesapta kayıtlı olan orada kalır.', forBoth: 'İkisini hesabımda birleştir',
+     
       accT: 'Hesabım', ways: 'Giriş yolları', link: 'Bağla', unlink: 'Ayır', notLinked: 'Bağlı değil', only: 'Tek giriş yolu', unlinkT: 'Bu giriş yolu ayrılsın mı?', unlinkP: 'Artık bununla giriş yapamazsın. Diğer giriş yolların kalır.', unlinkY: 'Evet, ayır', unlinked: 'Giriş yolu ayrıldı. Artık kalan yollarla giriş yap.',
-      syncH: 'İlerlemen', s_off: 'Eşitleme kapalı.', s_syncing: 'Kaydediliyor…', s_saved: 'Hesabında kayıtlı.', s_offline: 'Bağlantı yok. İlerlemen bu cihazda kayıtlı; bağlantı gelince yeniden deneriz.', s_error: 'Hesaba kaydedilemedi. İlerlemen bu cihazda kayıtlı. Yeniden denemek için “Şimdi kaydet”e bas.', s_newer: 'İlerlemen uygulamanın daha yeni bir sürümüyle kaydedilmiş. Güncellemek için sayfayı yenile.', s_terms: 'Eşitleme, koşulları kabul etmeni bekliyor.', s_foreign: 'Eşitleme seçimini bekliyor.', syncNow: 'Şimdi kaydet', bring: 'Diğer cihazlarımdaki ilerlemeyi göster', choose: 'Şimdi seç',
+      syncH: 'İlerlemen', s_off: 'Eşitleme kapalı.', s_syncing: 'Kaydediliyor…', s_saved: 'Hesabında kayıtlı.', s_offline: 'Bağlantı yok. İlerlemen bu cihazda kayıtlı; bağlantı gelince yeniden deneriz.', s_error: 'Hesaba kaydedilemedi. İlerlemen bu cihazda kayıtlı. Yeniden denemek için “Şimdi kaydet”e bas.', s_newer: 'İlerlemen uygulamanın daha yeni bir sürümüyle kaydedilmiş. Güncellemek için sayfayı yenile.', s_terms: 'Eşitleme, koşulları kabul etmeni bekliyor.', syncNow: 'Şimdi kaydet', bring: 'Diğer cihazlarımdaki ilerlemeyi göster', choose: 'Şimdi seç',
       dataH: 'Verilerin', privacyBtn: 'Gizlilik tercihleri', exportB: 'Verilerimin kopyasını indir', exported: 'Kopya indirildi. Cihazındaki indirilenler klasöründe bulursun.', del: 'Hesabımı sil', delT: 'Hesabın kalıcı olarak silinsin mi?', delP: 'Hesap ve içindeki ilerleme sunucumuzdan silinir. Geri alınamaz. Bu tarayıcıdaki ilerleme, gizlilik sayfasından silene kadar kalır.', delY: 'Evet, hesabı sil', delDone: 'Hesabın silindi',
       resendIn: '@ saniye sonra yeni kod gönder', editMail: 'E-postayı değiştir', noMail: 'İleti gelmedi mi? İstenmeyen (spam) klasörüne bak. Bu e-postayla daha önce hesap açtıysan kod gelmez: onunla giriş yap.', noMailRe: 'İleti gelmedi mi? İstenmeyen (spam) klasörüne bak ve e-postayı doğru yazdığından emin ol.', otherWay: 'Diğer giriş yolları', confirmFirst: 'E-postan henüz onaylanmadı. Sana yeni bir kod gönderdik.', workT: 'Bir saniye…', workP: 'Hesabına giriyor ve ilerlemeni kaydediyoruz.', doneT: 'Tamam. Artık hesabındasın', doneP: 'İlerlemen hesabında kayıtlı. Başka bir telefonda aynı yolla giriş yap, onu orada bulursun.', doneOff: 'Hesabına girdin, ama kaydetme tamamlanmadı. İlerlemen bu cihazda duruyor. Öğrenmeye devam et; bağlantı gelince kaydederiz.', nWords: 'Öğrendiğin Hollandaca kelimeler', nDrive: 'Çalıştığın ehliyet soruları', outT: 'Hesabından çıktın', outP: 'İlerlemen hesabında ve bu cihazda duruyor. Cihaz başkasınınsa buradan sil:', wipe: 'Verilerimi bu cihazdan sil', again: 'Yeniden giriş yap', delP2: 'İlerlemen bu tarayıcıda duruyor ve öğrenmeye devam edebilirsin. Onu da silmek için:', wayHint: 'İkinci bir yol bağla; ilkini kaybedersen onunla girersin.', pwBtn: 'Yeni parola seç', e_mail: 'Bu e-posta kabul edilmedi. Yazımını kontrol et veya başka bir e-posta kullan.', e_mailrate: 'Şu anda bu e-postaya ileti gönderemiyoruz. Biraz bekle ya da başka bir giriş yolu seç.', e_other: 'Bu yolla giriş olmadı. Hesabın varsa ilk kullandığın yolla giriş yap, sonra bunu “Hesabım”dan bağla.', e_again: 'Oturumun sona erdi. Çıkıp yeniden giriş yap, sonra tekrar dene.',
       e_default: 'Bizde bir hata oldu. Bir dakika bekleyip yeniden dene.', e_net: 'İnternet bağlantısı yok. Hiçbir şey kaybolmadı: interneti aç, sonra düğmeye yeniden bas.', e_cred: 'E-posta veya parola yanlış. İkisini kontrol et ya da “Parolanı mı unuttun?”a bas.', e_rate: 'Çok fazla deneme. 5 dakika bekleyip yeniden dene.', e_weak: 'Bu parola zayıf veya bilinen bir parola. Başka bir tane seç.', e_same: 'Bu eski parolan. Başka bir tane seç.', e_code: 'Kod yanlış veya süresi dolmuş. Rakamları kontrol et ya da yeni kod iste. Yalnızca son gelen kod çalışır.', e_taken: 'Bu hesap burada başka bir kullanıcıya bağlı. Başka bir hesap seç ya da çıkış yapıp onunla gir.', e_cancel: 'Giriş tamamlanmadı. Yeniden denemek için düğmeye bas ya da başka bir yol seç.', e_prov: 'Bu yol şu anda kullanılamıyor. Başka bir yol seç.', e_last: 'Bu senin tek giriş yolun. Önce ikinci bir yol bağla, sonra bunu ayır.', e_exists: 'Bu e-postayla bir hesap var. “Hesabım var: giriş”e bas.'
     },
     nl: {
+      s_unsaved: 'Je laatste voortgang staat nog niet in je account. We slaan die zo vanzelf op.', s_old: 'Je voortgang bij Rijbewijs komt uit een oude versie. Open het onderdeel Rijbewijs één keer, dan komt die in je account.', s_expired: 'Je bent te lang ingelogd geweest. Je laatste voortgang staat op dit apparaat. Log opnieuw in met hetzelfde account om die op te slaan.', holdT: 'Je laatste voortgang is nog niet opgeslagen', holdOff: 'Er is geen verbinding. Wat je het laatst hebt geleerd, staat nog niet in je account. Zet internet aan en probeer het opnieuw.', holdErr: 'Er ging bij ons iets mis. Wat je het laatst hebt geleerd, staat nog niet in je account. Wacht een minuut en probeer het opnieuw.', holdTry: 'Opslaan en uitloggen', holdStay: 'Ingelogd blijven', holdOr: 'Of log nu uit', holdP: 'Wat niet is opgeslagen, blijft op dit apparaat. We slaan het op als je hier weer inlogt met hetzelfde account. Wis je eerder de gegevens van dit apparaat, dan ben je het kwijt.', holdGo: 'Uitloggen zonder opslaan', outLeft: 'Je laatste voortgang staat alleen op dit apparaat, niet in je account. Log hier in met hetzelfde account om die op te slaan. Wis je eerder de gegevens van dit apparaat, dan ben je die kwijt.', endT: 'Je bent niet meer ingelogd', endP: 'Je voortgang staat in je account en op dit apparaat. Log opnieuw in, dan blijven we opslaan.', endLeft: 'Je laatste voortgang staat op dit apparaat, maar nog niet in je account. Log opnieuw in met hetzelfde account om die op te slaan.', keptT: 'Op dit apparaat staat voortgang van een ander account', keptP: 'Die houden we apart van jouw voortgang. Die komt terug als de ander hier met het eigen account inlogt.', keptBtn: 'Die voortgang is ook van mij', keptQ: 'Is deze voortgang van jou?', keptW: 'We voegen die toe aan dit account. Daarna kun je het niet meer scheiden. Is die van iemand anders, tik dan op ‘Annuleren’.', keptY: 'Ja, zet in mijn account', full: 'Er is in deze browser geen ruimte om de voortgang van het andere account apart te houden. We hebben je uitgelogd en niets veranderd. Maak ruimte vrij op je apparaat en log opnieuw in.',
       close: 'Sluiten', back: 'Terug', cancel: 'Annuleren', wait: 'Een moment…', go: 'Verder leren',
       soonT: 'Accounts gaan binnenkort open', soonP: 'We werken aan inloggen met Google, Microsoft (Hotmail) of e-mail. Dat is nog niet open en we hebben je e-mailadres nu niet nodig.', soonQ: 'Leer zoals je wilt. Je voortgang staat in deze browser.',
       startT: 'Log in of maak een account', startP: 'Je voortgang wordt bewaard in je account en je vindt die op al je apparaten.', with: 'Doorgaan met @', email: 'Doorgaan met e-mail', or: 'of',
@@ -355,9 +443,9 @@
       codeT: 'Vul de code in', codeUp: 'Is dit adres nieuw bij ons, dan hebben we er een code naartoe gestuurd. Open je e-mail, kom terug en vul de code hier in.', codeRe: 'Hoort er een account bij dit adres, dan krijg je een bericht met een code. Open je e-mail, kom terug en vul de code hier in.', codeL: 'Code uit het bericht', codeOk: 'Bevestigen', badCode: 'Vul alle cijfers in zoals in het bericht, minstens 6.', resend: 'Stuur een nieuwe code', resent: 'We hebben een nieuwe code gestuurd. Gebruik alleen de laatste.',
       forgotT: 'Wachtwoord vergeten?', forgotP: 'Vul je e-mailadres in, dan sturen we een code. Daarna kies je een nieuw wachtwoord.', send: 'Stuur de code', newT: 'Kies een nieuw wachtwoord', newOk: 'Wachtwoord opslaan', newDone: 'Je nieuwe wachtwoord is opgeslagen. Gebruik het de volgende keer.',
       termsT: 'Ga akkoord met de voorwaarden', termsP: 'Voor je account is je akkoord met de voorwaarden nodig. Tot die tijd slaan we je voortgang niet op in het account.', accept: 'Verder', out: 'Uitloggen', outAll: 'Uitloggen op alle apparaten',
-      forT: 'Op dit apparaat staat voortgang van een ander account', forP: 'Wat doen we met de voortgang in deze browser?', forMine: 'Gebruik alleen de voortgang van mijn account', forMineP: 'Die vervangt wat hier staat. Wat in het andere account is opgeslagen, blijft daar.', forBoth: 'Voeg beide samen in mijn account',
+     
       accT: 'Mijn account', ways: 'Manieren om in te loggen', link: 'Koppelen', unlink: 'Ontkoppelen', notLinked: 'Niet gekoppeld', only: 'Enige manier om in te loggen', unlinkT: 'Deze manier ontkoppelen?', unlinkP: 'Je kunt er dan niet meer mee inloggen. Je andere manieren blijven.', unlinkY: 'Ja, ontkoppelen', unlinked: 'De koppeling is verwijderd. Log voortaan in op een van de andere manieren.',
-      syncH: 'Je voortgang', s_off: 'Synchroniseren staat uit.', s_syncing: 'Wordt opgeslagen…', s_saved: 'Opgeslagen in je account.', s_offline: 'Geen verbinding. Je voortgang staat op dit apparaat; we proberen het opnieuw als er verbinding is.', s_error: 'Opslaan in het account is niet gelukt. Je voortgang staat op dit apparaat. Tik op ‘Nu opslaan’ om het opnieuw te proberen.', s_newer: 'Je voortgang is opgeslagen met een nieuwere versie van de app. Herlaad de pagina om bij te werken.', s_terms: 'Synchroniseren wacht op je akkoord met de voorwaarden.', s_foreign: 'Synchroniseren wacht op je keuze.', syncNow: 'Nu opslaan', bring: 'Toon de voortgang van mijn andere apparaten', choose: 'Nu kiezen',
+      syncH: 'Je voortgang', s_off: 'Synchroniseren staat uit.', s_syncing: 'Wordt opgeslagen…', s_saved: 'Opgeslagen in je account.', s_offline: 'Geen verbinding. Je voortgang staat op dit apparaat; we proberen het opnieuw als er verbinding is.', s_error: 'Opslaan in het account is niet gelukt. Je voortgang staat op dit apparaat. Tik op ‘Nu opslaan’ om het opnieuw te proberen.', s_newer: 'Je voortgang is opgeslagen met een nieuwere versie van de app. Herlaad de pagina om bij te werken.', s_terms: 'Synchroniseren wacht op je akkoord met de voorwaarden.', syncNow: 'Nu opslaan', bring: 'Toon de voortgang van mijn andere apparaten', choose: 'Nu kiezen',
       dataH: 'Je gegevens', privacyBtn: 'Privacykeuzes', exportB: 'Download een kopie van mijn gegevens', exported: 'De kopie is gedownload. Je vindt die bij de downloads op je apparaat.', del: 'Mijn account verwijderen', delT: 'Je account definitief verwijderen?', delP: 'Het account en de voortgang daarin verdwijnen van onze server. Dit kan niet ongedaan worden gemaakt. De voortgang in deze browser blijft tot je die op de privacypagina wist.', delY: 'Ja, account verwijderen', delDone: 'Je account is verwijderd',
       resendIn: 'Nieuwe code sturen kan over @ s', editMail: 'E-mailadres wijzigen', noMail: 'Geen bericht gekregen? Kijk bij ongewenste e-mail (spam). Had je al een account met dit adres, dan komt er geen code: log ermee in.', noMailRe: 'Geen bericht gekregen? Kijk bij ongewenste e-mail (spam) en controleer of het adres klopt.', otherWay: 'Andere manieren om in te loggen', confirmFirst: 'Je e-mailadres is nog niet bevestigd. We hebben een nieuwe code gestuurd.', workT: 'Een moment…', workP: 'We openen je account en bewaren je voortgang.', doneT: 'Klaar. Je bent ingelogd', doneP: 'Je voortgang staat in je account. Log op een andere telefoon op dezelfde manier in, dan vind je die daar.', doneOff: 'Je bent ingelogd, maar het opslaan is niet afgerond. Je voortgang staat op dit apparaat. Leer gewoon verder; we slaan die op als er weer verbinding is.', nWords: 'Nederlandse woorden geleerd', nDrive: 'Rijbewijsvragen geoefend', outT: 'Je bent uitgelogd', outP: 'Je voortgang blijft in je account en ook op dit apparaat. Is het apparaat van iemand anders, wis die dan hier:', wipe: 'Mijn gegevens van dit apparaat wissen', again: 'Opnieuw inloggen', delP2: 'Je voortgang staat nog in deze browser en je kunt gewoon verder leren. Ook die wissen:', wayHint: 'Koppel een tweede manier, dan kun je er altijd in als de eerste wegvalt.', pwBtn: 'Nieuw wachtwoord kiezen', e_mail: 'Dit e-mailadres wordt niet geaccepteerd. Controleer het of gebruik een ander adres.', e_mailrate: 'We kunnen nu geen bericht naar dit adres sturen. Wacht even, of kies een andere manier om in te loggen.', e_other: 'Inloggen op deze manier is niet gelukt. Heb je al een account, log dan in zoals de eerste keer en koppel deze manier daarna bij ‘Mijn account’.', e_again: 'Je sessie is verlopen. Log uit en weer in, en probeer het dan opnieuw.',
       e_default: 'Er ging bij ons iets mis. Wacht een minuut en probeer het opnieuw.', e_net: 'Geen internetverbinding. Er is niets verloren: zet internet aan en tik nog een keer op de knop.', e_cred: 'E-mailadres of wachtwoord klopt niet. Controleer ze, of tik op ‘Wachtwoord vergeten?’.', e_rate: 'Te veel pogingen. Wacht 5 minuten en probeer het opnieuw.', e_weak: 'Dit wachtwoord is zwak of bekend. Kies een ander.', e_same: 'Dit is je oude wachtwoord. Kies een ander.', e_code: 'De code klopt niet of is verlopen. Controleer de cijfers of vraag een nieuwe aan. Alleen de laatste code werkt.', e_taken: 'Dit account hoort hier al bij een andere gebruiker. Kies een ander account, of log uit en log daarmee in.', e_cancel: 'Het inloggen is niet afgerond. Tik op de knop om het opnieuw te proberen, of kies een andere manier.', e_prov: 'Deze manier werkt nu niet. Kies een andere manier.', e_last: 'Dit is je enige manier om in te loggen. Koppel eerst een tweede en ontkoppel dan deze.', e_exists: 'Er is al een account met dit adres. Tik op ‘Ik heb een account: inloggen’.'
@@ -515,8 +603,8 @@
     var s = S(), d = view('done', s.doneT), w = Object.keys((readLocal('lang') || { w: {} }).w).length, q = Object.keys((readLocal('drive') || { seen: {} }).seen).length;
     var list = el('ul', 'ma-list'), line = function (t, n) { var li = el('li'); li.append(el('span', '', t), el('b', '', String(n))); list.appendChild(li); };
     if (w) line(s.nWords, w); if (q) line(s.nDrive, q);
-    d.append(ltr(el('p', 'ma-line', user && user.email || '')), msgEl, el('p', 'ma-lead ma-gap', status.state === 'saved' ? s.doneP : status.state === 'newer' ? s.s_newer : s.doneOff)); if (w || q) d.appendChild(list);
-    d.append(row(btn('ma-main', s.go, shut), btn('', s.accT, function () { accountView(); })));
+    d.append(ltr(el('p', 'ma-line', user && user.email || '')), msgEl, el('p', 'ma-lead ma-gap', status.state === 'saved' ? s.doneP : ['newer', 'old', 'expired'].indexOf(status.state) >= 0 ? s['s_' + status.state] : s.doneOff)); if (w || q) d.appendChild(list);
+    d.append(row(btn('ma-main', s.go, shut), btn('', s.accT, function () { accountView(); }))); keptBox(d);
     if (note) { say(note, 'ok'); note = ''; }
   }
 
@@ -582,32 +670,56 @@
       if (!r.error) { justIn = true; workView(); begin(); }
     }), btn('', s.out, function (b) { signOut(b, 'local'); })));
   }
-  function foreignView() {
-    var s = S(), d = view('foreign', s.forT);
-    async function pick(replace) {
-      var m = { uid: '', gen: {}, reset: {} };
-      if (replace) {                                                              // get the account's progress first, clear this browser only after that worked
-        var r = await sb.from('progress').select('section,data,generation').eq('user_id', user.id); if (r.error) return r;
-        SECTIONS.forEach(function (sec) {
-          var x = (r.data || []).filter(function (y) { return y.section === sec; })[0], gen = x ? count(x.generation) : 0, data = clean(sec, x && x.data);
-          if (live().indexOf(sec) >= 0) pending[sec] = { data: data, replace: true, gen: gen, base: undefined }; else { writeLocal(sec, data, true); m.gen[sec] = gen; }
-        });
-        m.uid = user.id; try { localStorage.removeItem('nl-ar-a0-ui'); } catch (e) {}     // holds the name typed on a certificate
-      }
-      saveMeta(m); foreign = false; ready = true;
-      leave('in');                                                                // "done" follows, after the reload if there is one
-      if (replace && apply()) return {};
-      await sync(); if (!apply()) entered(true); return {};
-    }
-    d.append(el('p', 'ma-lead', s.forP), msgEl, row(btn('ma-out ma-wide', s.forMine, function (b) { busy(b, function () { return pick(true); }); })), el('p', 'ma-small', s.forMineP),
-      row(btn('ma-out ma-wide', s.forBoth, function (b) { busy(b, function () { return pick(false); }); }), btn('ma-wide', s.out, function (b) { signOut(b, 'local'); })));
+  /* says that another account's progress is kept apart; someone with two accounts can add it to this one */
+  function keptBox(d) {
+    var s = S(), id = keptOther(); if (!id) return;
+    d.append(el('h3', '', s.keptT), el('p', 'ma-small', s.keptP), row(btn('ma-text', s.keptBtn, function () {
+      confirmView(s.keptQ, s.keptW, s.keptY, function () { addKept(id); }, function () { accountView(); });
+    })));
   }
+  async function noRoom() { await out('local'); view('gone', S().keptT).append(el('p', 'ma-lead', S().full), row(btn('ma-main', S().go, shut))); }
 
-  async function signOut(b, scope) {
-    var r = await busy(b, async function () { await sync(); return sb.auth.signOut({ scope: scope }); });
+  /* ================= signing out ================= */
+  /* 'local': the client forgets the session first and tells the server afterwards, so an error or a slow answer after that changes nothing here.
+     'global': an error means that the person is still signed in. */
+  async function out(scope) {
+    leaving = true;
+    try {
+      var gone = new Promise(function (ok) { onOut = ok; }), r = await Promise.race([gone, sb.auth.signOut({ scope: scope }).catch(function (e) { return { error: e || 'x' }; })]);
+      return user ? r && r.error ? r : { error: 'x' } : {};
+    } finally { leaving = false; onOut = null; }
+  }
+  async function allSaved() {
+    var uid = user.id; if (!ready) await begin();
+    for (var i = 0; i < 3 && user && user.id === uid && ready; i++) { if (!dirty().length) return true; if (!await sync() || status.state === 'old') break; }
+    return !!user && user.id === uid && ready && !dirty().length;
+  }
+  /* Never leaves with unsaved progress without saying so. leave = the learner chose to: it stays in this browser under this account (mt-sync) */
+  async function signOut(b, scope, leaveIt, then) {
+    if (!user) return endedView();
+    var name = onView, uid = user.id, left = false, r = await busy(b, async function () {
+      if (status.state === 'terms') left = SECTIONS.some(function (sec) { var l = readLocal(sec); return !l || filled(sec, l); });
+      else if (leaveIt) { left = !ready || dirty().length > 0; if (!meta().uid) saveMeta(fresh(uid)); }
+      else if (!await allSaved()) return { stop: true };
+      return out(scope);
+    });
+    if (r.stop) { if (user && onView === name) holdView(scope); return; }
     if (r.error) return;
+    if (then) return then();
     var s = S();
-    view('gone', s.outT).append(el('p', 'ma-lead', s.outP), wipeLink(), row(btn('ma-main', s.go, shut), btn('', s.again, function () { startView(); })));
+    view('gone', s.outT).append(el('p', 'ma-lead', left ? s.outLeft : s.outP), wipeLink(), row(btn('ma-main', left ? s.again : s.go, left ? function () { startView(); } : shut), left ? btn('', s.go, shut) : btn('', s.again, function () { startView(); })));
+  }
+  function signInAgain(b) { signOut(b, 'local', true, function () { startView(); }); }
+  function holdView(scope) {
+    var s = S(), st = status.state, d = view('hold', s.holdT), off = navigator.onLine === false || st === 'offline';
+    d.append(el('p', 'ma-lead', st === 'newer' || st === 'old' || st === 'expired' ? s['s_' + st] : off ? s.holdOff : s.holdErr), msgEl,
+      row(st === 'expired' ? btn('ma-main', s.again, signInAgain) : btn('ma-main', s.holdTry, function (b) { signOut(b, scope); }), btn('', s.holdStay, function () { accountView(); })),
+      el('h3', '', s.holdOr), el('p', 'ma-small', s.holdP), row(btn('ma-out', s.holdGo, function (b) { signOut(b, scope, true); })));
+  }
+  /* the session ended without the learner asking for it (expired, or signed out in another tab) */
+  function endedView() {
+    var s = S(), left = ended === 'left'; ended = '';
+    view('gone', s.endT).append(el('p', 'ma-lead', left ? s.endLeft : s.endP), row(btn('ma-main', s.again, function () { startView(); }), btn('', s.go, shut)));
   }
   function wipeLink() { var p = el('p', 'ma-gap'); p.appendChild(page('privacy.html', S().wipe)); return p; }
   function confirmView(title, text, yes, fn, back) {
@@ -621,11 +733,12 @@
     painter = function () {
       if (!st.isConnected) return;
       st.textContent = s['s_' + status.state] || ''; act.replaceChildren();
-      if (status.state === 'terms' || status.state === 'foreign') { act.appendChild(btn('ma-main', s.choose, status.state === 'terms' ? termsView : foreignView)); return; }
+      if (status.state === 'terms') { act.appendChild(btn('ma-main', s.choose, termsView)); return; }
+      if (status.state === 'expired') { act.appendChild(btn('ma-main', s.again, signInAgain)); return; }
       if (waiting()) act.appendChild(btn('ma-main', s.bring, apply));
       if (status.state !== 'syncing') act.appendChild(btn('ma-out', s.syncNow, function () { if (ready) sync(); else begin(); }));
     };
-    st.setAttribute('role', 'status'); d.append(el('h3', '', s.syncH), st, act); painter();
+    st.setAttribute('role', 'status'); d.append(el('h3', '', s.syncH), st, act); if (ready && status.state === 'saved' && dirty(true).length) setStatus(navigator.onLine === false ? 'offline' : 'unsaved'); painter(); keptBox(d);
     /* ways to sign in */
     var more = el('div'); d.append(el('h3', '', s.ways), ways, more);
     sb.auth.getUserIdentities().then(function (r) {
@@ -663,8 +776,7 @@
       row(btn('ma-bad', s.del, function () {
         confirmView(s.delT, s.delP, s.delY, async function (b) {
           var r = await busy(b, function () { return sb.rpc('delete_my_account'); }); if (r.error) return;
-          saveMeta({ uid: '', gen: {}, reset: {} }); pending = {};
-          await sb.auth.signOut({ scope: 'local' }).catch(function () {});
+          ready = false; saveMeta(fresh('')); pending = {}; await out('local');
           view('gone', s.delDone).append(el('p', 'ma-lead', s.delP2), wipeLink(), row(btn('ma-main', s.go, shut)));
         }, function () { accountView(); });
       })));
@@ -697,20 +809,25 @@
     /* no awaits on the client inside this callback: it holds the client's lock */
     sb.auth.onAuthStateChange(function (event, session) {
       var was = user && user.id; user = session && session.user || null; settled = true;
-      if (event === 'SIGNED_OUT') { C.forget(); agreedBy = ''; }                                     // the next person on this device chooses for themselves
+      if (event === 'SIGNED_OUT') { C.forget(); agreedBy = ''; }                                    // the next person on this device chooses for themselves
       if (event === 'PASSWORD_RECOVERY' && (recovering || document.visibilityState === 'visible')) { if (!recovering) { recovering = true; setTimeout(newView, 0); } return emit(); }   // in a hidden tab it is an ordinary sign-in
-      if (!user) { gate++; ready = foreign = recovering = false; pending = {}; setStatus('off'); return; }
-      if (user.id !== was) { ready = false; pending = {}; emit(); if (!recovering) setTimeout(begin, 0); } else emit();
+      if (!user) {
+        if (was && !leaving) { ended = !ready || dirty().length ? 'left' : 'saved'; if (dlg) setTimeout(function () { if (!user && ended) endedView(); }, 0); }
+        gate++; ready = recovering = false; pending = {}; sealed = {}; setStatus('off'); if (onOut) onOut(); return;
+      }
+      ended = '';
+      if (user.id !== was) { ready = false; pending = {}; sealed = {}; fails = nextTry = 0; emit(); if (!recovering) setTimeout(begin, 0); } else emit();
     });
     C.onChange(function (rec) {                                                   // a changed analytics choice is stored in the account too
       var a = rec.analytics, k = a ? a.v + a.granted : ''; if (!user || !ready || !a || k === lastChoice) return; lastChoice = k;
       sb.from('consents').insert({ type: 'analytics', version: a.v, granted: a.granted }).then(function (r) { if (r.error) lastChoice = ''; }, function () { lastChoice = ''; });
     });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') sync(); });
-    window.addEventListener('online', function () { if (user && !ready && !foreign) begin(); else sync(); });
-    setInterval(function () { if (document.visibilityState === 'visible') sync(); }, 3e5);
-    window.addEventListener('storage', function (e) { if ((e.key === META_KEY || e.key === null) && dropStale()) { emit(); sync(); } });   // reset in another tab
-    window.addEventListener('pageshow', function (e) { if (e.persisted && onView === 'start' && takeReturn().view) say(S().e_cancel, 'bad'); });   // "back" on the provider's page
+    document.addEventListener('visibilitychange', function () { var d; if (document.visibilityState === 'hidden' && user && ready && (d = dirty(true)).length) sync(false, d); });
+    window.addEventListener('online', function () { fails = nextTry = 0; if (user && !ready) begin(); else sync(); });
+    setInterval(function () { if (document.visibilityState === 'visible' && status.state !== 'offline' && status.state !== 'error') sync(true); }, 3e5);
+    setInterval(tick, 2000);
+    window.addEventListener('storage', function (e) { if ((e.key === META_KEY || e.key === null) && !moved() && dropStale()) { emit(); sync(); } });   // reset in another tab
+    window.addEventListener('pageshow', function (e) { if (e.persisted && moved()) return; if (e.persisted && onView === 'start' && takeReturn().view) say(S().e_cancel, 'bad'); });   // "back" on the provider's page
     if (!bad) sb.auth.getSession().then(cameBack, cameBack);
     else {
       var back = takeReturn(), show = function () { if (back.view === 'account' && user) accountView(errText(bad), true); else if (!user) startView(bad); };
@@ -729,8 +846,8 @@
   window.MTAuth = {
     clientOptions: { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } },
     init: init, configured: configured, user: function () { return user; }, status: function () { return Object.assign({ waiting: waiting() }, status); },
-    open: function () { if (!configured()) soonView(); else if (user) accountView(); else { var k = keptCode(); if (k && byMail) codeView(k.m, k.k, k.t); else startView(); } },
+    open: function () { if (!configured()) soonView(); else if (user) accountView(); else if (ended) endedView(); else { var k = keptCode(); if (k && byMail) codeView(k.m, k.k, k.t); else startView(); } },
     settled: function () { return settled; },
-    onChange: function (f) { listeners.push(f); }, syncNow: sync, resetProgress: resetProgress, progress: { clean: clean, merge: merge }
+    onChange: function (f) { listeners.push(f); }, syncNow: function () { return sync(); }, resetProgress: resetProgress, progress: { clean: clean, merge: merge }
   };
 })();
