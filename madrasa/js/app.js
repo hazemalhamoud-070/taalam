@@ -48,15 +48,16 @@ function qSpeech(q,l){const r=tx(q,l);return r.q+'. '+r.o.map((o,i)=>LET[i]+': '
 /* ---------- Shell ---------- */
 /* In-page yes/no (the viewer blocks window.confirm) */
 let shutAsk=null; /* closes an open question without choosing */
-function ask(msg,yes,yesL,noL,no){if(shutAsk)shutAsk();
+/* stay = the answer 'yes' loses something: then 'no' is the main button and has the focus */
+function ask(msg,yes,yesL,noL,no,stay){if(shutAsk)shutAsk();
   const ret=document.activeElement;const d=document.createElement('div');d.className='askbg';
-  d.innerHTML=`<div class="askbox" role="alertdialog" aria-modal="true" aria-labelledby="ask-msg"><p id="ask-msg"></p><div class="row"><button class="btn ghost" data-a="0"></button><button class="btn" data-a="1"></button></div></div>`;
+  d.innerHTML=`<div class="askbox" role="alertdialog" aria-modal="true" aria-labelledby="ask-msg"><p id="ask-msg"></p><div class="row"><button class="btn ${stay?'':'ghost'}" data-a="0"></button><button class="btn ${stay?'ghost':''}" data-a="1"></button></div></div>`;
   d.querySelector('p').textContent=msg;d.querySelector('[data-a="1"]').textContent=yesL||(typeof T==='function'?T('yesB'):'نعم');d.querySelector('[data-a="0"]').textContent=noL||(typeof T==='function'?T('noB'):'لا');
   const bs=[...d.querySelectorAll('button')];
   const close=(back=true)=>{shutAsk=null;d.remove();document.removeEventListener('keydown',key,true);if(back&&ret&&ret.isConnected)ret.focus()};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='Tab'){e.preventDefault();const i=bs.indexOf(document.activeElement);bs[(i+(e.shiftKey?bs.length-1:1))%bs.length].focus()}};
   d.onclick=e=>{if(e.target===d)close()};bs[0].onclick=()=>{close(!no);if(no)no()};bs[1].onclick=()=>{close(false);yes()};
-  document.addEventListener('keydown',key,true);document.body.appendChild(d);shutAsk=close;bs[1].focus()}
+  document.addEventListener('keydown',key,true);document.body.appendChild(d);shutAsk=close;bs[stay?0:1].focus()}
 
 const app=document.getElementById('app');
 let tick=()=>{},timerId=null,rerender=()=>home(),inExam=false,nav=0;
@@ -69,7 +70,7 @@ function applyShell(){
   document.body.classList.toggle('sz2',st.set.size==2);document.body.classList.toggle('sz3',st.set.size==3);document.body.classList.toggle('ease',!!st.set.ease);
   document.getElementById('brand-name').textContent=T('brand');document.title=(L==='ar'?'امتحان القيادة النظري بالعربية':T('heroT'))+' | '+T('brand');
   const lg=document.getElementById('langs');lg.setAttribute('role','group');lg.setAttribute('aria-label',T('lang'));
-  lg.innerHTML=Object.keys(LANGS).map(k=>`<button class="sh-btn" data-l="${k}" lang="${k}" title="${LANGS[k].n}" aria-label="${LANGS[k].n}" aria-pressed="${k===L}">${LANGS[k].s}</button>`).join('');
+  lg.innerHTML=Object.keys(LANGS).map(k=>`<button class="sh-btn" data-l="${k}" lang="${k}" title="${LANGS[k].n}" aria-label="${LANGS[k].s} ${LANGS[k].n}" aria-pressed="${k===L}">${LANGS[k].s}</button>`).join('');
   document.getElementById('hdr-set').setAttribute('aria-label',T('tab_set'));document.getElementById('hdr-set').title=T('tab_set');
   document.getElementById('tabbar').setAttribute('aria-label',T('aNav'));
   const sk=document.querySelector('.skip');if(sk)sk.textContent=T('aSkip');
@@ -128,20 +129,20 @@ const leaveHome=()=>settle(()=>{if(history.state&&history.state.prev==='')histor
 const stopExam=()=>{clearTimer();tick=()=>{};inExam=false;views.delete(examN);if(cur===examN)rerender=null;examN=''};
 const endExam=()=>{stopExam();dropExam()}; /* null: a dropped exam is not kept for 'forward' */
 /* anything that would drop a running exam asks first */
-const guard=fn=>inExam?ask(T('cfQuit'),()=>{endExam();fn()}):fn();
+const guard=fn=>inExam?ask(T('cfQuit'),()=>{endExam();fn()},'','',null,true):fn();
 addEventListener('popstate',e=>{
   const s=e.state||{};if(s.n&&s.n===cur)return; /* only a drawer closed */
   const landed=keyOf(location.hash),box=shutAsk?{click:()=>shutAsk()}:document.querySelector('dialog.mt-sheet[open] .mt-no');
   if((inExam&&s.n!==examN)||box){ /* stay here: put this view back on top, then ask (or just close the open question) */
     const n=newN(),v=rerender;if(examN===cur)examN=n;views.set(n,v);cur=n;
     history.pushState({n,prev:landed},'',urlOf(curKey));
-    if(box)box.click();else ask(T('cfQuit'),()=>{endExam();history.back()});
+    if(box)box.click();else ask(T('cfQuit'),()=>{endExam();history.back()},'','',null,true);
     return}
   if(rerender)views.set(cur,rerender);scrolls.set(cur,window.scrollY);
   const known=!!s.n;cur=s.n||newN();curKey=landed;if(!known)history.replaceState({n:cur,prev:''},'',urlOf(landed));
   nav++;stopSpeak();fresh();
   const v=views.get(cur);
-  if(v){rerender=v;v();window.scrollTo(0,scrolls.get(cur)||0)}
+  if(v){rerender=v;v();window.scrollTo(0,rerender===v?scrolls.get(cur)||0:0)} /* another view (the exam ended meanwhile): from the top */
   else if(known&&landed==='exam'){setKey('');go(home)}
   else go(viewOf(landed))});
 addEventListener('beforeunload',e=>{if(inExam&&!exSaved){ /* only when the exam could not be saved */e.preventDefault();e.returnValue=''}});
@@ -207,7 +208,7 @@ function home(){
   <p class="note w">${T('note')}</p>`;
   const $=id=>document.getElementById(id);
   $('m-next').onclick=H.f;
-  if(H.drop)$('m-drop').onclick=()=>ask(T('cfDrop'),()=>{dropExam();home();app.focus({preventScroll:true})});
+  if(H.drop)$('m-drop').onclick=()=>ask(T('cfDrop'),()=>{dropExam();home();app.focus({preventScroll:true})},'','',null,true);
   if(last)$('m-hist').onclick=()=>open('exams');
   $('m-smart').onclick=()=>open('smart');
   $('m-exam').onclick=()=>exam();
@@ -384,6 +385,7 @@ const examMine=()=>{if(!exSaved)return true;const x=readExam();return !!x&&x.w==
 function examGone(){const here=cur===examN;stopExam();if(shutAsk)shutAsk();tell('notice',T('exGone'));if(here){setKey('');go(home)}}
 function exam(){
   if(introOpen)return;load().catch(()=>{});
+  if(!window.MTNotify&&document.readyState!=='complete')return addEventListener('load',()=>exam(),{once:true}); /* brand/notify.js comes after the app */
   const sv=readExam();
   if(sv){const go1=()=>{const f=()=>withQ(()=>startExam(readExam()));curKey==='exam'?f():to('exam',f)};
     return sv.end&&sv.end<=Date.now()?go1():ask(T('exAsk',{a:sv.a.filter(x=>x!==null).length,n:sv.ids.length})+' '+exEnd(sv),go1,T('exB'),T('exNew'),()=>{dropExam();exam()})}
@@ -413,7 +415,7 @@ function startExam(sv){
     app.innerHTML=qView(q,{idx:doneN,n:N,label:T('exam'),cat:T('exam'),count:T('q')+' '+T('ofN',{i:i+1,n:N}),
       tools:(calm?'':`<span class="timer" id="tm" role="timer" aria-label="${T('aTime')}">${fmt(left)}</span>`)+`<button class="ib" id="say" aria-label="${T('listen')}" title="${T('listen')}">${IC.spk}</button>`,
       body:`${qText(q)}<div class="opts" role="group" aria-label="${T('answer')}">${optBtns(q,order,k=>ans[i]===k?'pick':'',k=>ans[i]===k)}</div>
-      <details class="qgrid" ${gOpen?'open':''}><summary aria-label="${T('aGrid',{a:doneN,n:N})}">${ic('list')}<span>${T('qAll')}</span><span class="cnt">${T('ofN',{i:doneN,n:N})}</span></summary><div class="qn-in">${list.map((_,k)=>`<button class="qn${k===i?' cur':''}${ans[k]!==null?' done':''}" data-i="${k}" aria-label="${T('q')} ${k+1}"${k===i?' aria-current="true"':''}>${k+1}</button>`).join('')}</div></details>`,
+      <details class="qgrid" ${gOpen?'open':''}><summary aria-label="${T('qAll')} ${T('ofN',{i:doneN,n:N})} ${T('aGrid')}">${ic('list')}<span>${T('qAll')}</span><span class="cnt">${T('ofN',{i:doneN,n:N})}</span></summary><div class="qn-in">${list.map((_,k)=>`<button class="qn${k===i?' cur':''}${ans[k]!==null?' done':''}" data-i="${k}" aria-label="${T('q')} ${k+1}"${k===i?' aria-current="true"':''}>${k+1}</button>`).join('')}</div></details>`,
       bar:`${i<N-1?`<button class="btn main" id="nx">${T('nextB')}</button>`:`<button class="btn main" id="fin">${T('submit')}</button>`}<button class="btn ghost" id="pv" ${i?'':'disabled'}>${T('prev')}</button>`});
     document.getElementById('say').onclick=()=>speak(qSpeech(q));
     app.querySelector('.qgrid').ontoggle=e=>{gOpen=e.currentTarget.open};
@@ -435,13 +437,14 @@ function startExam(sv){
     if(res===null)score();
     /* time ran out while Settings is open: keep Settings; its back button (render) now shows the result */
     if(app.querySelector('.set'))return;
-    showRes();
+    go(showRes);
   };
-  let rv=null;
+  let rv=null; /* made at the first showing, which also starts at the score */
   const showRes=()=>{
-    rerender=showRes;setTab('exam');rv=rv||review(list,ans);
+    rerender=showRes;setTab('exam');const first=!rv;rv=rv||review(list,ans);
     app.innerHTML=resHead(res,N,`<button class="btn main" id="h">${T('toHome')}</button><button class="btn ghost" id="ex2">${T('newExam')}</button>`)+rv.html();
     rv.bind();
+    if(first)document.getElementById('res').focus({preventScroll:true});
     document.getElementById('ex2').onclick=()=>exam();
     document.getElementById('h').onclick=()=>leaveHome();
   };
@@ -454,7 +457,7 @@ function startExam(sv){
   else if(!calm){timerId=setInterval(step,1000);tick=step}
   go(render);
 }
-const resHead=(s,n,btns)=>{const ok=s>=passOf(n);return `<section class="result ${ok?'pass':'fail'}" role="status"><div class="w"><h1>${T('result')}</h1><div class="big">${T('ofN',{i:s,n})}</div>${road(s/n)}<p>${ic(ok?'check':'cross')}${ok?T('pass'):T('fail',{p:passOf(n)})}</p>${btns?`<div class="row">${btns}</div>`:''}</div></section>`};
+const resHead=(s,n,btns)=>{const ok=s>=passOf(n);return `<section class="result ${ok?'pass':'fail'}" id="res" tabindex="-1"><div class="w"><h1>${T('result')}</h1><div class="big">${T('ofN',{i:s,n})}</div>${road(s/n)}<p>${ic(ok?'check':'cross')}${ok?T('pass'):T('fail',{p:passOf(n)})}</p>${btns?`<div class="row">${btns}</div>`:''}</div></section>`};
 /* every question of an exam with the given and the right answer; opens on the ones that need another look */
 function review(list,ans){
   const bad=list.map((q,k)=>k).filter(k=>ans[k]!==list[k].a);let all=!bad.length;
@@ -553,6 +556,6 @@ history.scrollRestoration='manual';
   else{history.replaceState({n:cur,prev:null},'',urlOf(''));views.set(cur,home);home();to(k,viewOf(k))}} /* opened on an inner page: back leads to home first */
 document.documentElement.classList.add('ready');
 {const x=readExam();if(x&&x.end&&x.end<=Date.now())to('exam',()=>withQ(()=>startExam(readExam())))} /* the time ran out while the app was closed: the result */
-if(window.__early){const b=document.getElementById(window.__early);if(b)b.click()} /* tapped before the code arrived (js/boot.js) */
+if(window.__early){const b=document.querySelector(window.__early);if(b)b.click()} /* tapped before the code arrived (inline script in index.html) */
 /* the question bank: fetched when the first screen is done, or at once when a practice button is tapped */
 {const warm=()=>setTimeout(()=>load().catch(()=>{}),300);if(document.readyState==='complete')warm();else window.addEventListener('load',warm)}

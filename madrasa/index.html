@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-x/O2eCoISy5nYFaUPf+yAhfDMY1I+oXOwWkCe4OqyEs='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>امتحان القيادة النظري بالعربية | مدرسة الطريق</title>
 <meta name="description" content="تحضير امتحان CBR النظري لرخصة القيادة B بالعربية والتركية والهولندية: 840 سؤالاً، شرح لكل جواب، وامتحان تجريبي من 50 سؤالاً.">
@@ -22,19 +22,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="مدرسة الطريق">
-<link rel="preload" href="../brand/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../brand/fonts/plex-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../brand/fonts.css">
 <link rel="stylesheet" href="../brand/shell.css">
 <link rel="stylesheet" href="../brand/menu.css">
 <link rel="stylesheet" href="css/app.css">
 <!-- the first screen below is plain HTML; the question bank loads later (js/data/lazy.js) -->
 <script defer src="../brand/icons.js"></script>
-<script defer src="../brand/menu.js"></script>
-<script defer src="../brand/notify.js"></script>
-<script defer src="../account.js" data-lock="off"></script>
 <script type="module" src="js/app.js"></script>
-<script type="module" src="js/pwa.js"></script>
 <link rel="modulepreload" href="js/i18n.js">
 <link rel="modulepreload" href="js/signs.js">
 <link rel="modulepreload" href="js/scenes.js">
@@ -42,6 +36,13 @@
 <link rel="modulepreload" href="js/data/topics.js">
 <link rel="modulepreload" href="js/data/lazy.js">
 <link rel="modulepreload" href="js/data/meta.js">
+<!-- not needed for the first tap, so after the app itself -->
+<link rel="preload" href="../brand/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../brand/fonts/plex-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<script defer src="../brand/menu.js"></script>
+<script defer src="../brand/notify.js"></script>
+<script defer src="../account.js" data-lock="off"></script>
+<script type="module" src="js/pwa.js"></script>
 </head>
 <body dir="rtl">
 <a class="skip" href="#app">تخطَّ إلى المحتوى</a>
@@ -56,6 +57,40 @@
  <section class="hero"><div class="hero-in"><div class="hero-tx"><h1 id="b-h">جاهز للامتحان النظري؟</h1><p id="b-l">840 سؤالاً مع الشرح بالعربية، وامتحان تجريبي مثل امتحان CBR.</p><button class="btn main" id="m-next">ابدأ الدرس الأول</button></div><picture class="art"><source media="(max-width:699px)" srcset="../brand/art/hero-driving-sm.svg" width="780" height="420"><img src="../brand/art/hero-driving.svg" width="1200" height="520" alt="" fetchpriority="high"></picture></div></section>
  <noscript><p class="w">هذا التطبيق يحتاج JavaScript. · This app needs JavaScript.</p></noscript>
 </main>
-<script src="js/boot.js"></script>
+<script>
+/* Runs before the first paint (inline, so it needs no extra request; tools/sw-update.mjs puts its hash in the CSP here and in .htaccess):
+   language, direction and text size from the saved settings, so the first paint is already right.
+   Reads only; js/store.js owns the saved data. */
+(function () {
+  'use strict';
+  var s = null, d = document, h = d.documentElement;
+  try { s = JSON.parse(localStorage.getItem('rijbewijs-study-v1') || 'null'); } catch (e) {}
+  var set = s && s.set || {}, l = set.lang;
+  function put(id, t) { var e = d.getElementById(id); if (e) e.textContent = t; }
+  var X = {
+    tr: ['Yol Okulu', 'Hollandaca', 'Ehliyet', 'Teori sınavına hazır mısın?', 'Türkçe açıklamalı 840 soru ve CBR sınavı gibi bir deneme sınavı.', 'İlk derse başla'],
+    nl: ['Wegschool', 'Nederlands', 'Rijbewijs', 'Klaar voor het theorie-examen?', '840 vragen met uitleg in het Nederlands, en een proefexamen zoals bij het CBR.', 'Start de eerste les']
+  };
+  if (X.hasOwnProperty(l)) {
+    h.lang = l; h.dir = d.body.dir = 'ltr';
+    ['brand-name', 'sw-lang', 'sw-drive', 'b-h', 'b-l', 'm-next'].forEach(function (id, i) { put(id, X[l][i]); });
+  }
+  if (set.size == 2) d.body.classList.add('sz2');
+  if (set.size == 3) d.body.classList.add('sz3');
+  if (set.ease) d.body.classList.add('ease');
+  // returning learner: the hero shows their own next step, so keep the first-visit text hidden until the app fills it
+  if (s && (s.seen && Object.keys(s.seen).length || s.exams && s.exams.length)) h.classList.add('back');
+  // a tap before the app code has arrived is not lost: show at once that it was received, js/app.js carries it out when it is ready
+  var W = { ar: 'لحظة، نفتح الدرس…', tr: 'Bir saniye, ders açılıyor…', nl: 'Even geduld, de les gaat open…' };
+  d.addEventListener('click', function (e) {
+    var b = !h.classList.contains('ready') && e.target.closest && e.target.closest('#m-next,#hdr-set,#langs button');
+    if (!b) return;
+    var o = d.querySelector('[aria-busy]'); if (o) { o.removeAttribute('aria-busy'); if (o.id === 'm-next' && b !== o) o.textContent = window.__first; }
+    if (b.id === 'm-next' && b !== o) { window.__first = b.textContent; b.textContent = W[h.lang] || W.ar; }
+    b.setAttribute('aria-busy', 'true');
+    window.__early = b.id ? '#' + b.id : '#langs button:nth-child(' + ([].indexOf.call(b.parentNode.children, b) + 1) + ')';
+  });
+})();
+</script>
 </body>
 </html>
