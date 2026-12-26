@@ -3,15 +3,20 @@
    (k: 'x' crossing | 't' T-junction | 'o' roundabout | 'r' straight road | 'r2' wide street | 'h' motorway,
    v: vehicles [type, dir S|W|N|E|A, label, turn s|l|r, {c,o,d,x,y,r,one,dark,hz}], m: markings, sg: signs,
    a: arrows, tx: texts, fx: night|fog|rain|snow|sun, plus road options yl, bike, bay, zebra, rural, tram, bikering,
-   sh, ramp, grass, debris, mx, tri, hz, arrows).
+   sh, ramp, grass, debris, mx, tri, hz, arrows, isl: traffic island [x,y]; x/t: dirt = unpaved arms, e.g. 'S' or 'SWNE').
+   ask (js/app.js askOf/fullOf): what is shown before the answer, when the full picture would give the answer away: changes to this
+   spec, or the name of a sign, or '' for no picture.
+   Labels look for a free place themselves, so they never cover another vehicle, a sign or a text.
    Only decoration was added — no extra markings or signs that could change the meaning of a question.
    All artwork is original. Ids inside one scene are unique per call, so many scenes can share a page. */
 import { SIGNS } from './signs.js';
 
 /* ---------- Scene drawer: top-down road situations ---------- */
 const SCN=(()=>{
- const RD='#717a86', GR='#cfe6bd', GR2='#bcdba6', SW='#e8ebef', CURB='#c3c9d1', BIKE='#cf7464', DITCH='#9fd0ea';
- const K={S:0,W:1,N:2,E:3}, DD={car:72,cart:66,bike:60,moto:62,tram:62,bus:70,truck:70,van:70,amb:72,police:72,ped:56};
+ const RD='#717a86', GR='#cfe6bd', GR2='#bcdba6', SW='#e8ebef', SAND='#dcc08d', SAND2='#c4a36c', CURB='#c3c9d1', BIKE='#cf7464', DITCH='#9fd0ea';
+ const K={S:0,W:1,N:2,E:3}, DD={car:72,cart:66,bike:60,moto:62,tram:62,bus:70,truck:70,van:70,amb:72,police:72,ped:56,horse:62};
+ /* room taken by each kind: half width, front, back (for the labels); more with headlights or hazard lights on */
+ const EXT={car:[9,14,14],cart:[9,14,35],bike:[7,12,12],moto:[7,13,13],tram:[10,38,38],bus:[10,28,28],truck:[11,26,27],van:[9,18,18],amb:[9,14,14],police:[9,14,14],ped:[8,5,5],horse:[7,19,17],walkb:[13,12,12]};
  const FY={car:-14,cart:-14,amb:-14,police:-14,van:-18,truck:-26,bus:-28,tram:-38,moto:-12};
  const rot=([x,y],k)=>{for(let i=0;i<k;i++)[x,y]=[-y,x];return[x,y]};
  const win='#cfe6f7', winD='#9cc3e0';
@@ -39,7 +44,9 @@ const SCN=(()=>{
   tram:()=>shade(20,76,7)+`<rect x="-10" y="-38" width="20" height="76" rx="7" fill="#f2c230" stroke="#0003" stroke-width=".8"/><path d="M-10 -12.5H10M-10 12.5H10" stroke="#a4801a" stroke-width="1.4"/><path d="M-8.5 -36 Q0 -38.5 8.5 -36 L8 -30 H-8Z" fill="${win}"/><path d="M-8.5 36 Q0 38.5 8.5 36 L8 30 H-8Z" fill="${win}"/><rect x="-4" y="-22" width="8" height="6" rx="1" fill="#6b7280"/><path d="M-3 -19 L3 -25 M-3 -25 L3 -19" stroke="#374151" stroke-width=".9"/><rect x="-10" y="-4" width="20" height="2.4" fill="#d43a2f"/><rect x="-7" y="-38" width="3" height="1.4" fill="#fff8d6"/><rect x="4" y="-38" width="3" height="1.4" fill="#fff8d6"/>`,
   bike:c=>`<ellipse cx="1.6" cy="2.4" rx="6" ry="11" fill="#1b2430" opacity=".18"/><rect x="-1.1" y="-12" width="2.2" height="7" rx="1.1" fill="#2b2f36"/><rect x="-1.1" y="5" width="2.2" height="7" rx="1.1" fill="#2b2f36"/><path d="M-6.5 -6.2H6.5" stroke="#2b2f36" stroke-width="1.8" stroke-linecap="round"/><ellipse cy="0.5" rx="6.4" ry="4.2" fill="${c}" stroke="#0004" stroke-width=".7"/><path d="M-5.8 -2 L-6.2 -5.6 M5.8 -2 L6.2 -5.6" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><circle cy="0" r="3.4" fill="#6b4a2f"/><circle cy="-0.6" r="2.4" fill="#f2c9a0"/>`,
   moto:c=>`<ellipse cx="1.6" cy="2.4" rx="6" ry="13" fill="#1b2430" opacity=".2"/><rect x="-2.2" y="-13" width="4.4" height="26" rx="2.2" fill="#2b2f36"/><rect x="-3.4" y="-6" width="6.8" height="9" rx="3" fill="${c}"/><path d="M-6.5 -8H6.5" stroke="#2b2f36" stroke-width="1.8" stroke-linecap="round"/><circle cy="2" r="5" fill="${c}" stroke="#0004" stroke-width=".7"/><circle cy="1.5" r="3.3" fill="#1f2937"/><path d="M-2 0.4 H2" stroke="#9cc3e0" stroke-width="1.2"/><rect x="-1.2" y="-13.2" width="2.4" height="1.4" rx=".7" fill="#fff8d6"/>`,
-  ped:c=>`<ellipse cx="1.4" cy="1.8" rx="8.5" ry="5" fill="#1b2430" opacity=".16"/><ellipse rx="7.6" ry="4.2" fill="${c}" stroke="#0004" stroke-width=".7"/><circle r="3.9" fill="#f2c9a0" stroke="#0004" stroke-width=".6"/><path d="M-3.3 1.6 A3.9 3.9 0 0 1 3.3 1.6 A3.6 3 0 0 0 -3.3 1.6Z" fill="#5b3a24"/>`
+  ped:c=>`<ellipse cx="1.4" cy="1.8" rx="8.5" ry="5" fill="#1b2430" opacity=".16"/><ellipse rx="7.6" ry="4.2" fill="${c}" stroke="#0004" stroke-width=".7"/><circle r="3.9" fill="#f2c9a0" stroke="#0004" stroke-width=".6"/><path d="M-3.3 1.6 A3.9 3.9 0 0 1 3.3 1.6 A3.6 3 0 0 0 -3.3 1.6Z" fill="#5b3a24"/>`,
+  horse:c=>`<ellipse cx="1.8" cy="2.4" rx="6.5" ry="17" fill="#1b2430" opacity=".18"/><path d="M0 12 Q3 17 0.5 20" stroke="#3a2413" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cy="3" rx="6" ry="11.5" fill="#8a5a33" stroke="#0004" stroke-width=".7"/><path d="M-3 -6 L-2.2 -14 Q0 -20 2.2 -14 L3 -6Z" fill="#8a5a33" stroke="#0004" stroke-width=".7"/><path d="M0 -5V-14" stroke="#3a2413" stroke-width="1.8" stroke-linecap="round"/><path d="M-2.4 -13.4l-1 -2.4M2.4 -13.4l1 -2.4" stroke="#8a5a33" stroke-width="1.8" stroke-linecap="round"/><path d="M-5 3 L-7.6 -1 M5 3 L7.6 -1" stroke="#2b2f36" stroke-width="2.4" stroke-linecap="round"/><ellipse cy="3" rx="6" ry="3.8" fill="${c}" stroke="#0004" stroke-width=".7"/><circle cy="2.4" r="3.4" fill="#1f2937"/>`,
+  walkb:c=>`<ellipse cx="1.6" cy="2" rx="11" ry="11" fill="#1b2430" opacity=".12"/><g transform="translate(8 0)"><rect x="-1.1" y="-12" width="2.2" height="8" rx="1.1" fill="#2b2f36"/><rect x="-1.1" y="4" width="2.2" height="8" rx="1.1" fill="#2b2f36"/><path d="M0 -5V6" stroke="#d23c3c" stroke-width="1.8"/><path d="M-5 -6H5" stroke="#2b2f36" stroke-width="1.8" stroke-linecap="round"/><rect x="-1.8" y="2" width="3.6" height="4.6" rx="1.6" fill="#2b2f36"/></g><path d="M-1 -1 L4 -5.6" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(-4 1)"><ellipse rx="7" ry="4.2" fill="${c}" stroke="#0004" stroke-width=".7"/><circle r="3.9" fill="#f2c9a0" stroke="#0004" stroke-width=".6"/><path d="M-3.3 1.6 A3.9 3.9 0 0 1 3.3 1.6 A3.6 3 0 0 0 -3.3 1.6Z" fill="#5b3a24"/></g>`
  };
  const beam=(x,y,G)=>`<path d="M${x-2} ${y} L${x-12} ${y-44} Q${x} ${y-50} ${x+12} ${y-44} L${x+2} ${y} Z" fill="url(#${G})"/><circle cx="${x}" cy="${y}" r="2.2" fill="#fffbe0"/>`;
  const veh=(t,c,n,op,G)=>{let s='';const fy=FY[t];
@@ -57,6 +64,16 @@ const SCN=(()=>{
  const tree=(x,y,r)=>`<g><circle cx="${x+r*.25}" cy="${y+r*.3}" r="${r}" fill="#1b2430" opacity=".14"/><circle cx="${x}" cy="${y}" r="${r}" fill="#7fb069"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.55}" fill="#9ccc80"/></g>`;
  const roof=(x,y,w,h,c)=>`<g><rect x="${x+2}" y="${y+3}" width="${w}" height="${h}" fill="#1b2430" opacity=".14"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${c}"/><path d="M${x} ${y+h/2}H${x+w}" stroke="#0002" stroke-width="1.2"/><rect x="${x}" y="${y}" width="${w}" height="${h/2}" rx="1.5" fill="#fff" opacity=".14"/></g>`;
  const grassTex=()=>{let s='';for(let i=0;i<46;i++){const x=(i*67+13)%300,y=(i*41+7)%200;s+=`<path d="M${x} ${y}l1.5 -3.5l1.5 3.5" stroke="${GR2}" stroke-width="1" fill="none"/>`}return s};
+
+ /* an unpaved arm (drawn pointing down, 0,0 = middle of the crossing): sand with wheel tracks and stones, no pavement, no lines */
+ const dirtArm=k=>`<g transform="translate(150 100) rotate(${k*90})"><path d="M-36 34H36V150H-36Z" fill="${GR}"/><path d="M-25 31 Q-27 50 -24 70 T-25 110 T-24 150 H25 Q23 130 25 105 T24 62 T25 31 Z" fill="${SAND}"/><path d="M-17 33V150M-8 33V150M8 33V150M17 33V150" stroke="${SAND2}" stroke-width="3" stroke-dasharray="16 3 9 2" opacity=".7"/>${Array.from({length:22},(_,i)=>`<circle cx="${(i*19)%46-23}" cy="${36+(i*29)%112}" r="${1+(i%3)*.5}" fill="${i%2?'#a98a55':'#f0dcb4'}"/>`).join('')}<path d="M-27 44l-2 -5M-27 78l-3 -4M27 58l3 -5M27 92l2 -5" stroke="#7fb069" stroke-width="2" stroke-linecap="round"/></g>`;
+ /* where a label fits: next to its vehicle, off everything in busy [x1,y1,x2,y2,weight] */
+ const cover=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+ const place=(x,y,w,ext,busy)=>{let best=null;const h=ext[0]+w/2,v0=ext[1]+11,v1=ext[2]+11;
+  [[x>250?-22:22,-18],[-22,-18],[22,18],[-22,18],[h+2,0],[-h-2,0],[h+2,-22],[-h-2,-22],[h+2,22],[-h-2,22],[0,-v0],[0,v1],[h+14,-32],[-h-14,-32],[h+14,32],[-h-14,32]].forEach(([dx,dy],i)=>{
+   const cx=Math.min(298-w/2,Math.max(2+w/2,x+dx)),cy=Math.min(188,Math.max(11,y+dy)),b=[cx-w/2-1,cy-10,cx+w/2+1,cy+10];
+   const c=busy.reduce((s,r)=>s+cover(b,r)*(r[4]||1),0)+i*.5;if(!best||c<best.c-1e-9)best={c,x:cx,y:cy,b}});
+  return best};
 
  return function(sp,you){
   const id='sc'+(++uid), MB=id+'b', MW=id+'w', G=id+'g', FG=id+'f';
@@ -85,6 +102,7 @@ const SCN=(()=>{
     o+=`<circle cx="150" cy="100" r="60" fill="${RD}"/><circle cx="150" cy="100" r="29" fill="#e3e6ea"/><circle cx="150" cy="100" r="26" fill="#a6d08d" stroke="#fff" stroke-width="2"/><circle cx="150" cy="100" r="15" fill="#8cc173"/>`+tree(150,100,8)+[[0,1],[90,1],[180,1],[270,1]].map(([a])=>`<circle cx="150" cy="80" r="2.4" fill="#f9a8d4" transform="rotate(${a+45} 150 100)"/>`).join('')}
    if(sp.tram==='EW')o+=`<path d="M0 97H300M0 103H300" stroke="#c3c9d1" stroke-width="1.6"/><path d="M0 100H300" stroke="#5f6873" stroke-width="5" stroke-dasharray="1 5" opacity=".5"/>`;
    if(sp.tram==='NS')o+=`<path d="M147 0V200M153 0V200" stroke="#c3c9d1" stroke-width="1.6"/><path d="M150 0V200" stroke="#5f6873" stroke-width="5" stroke-dasharray="1 5" opacity=".5"/>`;
+   if(sp.dirt){if(sp.dirt.length>3)o+=`<rect x="116" y="66" width="68" height="68" fill="${GR}"/><rect x="124" y="74" width="52" height="52" fill="${SAND}"/><path d="M112 75H188V125H112Z M125 62V138H175V62Z" fill="${SAND}"/>`;for(const d of sp.dirt)o+=dirtArm(K[d])}
    const sy=k==='o'?62:30;
    for(const m of sp.m||[]){const kk=K[m[1]];let g2='';
     if(m[0]==='shark')for(let i=0;i<5;i++)g2+=`<path d="M${i*5} ${sy}h4.4l-2.2 7z" fill="#fff"/>`;
@@ -114,6 +132,7 @@ const SCN=(()=>{
    if(yl==='solid')o+=`<path d="M150 0V200" stroke="#f5c400" stroke-width="3"/>`;
    if(yl==='work')o+=`<path d="M160 0 L160 60 L140 120 L140 200" stroke="#f5c400" stroke-width="3" stroke-dasharray="10 7" fill="none"/>`+[[150,70],[146,90],[142,110]].map(([x,y])=>`<g><ellipse cx="${x+1}" cy="${y+5}" rx="5" ry="2" fill="#000" opacity=".18"/><path d="M${x} ${y-6}l4.5 10.5h-9z" fill="#ff7a00"/><path d="M${x-2.2} ${y-1}h4.4" stroke="#fff" stroke-width="1.6"/></g>`).join('');
    if(yl==='lanes')o+=`<path d="M138 0V200M162 0V200" ${dash}/><path d="M127 0V200M173 0V200" stroke="#f5c400" stroke-width="2.5" stroke-dasharray="10 8"/>`;
+   if(sp.isl)o+=`<rect x="${sp.isl[0]-7}" y="${sp.isl[1]-26}" width="14" height="52" rx="7" fill="${SW}" stroke="${CURB}" stroke-width="1.5"/><rect x="${sp.isl[0]-7}" y="${sp.isl[1]-7}" width="14" height="14" fill="#cfd3d9"/>`;
    if(sp.zebra!=null)for(let x=118;x<184;x+=10)o+=`<rect x="${x}" y="${sp.zebra}" width="6" height="18" fill="#fff"/>`;
   }
   if(k==='r2'){
@@ -132,7 +151,7 @@ const SCN=(()=>{
    o+=`<path d="M128 0V200M172 0V200" ${dash}/>`;
    if(sp.grass)o+=`<path d="M244 0V200" stroke="#c3c9d1" stroke-width="3"/><path d="M244 0V200" stroke="#5f6873" stroke-width="5" stroke-dasharray="1.5 14"/>`;
    if(sp.debris)o+=`<g><rect x="${sp.debris[0]-8}" y="${sp.debris[1]}" width="14" height="9" rx="1" fill="#8a5a2b" stroke="#5c3a1a" transform="rotate(20 ${sp.debris[0]} ${sp.debris[1]})"/><rect x="${sp.debris[0]+6}" y="${sp.debris[1]+12}" width="10" height="7" rx="1" fill="#a06a36" stroke="#5c3a1a"/></g>`;
-   if(sp.mx){top+=`<rect x="80" y="20" width="140" height="6" fill="#1b2430" opacity=".25"/><rect x="76" y="2" width="4" height="34" fill="#8b949e"/><rect x="220" y="2" width="4" height="34" fill="#8b949e"/><rect x="78" y="4" width="144" height="28" rx="2" fill="#4b5563"/><path d="M80 6H220M80 30H220" stroke="#6b7280"/>`;sp.mx.forEach((m,i)=>{const x=106+i*44;top+=`<rect x="${x-13}" y="6" width="26" height="24" rx="2" fill="#0d1014" stroke="#2b2f36"/>`;
+   if(sp.mx){const R=sp.mx.length>3?246:220;top+=`<rect x="80" y="20" width="${R-80}" height="6" fill="#1b2430" opacity=".25"/><rect x="76" y="2" width="4" height="34" fill="#8b949e"/><rect x="${R}" y="2" width="4" height="34" fill="#8b949e"/><rect x="78" y="4" width="${R-76}" height="28" rx="2" fill="#4b5563"/><path d="M80 6H${R}M80 30H${R}" stroke="#6b7280"/>`;sp.mx.forEach((m,i)=>{const x=i>2?230:106+i*44;top+=`<rect x="${x-13}" y="6" width="26" height="24" rx="2" fill="#0d1014" stroke="#2b2f36"/>`;
     if(m==='X')top+=`<path d="M${x-7} 11L${x+7} 25M${x+7} 11L${x-7} 25" stroke="#ff3b30" stroke-width="3" stroke-linecap="round"/>`;
     else if(m==='A')top+=`<path d="M${x} 10V25M${x-5} 20L${x} 26L${x+5} 20" stroke="#3ddc63" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
     else if(m)top+=`<circle cx="${x}" cy="18" r="9" fill="none" stroke="#ff3b30" stroke-width="2"/><text x="${x}" y="21.5" font-size="8" font-weight="700" fill="#fff" text-anchor="middle" font-family="Arial">${m}</text>`})}
@@ -141,6 +160,14 @@ const SCN=(()=>{
   for(const s of sp.sg||[])top+=nest(s[0],s[1],s[2],s[3]||26);
   for(const a of sp.a||[]){const [d,me]=Array.isArray(a)?a:[a,1];arr+=`<path d="${d}" fill="none" stroke="${me?'#1f6fd6':'#fff'}" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" marker-end="url(#${me?MB:MW})"/>`}
   const pal=['#d23c3c','#2f9e5b','#8a5bd6','#e08a1e','#3b3b3b'];let ci=0;
+  /* places a label must leave free: vehicles, signs, texts, the triangle, the gantry */
+  const busy=[],tags=[];
+  for(const g of sp.sg||[]){const h=(g[3]||26)/2;busy.push([g[1]-h,g[2]-h,g[1]+h,g[2]+h+5])}
+  for(const g of sp.m||[])if(g[0]==='sign'&&(k==='x'||k==='t'||k==='o')){const [x,y]=rot([40,(k==='o'?62:30)+6],K[g[1]]);busy.push([150+x-11,100+y-11,150+x+11,100+y+16])}
+  for(const t of sp.tx||[]){const w=t[0].length*3.5;busy.push([t[1]-w,t[2]-11,t[1]+w,t[2]+3])}
+  if(sp.tri)busy.push([sp.tri[0]-9,sp.tri[1]-9,sp.tri[0]+9,sp.tri[1]+7]);
+  if(sp.debris)busy.push([sp.debris[0]-9,sp.debris[1]-3,sp.debris[0]+17,sp.debris[1]+20]);
+  if(sp.mx)busy.push([76,0,sp.mx.length>3?250:224,36]);
   for(const v of sp.v||[]){
    const [type,dir,label,turn,op0]=v,op=op0||{},me=label==='me';
    const c=op.c||(me?'#1f6fd6':pal[ci++%5]);let x,y,r;
@@ -149,9 +176,11 @@ const SCN=(()=>{
     if(turn)arr+=`<g transform="translate(150 100) rotate(${kk*90})"><path d="${turnPath(k,turn,lx,d)}" fill="none" stroke="${me?'#1f6fd6':'#fff'}" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" marker-end="url(#${me?MB:MW})"/></g>`;
     [x,y]=rot([lx,d],kk);x+=150;y+=100;r=kk*90}
    vv+=`<g transform="translate(${x} ${y}) rotate(${r})">${veh(type,c,n,{...op,hz:op.hz||(me&&sp.hz)},G)}</g>`;
-   const txt=me?you:label;
-   if(txt)lab+=pill(Math.min(285,Math.max(15,x+(x>250?-22:22))),Math.max(12,y-18),txt,me);
+   const e0=EXT[type]||EXT.car,hz1=op.hz||(me&&sp.hz),e=n&&FY[type]&&!op.dark?[17,e0[1]+48,e0[2]]:hz1?[14,e0[1]+5,e0[2]+5]:e0,q=((r%360)+360)%360,E=q===90?[-e[2],-e[0],e[1],e[0]]:q===180?[-e[0],-e[2],e[0],e[1]]:q===270?[-e[1],-e[0],e[2],e[0]]:q?[-e[1],-e[1],e[1],e[1]]:[-e[0],-e[1],e[0],e[2]];
+   busy.push([x+E[0],y+E[1],x+E[2],y+E[3]]);
+   const txt=me?you:label;if(txt)tags.push([x,y,txt,me,[q===90||q===270?Math.max(e[1],e[2]):e[0],-E[1],E[3]],busy.length-1]);
   }
+  for(const [x,y,txt,me,e,own] of tags){const w=Math.max(18,8+txt.length*7.5);busy[own][4]=.35;const b=place(x,y,w,e,busy);busy[own][4]=1;busy.push(b.b);lab+=pill(b.x,b.y,txt,me)}
   for(const t of sp.tx||[])lab+=`<text x="${t[1]}" y="${t[2]}" font-size="12" font-weight="700" fill="#fff" stroke="#14233a" stroke-width="3" paint-order="stroke" text-anchor="middle" font-family="Arial">${t[0]}</text>`;
   let fx='';
   if(n)fx+=`<rect width="300" height="200" fill="#0b1836" opacity=".62"/>`+[[40,40],[260,40],[40,160],[260,160]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="26" fill="url(#${FG})"/><circle cx="${x}" cy="${y}" r="2.6" fill="#fff4c2"/>`).join('');
@@ -164,7 +193,7 @@ const SCN=(()=>{
    `<linearGradient id="${G}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient>`+
    `<radialGradient id="${FG}"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient>`+
    `<radialGradient id="${id}s" cx=".1" cy=".15" r=".9"><stop offset="0" stop-color="#fff7cc" stop-opacity=".75"/><stop offset=".5" stop-color="#fff7cc" stop-opacity=".15"/><stop offset="1" stop-color="#fff7cc" stop-opacity="0"/></radialGradient></defs>`;
-  return `<svg viewBox="0 0 300 200" role="img" class="scene" xmlns="http://www.w3.org/2000/svg">${defs}${o}${fx}${arr}${vv}${after}${top}${lab}</svg>`;
+  return `<svg viewBox="0 0 300 200" direction="ltr" role="img" class="scene" xmlns="http://www.w3.org/2000/svg">${defs}${o}${fx}${arr}${vv}${after}${top}${lab}</svg>`;
  };
 })();
 

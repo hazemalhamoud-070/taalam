@@ -44,7 +44,7 @@ AddDefaultCharset utf-8
   # The same policy (without the header-only parts) is a <meta> in index.html, for hosts that ignore this file.
   # img-src needs data: for the small SVG icons inside css/app.css.
   # 'self' is the whole origin, so the shared ../brand files (styles, fonts, icons, art) are covered.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-DIYm0eqS0Gt49hT5+pAd15wb5f/UyXkLViYvoXoVR1c='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; child-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-Zkn5mGJsYAj+6Yqo8MtXIyTVvARz4X0L4bKS9hCu/KE='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; child-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
