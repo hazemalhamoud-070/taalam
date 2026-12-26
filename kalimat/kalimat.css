@@ -32,6 +32,10 @@ h1 .k{display:block;font:400 17px/1.7 var(--f-body)}
 .w .nl{font:700 clamp(25px,7vw,30px)/1.4 var(--f-display);overflow-wrap:anywhere;min-width:0}
 .w .art{font-weight:500;color:var(--muted)}
 .pr{color:var(--muted);font-size:17px}
+/* زر الاستماع (kalimat.js) */
+.k-say{align-self:center;display:grid;place-items:center;width:48px;height:48px;margin-inline-start:auto;padding:0;border:0;border-radius:var(--r);background:var(--field);color:var(--ink);cursor:pointer;transition:background-color .14s}
+.k-say:hover{background:var(--line)}
+.k-novoice{grid-column:1/-1;margin-top:12px;padding:12px 16px;border-radius:var(--r);background:var(--field);font-size:16px}
 .mean{font-weight:600;font-size:19px;line-height:1.6}
 .ex{margin-top:8px}
 .ex .nl,.exa{display:block}
@@ -66,7 +70,7 @@ h2{font:700 22px/1.4 var(--f-display);padding-top:40px;padding-bottom:8px}
   .k-hero{padding-block:24px 56px}
   .words{padding-top:32px}
   .words li{display:grid;grid-template-columns:5fr 6fr;gap:32px;padding-block:28px}
-  .w{display:block}.w .nl{font-size:32px}.pr{display:block}
+  .w{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-content:start}.w .nl{font-size:32px;grid-column:2;justify-self:start}.w .pr{grid-column:2}.k-say{grid-column:1;grid-row:1/3;margin:0}
   .mean{font-size:20px;line-height:45px}.ex{margin-top:0}
   .pn{grid-template-columns:1fr 1fr;gap:16px;margin-top:64px}
   .pn .next{grid-column:2;grid-row:1}.pn .prev{grid-column:1;grid-row:1}
@@ -78,7 +82,7 @@ h2{font:700 22px/1.4 var(--f-display);padding-top:40px;padding-bottom:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.cta:active{transform:none}}
 
 /* صفحة الخصوصية */
-.p-langs{display:flex;gap:4px;margin-top:20px;margin-inline-start:-14px}
+.p-langs{display:flex;flex-wrap:wrap;gap:4px;margin-top:20px;margin-inline-start:-14px}
 .p-langs a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:var(--on-sign);font-weight:600;text-decoration:none;border-bottom:4px solid transparent}
 .p-langs a:hover{border-color:#5f8fcb}
 .p-langs a[aria-current]{border-color:var(--yellow)}

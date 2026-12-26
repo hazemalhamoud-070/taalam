@@ -4,7 +4,7 @@ import { SCN } from './scenes.js';
 import { LANGS, UI, countQ, countR } from './i18n.js';
 import { TOPICS, MISTAKES } from './data/topics.js';
 import { IDX, DB, load } from './data/lazy.js';
-import { st, save, today, shuffle, smartPick, topicOf, mastery, mark } from './store.js';
+import { st, change, today, shuffle, smartPick, topicOf, mastery, mark, addExam, onOther, readExam, writeExam, dropExam, EXMS } from './store.js';
 
 /* ---------- Language helpers ---------- */
 let L=st.set.lang in LANGS?st.set.lang:'ar';
@@ -47,15 +47,16 @@ function qSpeech(q,l){const r=tx(q,l);return r.q+'. '+r.o.map((o,i)=>LET[i]+': '
 
 /* ---------- Shell ---------- */
 /* In-page yes/no (the viewer blocks window.confirm) */
-function ask(msg,yes,yesL,noL){document.querySelectorAll('.askbg').forEach(x=>x.remove());
+let shutAsk=null; /* closes an open question without choosing */
+function ask(msg,yes,yesL,noL,no){if(shutAsk)shutAsk();
   const ret=document.activeElement;const d=document.createElement('div');d.className='askbg';
   d.innerHTML=`<div class="askbox" role="alertdialog" aria-modal="true" aria-labelledby="ask-msg"><p id="ask-msg"></p><div class="row"><button class="btn ghost" data-a="0"></button><button class="btn" data-a="1"></button></div></div>`;
   d.querySelector('p').textContent=msg;d.querySelector('[data-a="1"]').textContent=yesL||(typeof T==='function'?T('yesB'):'نعم');d.querySelector('[data-a="0"]').textContent=noL||(typeof T==='function'?T('noB'):'لا');
   const bs=[...d.querySelectorAll('button')];
-  const close=(back=true)=>{d.remove();document.removeEventListener('keydown',key,true);if(back&&ret&&ret.isConnected)ret.focus()};
+  const close=(back=true)=>{shutAsk=null;d.remove();document.removeEventListener('keydown',key,true);if(back&&ret&&ret.isConnected)ret.focus()};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='Tab'){e.preventDefault();const i=bs.indexOf(document.activeElement);bs[(i+(e.shiftKey?bs.length-1:1))%bs.length].focus()}};
-  d.onclick=e=>{if(e.target===d)close()};bs[0].onclick=()=>close();bs[1].onclick=()=>{close(false);yes()};
-  document.addEventListener('keydown',key,true);document.body.appendChild(d);bs[1].focus()}
+  d.onclick=e=>{if(e.target===d)close()};bs[0].onclick=()=>{close(!no);if(no)no()};bs[1].onclick=()=>{close(false);yes()};
+  document.addEventListener('keydown',key,true);document.body.appendChild(d);shutAsk=close;bs[1].focus()}
 
 const app=document.getElementById('app');
 let tick=()=>{},timerId=null,rerender=()=>home(),inExam=false,nav=0;
@@ -73,9 +74,9 @@ function applyShell(){
   document.getElementById('tabbar').setAttribute('aria-label',T('aNav'));
   const sk=document.querySelector('.skip');if(sk)sk.textContent=T('aSkip');
   document.getElementById('sw').setAttribute('aria-label',T('swA'));document.getElementById('sw-lang').textContent=T('swLang');document.getElementById('sw-drive').textContent=T('swDrive');
-  document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{L=b.dataset.l;st.set.lang=L;save();applyShell();stopSpeak();rerender()});
+  document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{L=b.dataset.l;change(s=>{s.set.lang=L});applyShell();stopSpeak();rerender()});
 }
-const go=(fn)=>{nav++;rerender=fn;stopSpeak();fn();window.scrollTo(0,0)};
+const go=(fn)=>{nav++;fresh();rerender=fn;stopSpeak();fn();window.scrollTo(0,0)};
 /* A11Y: views replace #app/#tabbar with innerHTML. When that drops keyboard focus, put it back on the
    same control in the new markup (same id / data-k / data-tab / data-i), else on <main> so screen
    readers and Tab continue from the new view instead of from the top of the page. */
@@ -94,12 +95,21 @@ new MutationObserver(()=>{widths();refocus()}).observe(app,{childList:true});
    entry, so "back" out of Settings returns to the same question of the same exam. Addresses come from a fixed list. */
 let cur='',curKey='',seq=0,examN='';
 const views=new Map(),scrolls=new Map();
-const ROUTES={'':()=>home(),lessons:()=>lessons(),settings:()=>settings(),smart:()=>runSmart(),flash:()=>runFlash(),
+const ROUTES={'':()=>home(),lessons:()=>lessons(),settings:()=>settings(),exams:()=>exams(),smart:()=>runSmart(),flash:()=>runFlash(),
   wrong:()=>{if(IDX.some(isWrong))return runWrong();setKey('');home();toastEmpty();document.getElementById('none').scrollIntoView({block:'center'})},
-  exam:()=>{setKey('');home();exam()}};
+  exam:()=>{setKey('');home();if(!readExam())exam()}} /* a running exam is offered on home */;
 const keyOf=h=>{const k=String(h||'').replace(/^#/,'');return Object.prototype.hasOwnProperty.call(ROUTES,k)||TOPICS.some(t=>'topic-'+t.id===k)?k:''};
 const viewOf=k=>k.startsWith('topic-')?()=>topic(k.slice(6)):ROUTES[k];
 const urlOf=k=>location.pathname+location.search+(k?'#'+k:'');
+/* another tab changed the progress or the settings: show it, but never under the learner's hands in the middle of a question */
+let stale=false;
+const fresh=()=>{if(!stale)return;stale=false;L=st.set.lang in LANGS?st.set.lang:'ar';applyShell()};
+onOther(what=>{
+  if(what==='data')stale=true;
+  if(inExam&&!examMine())return examGone();
+  if(document.body.classList.contains('focus')||!rerender)return;
+  if(what==='data'||rerender===home){fresh();rerender()}
+});
 const newN=()=>Date.now().toString(36)+'.'+(++seq);
 const setKey=k=>{curKey=k;history.replaceState({n:cur,prev:history.state&&history.state.prev},'',urlOf(k))};
 /* a drawer or sheet may own the top entry for a moment while it closes: wait for it, else take that entry over */
@@ -115,12 +125,13 @@ const open=k=>k==='exam'?exam():k===curKey&&!inExam&&!document.body.classList.co
 /* close button of a run, a lesson or Settings: one step back; home when there is nothing below */
 const leave=()=>settle(()=>{const p=history.state&&history.state.prev;if(typeof p==='string')history.back();else{setKey('');go(home)}});
 const leaveHome=()=>settle(()=>{if(history.state&&history.state.prev==='')history.back();else{setKey('');go(home)}});
-const endExam=()=>{clearTimer();inExam=false;views.delete(examN);if(cur===examN)rerender=null;examN=''}; /* null: a dropped exam is not kept for 'forward' */
+const stopExam=()=>{clearTimer();tick=()=>{};inExam=false;views.delete(examN);if(cur===examN)rerender=null;examN=''};
+const endExam=()=>{stopExam();dropExam()}; /* null: a dropped exam is not kept for 'forward' */
 /* anything that would drop a running exam asks first */
 const guard=fn=>inExam?ask(T('cfQuit'),()=>{endExam();fn()}):fn();
 addEventListener('popstate',e=>{
   const s=e.state||{};if(s.n&&s.n===cur)return; /* only a drawer closed */
-  const landed=keyOf(location.hash),box=document.querySelector('.askbg [data-a="0"],dialog.mt-sheet[open] .mt-no');
+  const landed=keyOf(location.hash),box=shutAsk?{click:()=>shutAsk()}:document.querySelector('dialog.mt-sheet[open] .mt-no');
   if((inExam&&s.n!==examN)||box){ /* stay here: put this view back on top, then ask (or just close the open question) */
     const n=newN(),v=rerender;if(examN===cur)examN=n;views.set(n,v);cur=n;
     history.pushState({n,prev:landed},'',urlOf(curKey));
@@ -128,12 +139,12 @@ addEventListener('popstate',e=>{
     return}
   if(rerender)views.set(cur,rerender);scrolls.set(cur,window.scrollY);
   const known=!!s.n;cur=s.n||newN();curKey=landed;if(!known)history.replaceState({n:cur,prev:''},'',urlOf(landed));
-  nav++;stopSpeak();
+  nav++;stopSpeak();fresh();
   const v=views.get(cur);
   if(v){rerender=v;v();window.scrollTo(0,scrolls.get(cur)||0)}
   else if(known&&landed==='exam'){setKey('');go(home)}
   else go(viewOf(landed))});
-addEventListener('beforeunload',e=>{if(inExam){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(inExam&&!exSaved){ /* only when the exam could not be saved */e.preventDefault();e.returnValue=''}});
 /* links of the side menu (brand/menu.js) */
 addEventListener('mt:navigate',e=>{let u;try{u=new URL(e.detail.href,location.href)}catch(x){return}
   const mine=u.origin===location.origin&&u.pathname.replace(/index\.html$/,'')===location.pathname.replace(/index\.html$/,'');
@@ -146,7 +157,7 @@ function withQ(fn){
   const me=++nav;
   const show=()=>{rerender=show;app.innerHTML=`<section class="w wait"><p role="status">${T('wait')}</p></section>`};show();
   load().then(()=>{if(me===nav)fn()},()=>{if(me!==nav)return;
-    const bad=()=>{rerender=bad;app.innerHTML=`<section class="w wait"><p role="alert">${T('noNet')}</p><div class="row"><button class="btn main" id="retry">${T('again')}</button><button class="btn ghost" id="h">${T('home')}</button></div></section>`;
+    const bad=()=>{rerender=bad;app.innerHTML=`<section class="w wait"><p role="alert">${T('noNet')}</p><div class="row"><button class="btn main" id="retry">${T('again')}</button><button class="btn ghost" id="h">${T('toHome')}</button></div></section>`;
       document.getElementById('retry').onclick=()=>withQ(fn);document.getElementById('h').onclick=()=>leaveHome()};bad()});
 }
 const runWrong=()=>withQ(()=>quiz(shuffle(DB.Q.filter(isWrong)),()=>T('wrong')));
@@ -169,18 +180,24 @@ function home(){
   const wrongN=IDX.filter(isWrong).length,due=any?IDX.filter(isDue).length:0;
   const last=st.exams[st.exams.length-1];
   const dn=st.day.d===today()?st.day.n:0, g=st.set.goal;
-  const weak=TOPICS.filter(t=>t.id!=='exam').map(t=>({t,p:(m=>m.m/m.n)(mastery(t.id))})).sort((a,b)=>a.p-b.p)[0].t;
-  const H=!any?{h:T('heroT'),l:T('heroL',{c:cq(total)}),b:T('first'),f:()=>open('topic-'+TOPICS[0].id)}
+  /* the weakest topic: the largest share of answers that are wrong now, only where enough was answered to say so */
+  const T1=TOPICS.filter(t=>t.id!=='exam').map(t=>{const qs=IDX.filter(q=>q.t===t.id),a=qs.filter(q=>st.seen[q.id]).length,m=mastery(t.id);return{t,a,w:a>=5?qs.filter(isWrong).length/a:0,p:m.m/m.n}});
+  const weak=T1.filter(x=>x.w>0).sort((a,b)=>b.w-a.w)[0],next=weak||T1.find(x=>!x.a)||T1.slice().sort((a,b)=>a.p-b.p)[0];
+  const sv=readExam(),over=sv&&sv.end&&sv.end<=Date.now(),cont=()=>to('exam',()=>withQ(()=>startExam(readExam())));
+  const H=sv?over?{h:T('exOverH'),l:T('exOverL'),b:T('exOverB'),f:cont}
+      :{h:T('exH'),l:T('exA',{a:sv.a.filter(x=>x!==null).length,n:sv.ids.length})+' '+exEnd(sv),b:T('exB'),f:cont,drop:1}
+    :!any?{h:T('heroT'),l:T('heroL',{c:cq(total)}),b:T('first'),f:()=>open('topic-'+TOPICS[0].id)}
     :due?{h:T('dueH',{c:cq(due)}),l:T('dueL'),b:T('dueB'),f:()=>to('',()=>withQ(()=>quiz(smartPick(DB.Q.filter(isDue),st.set.len),()=>T('dueT'))))}
-    :{h:T('nextH',{t:weak.n[L]}),l:T('nextL'),b:T('start'),f:()=>open('topic-'+weak.id)};
+    :{h:T('nextH',{t:next.t.n[L]}),l:T(weak?'nextL':next.a?'nextM':'nextN'),b:T('start'),f:()=>open('topic-'+next.t.id)};
   const facts=any?[dn>g?T('today')+' '+cq(dn):T('sDay',{m:dn,n:g}),mastered?T('sMast',{m:mastered,n:total}):'',st.streak.n>1&&st.streak.last===today()?st.streak.n+' '+T('streak'):'',last?T('sLast',{m:last.s,n:last.n}):''].filter(Boolean):[];
   const li=(id,icon,t,d)=>`<button class="mode" id="${id}">${ic(icon)}<span class="tx"><strong>${t}</strong><small>${d}</small></span></button>`;
-  app.innerHTML=`<section class="hero"><div class="hero-in"><div class="hero-tx"><h1>${H.h}</h1><p>${H.l}</p><button class="btn main" id="m-next">${H.b}</button>
+  app.innerHTML=`<section class="hero"><div class="hero-in"><div class="hero-tx"><h1>${H.h}</h1><p>${H.l}</p><button class="btn main" id="m-next">${H.b}</button>${H.drop?`<button class="btn ghost" id="m-drop">${T('exDrop')}</button>`:''}
     ${any?`<div class="facts">${road(dn/g)}<p>${facts.map(f=>`<span>${f}</span>`).join('')}</p></div>`:''}</div>${HERO}</div></section>
   <section class="w"><h2>${T('howStudy')}</h2>
     <div class="rows modes">
       ${li('m-smart','target',T('smart'),T('smartD',{c:cq(st.set.len)}))}
       ${li('m-exam','exam',T('exam'),T(st.set.calm?'examDC':'examD'))}
+      ${last?li('m-hist','list',T('hist'),T('sLast',{m:last.s,n:last.n})):''}
       ${li('m-wrong','repeat',T('wrong'),wrongN?T('wrongN',{c:cq(wrongN)}):T('wrongD'))}
       ${li('m-flash','cards',T('flash'),T('flashD'))}
       ${li('m-exq','drive',T('exSit'),cq(IDX.filter(q=>q.src).length)+(L==='ar'?'، ':', ')+T('exSitD'))}
@@ -190,6 +207,8 @@ function home(){
   <p class="note w">${T('note')}</p>`;
   const $=id=>document.getElementById(id);
   $('m-next').onclick=H.f;
+  if(H.drop)$('m-drop').onclick=()=>ask(T('cfDrop'),()=>{dropExam();home();app.focus({preventScroll:true})});
+  if(last)$('m-hist').onclick=()=>open('exams');
   $('m-smart').onclick=()=>open('smart');
   $('m-exam').onclick=()=>exam();
   $('m-wrong').onclick=()=>wrongN?open('wrong'):toastEmpty();
@@ -296,19 +315,24 @@ function quiz(list0,label){
         prev=mark(q,ok);
         if(!ok)wrongT[q.t]=(wrongT[q.t]||0)+1;
         if(!ok&&st.set.retry&&(retried[q.id]||0)<2){retried[q.id]=(retried[q.id]||0)+1;list.splice(Math.min(i+4,list.length),0,q);extra=1}
-        got[i]={k,prev,extra};}
+        got[i]={k,prev,extra,box:st.box[q.id],due:st.due[q.id]};}
       if(extra)extra=`<p class="small">${T('retryNote')}</p>`;
       app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;const kk=+x.dataset.k;if(kk===q.a)markOpt(x,true);else if(kk===k)markOpt(x,false)});
       const hb=document.getElementById('hint');if(hb)hb.disabled=true;
       const r=tx(q),hl=helpL();
       document.getElementById('fb').innerHTML=`<div class="why ${ok?'good':'miss'}"><b>${ok?T('correct'):T('wrongA')}</b><p>${esc(r.e)}</p>${hl?hspan(tx(q,hl).e,hl):''}${extra}</div>
-        ${ok?`<div class="seg" id="conf" role="group" aria-label="${T('answer')}"><button class="on" data-c="1" aria-pressed="true">${T('sure')}</button><button data-c="0" aria-pressed="false">${T('guess')}</button></div>`:''}`;
+        ${ok?`<div class="seg" id="conf" role="group" aria-label="${T('answer')}"><button data-c="1">${T('sure')}</button><button data-c="0">${T('guess')}</button></div>`:''}`;
       document.getElementById('bar').innerHTML=`<button class="btn main" id="nx">${i+1<list.length?T('nextQ'):T('result')}</button><button class="ib" id="saye" aria-label="${T('listen')}" title="${T('listen')}">${IC.spk}</button>`;
-      if(ok)document.querySelectorAll('#conf button').forEach(c=>c.onclick=()=>{
-        document.querySelectorAll('#conf button').forEach(x=>{x.classList.toggle('on',x===c);x.setAttribute('aria-pressed',x===c)});
-        if(c.dataset.c==='0'){st.box[q.id]=Math.max(0,prev-1);st.due[q.id]=Date.now();save();if(!retried[q.id]){retried[q.id]=1;list.splice(Math.min(i+5,list.length),0,q)}
-          if(!document.getElementById('gn'))document.getElementById('conf').insertAdjacentHTML('afterend',`<p class="small" id="gn">${T('guessNote')}</p>`)}
-      });
+      /* "I guessed" can be taken back: got[i] keeps the strength from before and the place of the extra round */
+      const g=got[i],seg=()=>{document.querySelectorAll('#conf button').forEach(x=>{const on=(x.dataset.c==='0')===!!g.guess;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+        const n=document.getElementById('gn');if(!g.guess)n?.remove();else if(!n)document.getElementById('conf').insertAdjacentHTML('afterend',`<p class="small" id="gn">${T('guessNote')}</p>`);
+        document.getElementById('nx').textContent=i+1<list.length?T('nextQ'):T('result')};
+      if(ok){seg();document.querySelectorAll('#conf button').forEach(c=>c.onclick=()=>{
+        const guess=c.dataset.c==='0';if(guess===!!g.guess)return;g.guess=guess;
+        change(s=>{s.box[q.id]=guess?Math.max(0,prev-1):g.box;s.due[q.id]=guess?Date.now():g.due});
+        if(guess){if(!retried[q.id]){retried[q.id]=1;g.at=Math.min(i+5,list.length);list.splice(g.at,0,q)}}
+        else if(g.at){list.splice(g.at,1);g.at=0;delete retried[q.id]}
+        seg()})}
       document.getElementById('saye').onclick=()=>speak((ok?T('correct'):T('wrongA'))+'. '+r.o[q.a]+'. '+r.e);
       document.getElementById('nx').onclick=()=>{i++;render();window.scrollTo(0,0)};
       document.getElementById('nx').focus({preventScroll:true});reveal(document.getElementById('fb'));
@@ -338,7 +362,7 @@ function quiz(list0,label){
     const weakT=Object.entries(wrongT).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([t])=>topicOf(t));
     setTab();
     app.innerHTML=`<section class="result" role="status"><div class="w"><h1>${T('result')}</h1><div class="big">${T('ofN',{i:score,n:answered})}</div>${road(answered?score/answered:0)}<p>${score===answered?T('allRight'):T('someWrong')}</p>
-    <div class="row"><button class="btn main" id="again">${T('newRound')}</button><button class="btn ghost" id="h">${T('home')}</button></div></div></section>
+    <div class="row"><button class="btn main" id="again">${T('newRound')}</button><button class="btn ghost" id="h">${T('toHome')}</button></div></div></section>
     ${weakT.length?`<section class="w"><h2>${T('focusOn')}</h2><div class="rows">${weakT.map(t=>`<button class="topic" data-t="${t.id}">${SIGNS[t.sign]}<span class="tx"><span class="nm">${t.n[L]}</span><span class="meta">${cr(t.rules.length)}</span></span></button>`).join('')}</div></section>`:''}`;
     document.getElementById('again').onclick=runSmart;
     document.getElementById('h').onclick=()=>leaveHome();
@@ -349,26 +373,42 @@ function quiz(list0,label){
 
 /* ---------- Mock exam ---------- */
 /* first a short notice with the rules (brand/notify.js), then the exam */
-const EX={n:50,min:30,pass:44,warn:5};
-let introOpen=false;
+const EX={n:50,min:EXMS/6e4,pass:44,warn:5};
+const passOf=n=>Math.ceil(n*EX.pass/EX.n);
+const fmtD=(d,o)=>{try{return new Intl.DateTimeFormat(L==='ar'?'ar-u-nu-latn':L,o).format(d)}catch(e){return ''}};
+const exEnd=sv=>sv.end?T('exT',{t:fmtD(sv.end,{hour:'2-digit',minute:'2-digit'})}):T('iCalm')+'.';
+/* one tab runs an exam at a time: the tab that started or continued it last */
+const ME=newN()+Math.random().toString(36).slice(2,8);
+let introOpen=false,exSaved=false;
+const examMine=()=>{if(!exSaved)return true;const x=readExam();return !!x&&x.w===ME};
+function examGone(){const here=cur===examN;stopExam();if(shutAsk)shutAsk();tell('notice',T('exGone'));if(here){setKey('');go(home)}}
 function exam(){
   if(introOpen)return;load().catch(()=>{});
+  const sv=readExam();
+  if(sv){const go1=()=>{const f=()=>withQ(()=>startExam(readExam()));curKey==='exam'?f():to('exam',f)};
+    return sv.end&&sv.end<=Date.now()?go1():ask(T('exAsk',{a:sv.a.filter(x=>x!==null).length,n:sv.ids.length})+' '+exEnd(sv),go1,T('exB'),T('exNew'),()=>{dropExam();exam()})}
   const calm=!!st.set.calm,here=curKey==='exam',start=()=>{introOpen=false;here?withQ(startExam):to('exam',()=>withQ(startExam))};
   const N=window.MTNotify;if(!N||typeof N.examIntro!=='function')return start();
   introOpen=true;
   N.examIntro({title:T('exam'),facts:[cq(EX.n),calm?T('iCalm'):T('iTime',{n:EX.min}),T('iPass',{p:EX.pass})],timed:!calm,startLabel:T('iStart'),onStart:start,onCancel:()=>{introOpen=false}});
 }
-const tell=(kind,title,body)=>{const N=window.MTNotify;try{if(N&&N[kind])kind==='system'?N.system(title,body,'mt-exam'):N.notice(title+'. '+body)}catch(e){}};
-function startExam(){
+const tell=(kind,title,body)=>{const N=window.MTNotify;try{if(N&&N[kind])kind==='system'?N.system(title,body,'mt-exam'):N.notice(body?title+'. '+body:title)}catch(e){}};
+/* sv = a saved exam to go on with (js/store.js readExam) */
+function startExam(sv){
   clearTimer();setTab('exam');
   const {EXAM_Q,YN}=DB;
-  const N=Math.min(EX.n,EXAM_Q.length),PASS=EX.pass,list=shuffle(EXAM_Q).slice(0,N),ans=new Array(N).fill(null);
-  const orders=list.map(q=>q.L.ar[1]===YN.ar?[...q.L.ar[1].keys()]:shuffle([...q.L.ar[1].keys()]));inExam=true;examN=cur;
-  const endAt=Date.now()+EX.min*6e4;let i=0,left=EX.min*60,warned=false,gOpen=false;const calm=!!st.set.calm;
+  if(sv){const by=new Map(EXAM_Q.map(q=>[q.id,q]));sv.list=sv.ids.map(id=>by.get(id));
+    if(!sv.list.every((q,k)=>q&&q.L.ar[1].length===sv.ord[k].length)){dropExam();sv=null}}
+  if(!sv&&arguments.length){setKey('');return go(home)} /* the saved exam is gone or damaged */
+  const list=sv?sv.list:shuffle(EXAM_Q).slice(0,EX.n),N=list.length,PASS=passOf(N),ans=sv?sv.a:new Array(N).fill(null);
+  const orders=sv?sv.ord.map(o=>[...o].map(Number)):list.map(q=>q.L.ar[1]===YN.ar?[...q.L.ar[1].keys()]:shuffle([...q.L.ar[1].keys()]));inExam=true;examN=cur;
+  const t0=sv?sv.t:Date.now(),calm=sv?!sv.end:!!st.set.calm,endAt=t0+EXMS,secs=()=>Math.max(0,Math.min(EX.min*60,Math.ceil((endAt-Date.now())/1000)));
+  let i=sv?sv.i:0,left=secs(),warned=!calm&&left<=EX.warn*60,gOpen=false;
+  const keep=()=>{exSaved=writeExam({t:t0,end:calm?0:endAt,ids:list.map(q=>q.id),ord:orders.map(o=>o.join('')),a:ans,i,w:ME})};keep();
   const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
   const render=()=>{
     if(res!==null)return showRes();
-    rerender=render;const q=list[i],order=orders[i];
+    rerender=render;if(!examMine())return examGone();const q=list[i],order=orders[i];
     setMode('focus');const doneN=ans.filter(a=>a!==null).length;
     app.innerHTML=qView(q,{idx:doneN,n:N,label:T('exam'),cat:T('exam'),count:T('q')+' '+T('ofN',{i:i+1,n:N}),
       tools:(calm?'':`<span class="timer" id="tm" role="timer" aria-label="${T('aTime')}">${fmt(left)}</span>`)+`<button class="ib" id="say" aria-label="${T('listen')}" title="${T('listen')}">${IC.spk}</button>`,
@@ -377,38 +417,74 @@ function startExam(){
       bar:`${i<N-1?`<button class="btn main" id="nx">${T('nextB')}</button>`:`<button class="btn main" id="fin">${T('submit')}</button>`}<button class="btn ghost" id="pv" ${i?'':'disabled'}>${T('prev')}</button>`});
     document.getElementById('say').onclick=()=>speak(qSpeech(q));
     app.querySelector('.qgrid').ontoggle=e=>{gOpen=e.currentTarget.open};
-    app.querySelectorAll('.qn').forEach(b=>b.onclick=()=>{i=+b.dataset.i;render();window.scrollTo(0,0)});
-    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.k;render()});
-    document.getElementById('pv').onclick=()=>{i--;render();window.scrollTo(0,0)};
-    const nx=document.getElementById('nx');if(nx)nx.onclick=()=>{i++;render();window.scrollTo(0,0)};
+    app.querySelectorAll('.qn').forEach(b=>b.onclick=()=>{i=+b.dataset.i;turn();window.scrollTo(0,0)});
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.k;turn()});
+    document.getElementById('pv').onclick=()=>{i--;turn();window.scrollTo(0,0)};
+    const nx=document.getElementById('nx');if(nx)nx.onclick=()=>{i++;turn();window.scrollTo(0,0)};
     const fin=document.getElementById('fin');if(fin)fin.onclick=()=>{const open=ans.filter(a=>a===null).length;ask(T('cfSubmit')+(open?' '+T('cfOpen',{n:open}):''),finish)};
     document.getElementById('quit').onclick=()=>guard(leave);
   };
+  const turn=()=>{if(!examMine())return examGone();keep();render()};
   let res=null;
+  const score=()=>{ /* an open question counts as wrong for the score only, not as practised */
+    const d=calm?Date.now():Math.min(Date.now(),endAt);dropExam();inExam=false;res=0;
+    list.forEach((q,k)=>{const ok=ans[k]===q.a;if(ok)res++;if(ans[k]!==null)mark(q,ok,d)});addExam(res,list.map(q=>q.id),ans,d)};
   const finish=()=>{
-    clearTimer();inExam=false;document.querySelector('.askbg [data-a="0"]')?.click();
-    if(res===null){let s=0;list.forEach((q,k)=>{const ok=ans[k]===q.a;if(ok)s++;mark(q,ok)});st.exams.push({s,n:N,d:Date.now()});save();res=s}
+    if(res===null&&!examMine())return examGone();
+    clearTimer();if(shutAsk)shutAsk();
+    if(res===null)score();
     /* time ran out while Settings is open: keep Settings; its back button (render) now shows the result */
     if(app.querySelector('.set'))return;
     showRes();
   };
+  let rv=null;
   const showRes=()=>{
-    rerender=showRes;const s=res;
-    const wrong=list.map((q,k)=>({q,k})).filter(x=>ans[x.k]!==x.q.a);
-    setTab('exam');
-    app.innerHTML=`<section class="result ${s>=PASS?'pass':'fail'}" role="status"><div class="w"><h1>${T('result')}</h1><div class="big">${T('ofN',{i:s,n:N})}</div>${road(s/N)}<p>${ic(s>=PASS?'check':'cross')}${s>=PASS?T('pass'):T('fail',{p:PASS})}</p>
-    <div class="row"><button class="btn main" id="h">${T('home')}</button><button class="btn ghost" id="ex2">${T('exam')}</button></div></div></section>
-    ${wrong.length?`<section class="w"><h2>${T('reviewWrong',{n:wrong.length})}</h2>${wrong.map(({q,k})=>{const r=tx(q),p=pic(q.img,q.t);return `<article class="rev">${p?`<div class="q-pic">${p}</div>`:''}<div><p class="q-cat">${esc(srcLabel(q))}</p><div class="qtext">${esc(r.q)}</div><div class="opts">${r.o.map((o,j)=>{const c=j===q.a?'ok':j===ans[k]?'bad':'';return `<div class="opt ${c}"><span class="ltr">${c?ic(c==='ok'?'check':'cross')+`<span class="sr-only">${T(c==='ok'?'correct':'wrongA')}: </span>`:LET[j]}</span><span>${esc(o)}</span></div>`}).join('')}</div><div class="why"><p>${esc(r.e)}</p></div></div></article>`}).join('')}</section>`:''}`;
+    rerender=showRes;setTab('exam');rv=rv||review(list,ans);
+    app.innerHTML=resHead(res,N,`<button class="btn main" id="h">${T('toHome')}</button><button class="btn ghost" id="ex2">${T('newExam')}</button>`)+rv.html();
+    rv.bind();
     document.getElementById('ex2').onclick=()=>exam();
     document.getElementById('h').onclick=()=>leaveHome();
   };
   /* the time comes from the clock, not from counting ticks: a sleeping phone or a background tab slows ticks down */
-  const step=()=>{if(!timerId)return;left=Math.max(0,Math.min(EX.min*60,Math.ceil((endAt-Date.now())/1000)));
+  const step=()=>{if(!timerId)return;left=secs();if(left<=EX.warn*60&&!examMine())return examGone();
     const el=document.getElementById('tm');if(el)el.textContent=fmt(left);
     if(left<=0){tell('system',T('tUp'),T('tUpD'));finish();return tell('notice',T('tUp'),T('tUpD'))}
     if(!warned&&left<=EX.warn*60){warned=true;tell('system',T('tWarn',{n:EX.warn}),T('tWarnD'));tell('notice',T('tWarn',{n:EX.warn}),T('tWarnD'))}};
-  if(!calm){timerId=setInterval(step,1000);tick=step}
+  if(!calm&&left<=0)score(); /* the time ran out while the app was closed */
+  else if(!calm){timerId=setInterval(step,1000);tick=step}
   go(render);
+}
+const resHead=(s,n,btns)=>{const ok=s>=passOf(n);return `<section class="result ${ok?'pass':'fail'}" role="status"><div class="w"><h1>${T('result')}</h1><div class="big">${T('ofN',{i:s,n})}</div>${road(s/n)}<p>${ic(ok?'check':'cross')}${ok?T('pass'):T('fail',{p:passOf(n)})}</p>${btns?`<div class="row">${btns}</div>`:''}</div></section>`};
+/* every question of an exam with the given and the right answer; opens on the ones that need another look */
+function review(list,ans){
+  const bad=list.map((q,k)=>k).filter(k=>ans[k]!==list[k].a);let all=!bad.length;
+  const card=k=>{const q=list[k],r=tx(q),p=pic(q.img,q.t),open=ans[k]===null;
+    return `<article class="rev">${p?`<div class="q-pic">${p}</div>`:''}<div><p class="q-cat">${T('q')} ${k+1} · ${esc(srcLabel(q))}</p><div class="qtext">${esc(r.q)}</div>${open?`<p class="na">${T('noAns')}</p>`:''}<div class="opts">${r.o.map((o,j)=>{const c=j===q.a?'ok':j===ans[k]?'bad':'';return `<div class="opt ${c}"><span class="ltr">${c?ic(c==='ok'?'check':'cross')+`<span class="sr-only">${T(c==='ok'?(open?'answer':'correct'):'wrongA')}: </span>`:LET[j]}</span><span>${esc(o)}</span></div>`}).join('')}</div><div class="why"><p>${esc(r.e)}</p></div></div></article>`};
+  const cards=()=>(all?list.map((q,k)=>k):bad).map(card).join('');
+  return{html:()=>`<section class="w"><h2>${T('rvT')}</h2>${bad.length?`<div class="seg" id="rv-f" role="group" aria-label="${T('rvT')}"><button data-v="0">${T('rvBad',{n:bad.length})}</button><button data-v="1">${T('rvAll',{n:list.length})}</button></div>`:''}<div id="rv">${cards()}</div></section>`,
+    bind(){const bs=[...document.querySelectorAll('#rv-f button')],paint=()=>bs.forEach(b=>{const on=(b.dataset.v==='1')===all;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});paint();
+      bs.forEach(b=>b.onclick=()=>{const v=b.dataset.v==='1';if(v===all)return;all=v;paint();document.getElementById('rv').innerHTML=cards()})}};
+}
+
+/* ---------- Past exams ---------- */
+const backTop=()=>`<div class="q-top">${xBtn('back',T('back'),'back')}</div>`;
+function exams(){
+  clearTimer();rerender=exams;setTab('exam');setMode('sub');
+  const l=st.exams.slice().reverse(),D={dateStyle:'medium',timeStyle:'short'};
+  app.innerHTML=`<section class="w lesson past">${backTop()}<h1>${T('hist')}</h1>
+  ${l.length?`<ul class="rows">${l.map(x=>{const ok=x.s>=passOf(x.n),has=Object.prototype.hasOwnProperty.call(st.hist,x.d),tag=has?'button':'div';
+    return `<li><${tag} class="past-row ${has?'topic':''}"${has?` data-v="${x.d}"`:''}><span class="pf ${ok?'ok':'bad'}">${ic(ok?'check':'cross')}</span><span class="tx"><span class="nm">${T('ofN',{i:x.s,n:x.n})} · ${T(ok?'hPass':'hFail')}</span><span class="meta">${x.d?esc(fmtD(x.d,D)):''}</span></span></${tag}></li>`}).join('')}</ul><p class="small">${T('histD')}</p>`:`<p class="lead">${T('hist0')}</p>`}</section>`;
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>to('exams',()=>withQ(()=>pastExam(+b.dataset.v))));
+  document.getElementById('back').onclick=()=>leave();
+}
+function pastExam(d){
+  const x=st.exams.find(e=>e.d===d),h=st.hist[d];if(!x||!h)return exams();
+  const by=new Map(DB.Q.map(q=>[q.id,q])),A=[...h[1]].map(c=>c==='-'?null:+c),k=h[0].split(' ').map((id,i)=>[by.get(id),A[i]]).filter(p=>p[0]);
+  const rv=review(k.map(p=>p[0]),k.map(p=>p[1]));
+  const show=()=>{rerender=show;setTab('exam');setMode('sub');
+    app.innerHTML=`<section class="w lesson">${backTop()}<p class="lead">${esc(fmtD(d,{dateStyle:'full',timeStyle:'short'}))}</p></section>${resHead(x.s,x.n)}${rv.html()}`;
+    rv.bind();document.getElementById('back').onclick=()=>leave()};
+  go(show);
 }
 
 /* ---------- Flashcards ---------- */
@@ -418,7 +494,7 @@ function flash(list){
   const render=()=>{
     rerender=render;const q=list[i%list.length],r=tx(q),hl=helpL();
     setMode('focus');
-    app.innerHTML=qView(q,{label:T('flash'),cat:srcLabel(q),count:T('card',{i:i+1}),x:'h',xl:T('home'),cls:'fl',
+    app.innerHTML=qView(q,{label:T('flash'),cat:srcLabel(q),count:T('card',{i:i+1}),x:'h',xl:T('toHome'),cls:'fl',
       tools:tool('say','speaker',T('listen')),
       body:`<div class="flash" id="card" ${shown?'aria-live="polite"':'role="button" tabindex="0"'}>${qText(q)}${shown?`<div class="opt ok"><span class="ltr">${ic('check')}</span><span>${esc(r.o[q.a])}${hl?hspan(tx(q,hl).o[q.a],hl):''}</span></div><div class="why"><p>${esc(r.e)}</p></div>`:`<p class="lead">${T('think')}</p>`}</div>`,
       bar:shown?`<button class="btn main" id="knew">${T('knew')}</button><button class="btn ghost" id="miss">${T('missed')}</button>`:`<button class="btn main" id="show">${T('reveal')}</button>`});
@@ -455,9 +531,9 @@ function settings(){
   <div class="set"><strong>${T('calm')}</strong><p class="d">${T('calmD')}</p>${seg('calm',onoff)}</div>
   <div class="row"><button class="btn main" id="done">${T('done')}</button></div></section>`;
   app.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    const key=s.dataset.key,v=b.dataset.v;st.set[key]=key==='lang'||key==='help'?v:+v;
-    if(key==='lang'){L=v;if(st.set.help===v)st.set.help=''}
-    save();applyShell();settings();
+    const key=s.dataset.key,v=b.dataset.v;if(key==='lang')L=v;
+    change(({set})=>{set[key]=key==='lang'||key==='help'?v:+v;if(key==='lang'&&set.help===v)set.help=''});
+    applyShell();settings();
   }));
   document.getElementById('test').onclick=()=>speak(T('heroT'));
   document.getElementById('done').onclick=()=>leave();
@@ -476,6 +552,7 @@ history.scrollRestoration='manual';
   if(s0&&s0.n||!k||k==='exam'){curKey=k;history.replaceState({n:cur,prev:s0&&typeof s0.prev==='string'?s0.prev:null},'',urlOf(k));viewOf(k)()}
   else{history.replaceState({n:cur,prev:null},'',urlOf(''));views.set(cur,home);home();to(k,viewOf(k))}} /* opened on an inner page: back leads to home first */
 document.documentElement.classList.add('ready');
+{const x=readExam();if(x&&x.end&&x.end<=Date.now())to('exam',()=>withQ(()=>startExam(readExam())))} /* the time ran out while the app was closed: the result */
 if(window.__early){const b=document.getElementById(window.__early);if(b)b.click()} /* tapped before the code arrived (js/boot.js) */
 /* the question bank: fetched when the first screen is done, or at once when a practice button is tapped */
 {const warm=()=>setTimeout(()=>load().catch(()=>{}),300);if(document.readyState==='complete')warm();else window.addEventListener('load',warm)}

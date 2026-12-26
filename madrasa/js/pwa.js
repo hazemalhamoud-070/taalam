@@ -5,6 +5,8 @@
    - iOS: "Share → Add to Home Screen" hint (Safari has no install prompt)
    - Settings card "App & backup": export progress to a JSON file and import it on another device */
 
+/* the saved questions of past exams are checked by the app's own check; without it an import leaves them out */
+let cleanHist = () => ({}); import('./store.js').then(m => { cleanHist = m.cleanHist; }, () => {});
 const KEY = 'rijbewijs-study-v1';          // same key as js/store.js
 const HINT_KEY = 'madrasa-ios-hint-off';   // per-device: iOS hint dismissed
 const APP_ID = 'madrasa-altariq';
@@ -82,23 +84,30 @@ function showUpdate(sw) {
 }
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   let reloading = false;
-  const hadController = !!navigator.serviceWorker.controller;
+  // the worker of the language section may hold this page until our own one is there: that change is no update
+  const own = new URL('sw.js', document.baseURI).href, ctl = navigator.serviceWorker.controller, hadController = !!ctl && ctl.scriptURL === own;
+  const mine = () => { const c = navigator.serviceWorker.controller; return !!c && c.scriptURL === own; };
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloading) return;   // first install: no reload needed
     reloading = true; location.reload();
   });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js', { scope: './' }).then(reg => {
-      if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+      if (reg.waiting && mine()) showUpdate(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing; if (!nw) return;
         nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(nw);
+          if (nw.state === 'installed' && mine()) showUpdate(nw);
         });
       });
       // look for a new version when the app comes back to the front
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
     }).catch(() => {});
+    // make the language section ready too, so that the switch works offline before it was ever opened
+    if (!(navigator.connection && navigator.connection.saveData)) {
+      const go = () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+      navigator.serviceWorker.ready.then(() => window.requestIdleCallback ? requestIdleCallback(go, { timeout: 5000 }) : setTimeout(go, 1000));   // after our own files
+    }
   });
 }
 
@@ -169,6 +178,8 @@ function cleanState(j) {
     }
   }
   if (Array.isArray(s.exams)) out.exams = s.exams.filter(x => isObj(x) && typeof x.s === 'number' && isFinite(x.s) && typeof x.n === 'number' && isFinite(x.n)).slice(-200).map(x => ({ s: x.s, n: x.n, d: typeof x.d === 'number' && isFinite(x.d) ? x.d : 0 }));  // SECURITY: numbers only (rendered on home)
+  if (out.exams) out.hist = cleanHist(s.hist, out.exams);
+  if (s.z === 1) out.z = 1;                    // days in the file are local days (js/store.js)
   if (isObj(s.day) && typeof s.day.d === 'string') out.day = { d: s.day.d.slice(0, 10), n: +s.day.n || 0 };
   if (isObj(s.streak) && typeof s.streak.last === 'string') out.streak = { last: s.streak.last.slice(0, 10), n: +s.streak.n || 0 };
   if (isObj(s.set)) {

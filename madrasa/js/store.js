@@ -2,43 +2,96 @@
 import { TOPICS } from './data/topics.js';
 import { IDX } from './data/lazy.js';
 
-/* ---------- State (same storage key, so old progress is kept) ---------- */
-const KEY='rijbewijs-study-v1', DAY=864e5;
-const st={box:{},seen:{},wrong:{},exams:[],due:{},day:{d:'',n:0},streak:{last:'',n:0},set:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')for(const k of ['box','seen','wrong','exams','due','day','streak','set','v'])if(Object.prototype.hasOwnProperty.call(s,k))st[k]=s[k]}catch(e){}
+/* ---------- State (same storage key, so old progress is kept) ----------
+   Several tabs, the account sync (brand/auth.js) and an import may all write this key. So the stored copy is the truth:
+   every change goes through change(), which first takes over what is stored now and then adds only its own change.
+   A removed key (all data deleted) or an import in another tab therefore wins over the copy in this tab.
+   hist = the questions and answers of the latest exams, {exam date: ['id id …', one sign per answer, '-' = open]}.
+   It is a field of its own because the account sync keeps exams as {s,n,d} only. z = days are local days (before: UTC). */
+const KEY='rijbewijs-study-v1', EXKEY='madrasa-exam-v1', DAY=864e5, HIST=20;
+const isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v),num=v=>typeof v==='number'&&isFinite(v);
+/* the learner's own calendar day; back = number of days earlier */
+const dayOf=(ms,back=0)=>{const d=new Date(ms),x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-back),p=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate())};
+const today=()=>dayOf(Date.now());
 /* SECURITY: saved (or imported) state is untrusted and parts of it are rendered with innerHTML;
    keep only known fields with safe types (numbers, short codes). See docs/SECURITY.md. */
-{const isO=v=>v&&typeof v==='object'&&!Array.isArray(v),num=v=>typeof v==='number'&&isFinite(v);
-  ['box','seen','wrong','due'].forEach(f=>{const o=isO(st[f])?st[f]:{},n={};for(const k of Object.keys(o))if(k!=='__proto__'&&k.length<64&&num(o[k]))n[k]=o[k];st[f]=n});
-  st.exams=Array.isArray(st.exams)?st.exams.filter(x=>isO(x)&&num(x.s)&&num(x.n)).slice(-200).map(x=>({s:x.s,n:x.n,d:num(x.d)?x.d:0})):[];
-  st.day=isO(st.day)&&typeof st.day.d==='string'&&num(st.day.n)?{d:st.day.d.slice(0,10),n:st.day.n}:{d:'',n:0};
-  st.streak=isO(st.streak)&&typeof st.streak.last==='string'&&num(st.streak.n)?{last:st.streak.last.slice(0,10),n:st.streak.n}:{last:'',n:0};
-  if(!num(st.v))delete st.v;
-  const s0=isO(st.set)?st.set:{},out={},code=/^(|ar|tr|nl)$/;
+function clean(s){
+  s=isO(s)?s:{v:2,z:1};const o={};
+  ['box','seen','wrong','due'].forEach(f=>{const a=isO(s[f])?s[f]:{},n={};for(const k of Object.keys(a))if(k!=='__proto__'&&k.length<64&&num(a[k]))n[k]=a[k];o[f]=n});
+  o.exams=Array.isArray(s.exams)?s.exams.filter(x=>isO(x)&&num(x.s)&&num(x.n)).slice(-200).map(x=>({s:x.s,n:x.n,d:num(x.d)?x.d:0})):[];
+  o.hist=cleanHist(s.hist,o.exams);
+  o.day=isO(s.day)&&typeof s.day.d==='string'&&num(s.day.n)?{d:s.day.d.slice(0,10),n:s.day.n}:{d:'',n:0};
+  o.streak=isO(s.streak)&&typeof s.streak.last==='string'&&num(s.streak.n)?{last:s.streak.last.slice(0,10),n:s.streak.n}:{last:'',n:0};
+  const s0=isO(s.set)?s.set:{},out={},code=/^(|ar|tr|nl)$/;
   for(const k of ['lang','help'])if(typeof s0[k]==='string'&&code.test(s0[k]))out[k]=s0[k];
   if(out.lang==='')delete out.lang;
   for(const k of ['size','ease','tts','learn','retry','calm'])if(num(s0[k])&&s0[k]>=0&&s0[k]<=3)out[k]=s0[k];
   for(const k of ['len','goal'])if(num(s0[k])&&s0[k]>=1&&s0[k]<=1000)out[k]=Math.round(s0[k]);
-  st.set=out;}
-if(!st.v){/* old saves used the list position; move them to the stable id */
-  ['box','seen','wrong','due'].forEach(f=>{const o=st[f]||{},n={};for(const k in o){const q=IDX[+k];if(q)n[q.id]=o[k]}st[f]=n});
-  st.v=2;}
-st.set=Object.assign({lang:'ar',help:'',size:1,ease:0,tts:0,learn:1,retry:1,calm:0,len:15,goal:20},st.set||{});
-save();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-const today=()=>new Date().toISOString().slice(0,10);
-function tick(){const d=today();
-  if(st.day.d!==d)st.day={d,n:0};st.day.n++;
-  if(st.streak.last!==d){const y=new Date(Date.now()-DAY).toISOString().slice(0,10);st.streak={last:d,n:st.streak.last===y?st.streak.n+1:1}}}
+  o.set=Object.assign({lang:'ar',help:'',size:1,ease:0,tts:0,learn:1,retry:1,calm:0,len:15,goal:20},out);
+  if(!num(s.v)||!s.v)/* old saves used the list position; move them to the stable id */
+    ['box','seen','wrong','due'].forEach(f=>{const n={};for(const k in o[f]){const q=IDX[+k];if(q)n[q.id]=o[f][k]}o[f]=n});
+  o.v=num(s.v)&&s.v||2;
+  if(s.z!==1){/* saved with UTC days: the same moment as a local day. East of Greenwich a practice just after midnight got the
+    date of the day before, so once, a streak that seems to have missed only yesterday goes on */
+    const now=Date.now(),utc=new Date(now).toISOString().slice(0,10),t=today();
+    if(o.day.d===utc)o.day.d=t;
+    if(o.streak.last===utc)o.streak.last=t;
+    else if(new Date(now).getTimezoneOffset()<0&&o.streak.last===dayOf(now,2))o.streak.last=dayOf(now,1);}
+  o.z=1;return o;
+}
+function cleanHist(h,exams){const o={};if(!isO(h))return o;
+  exams.slice(-HIST).forEach(({d})=>{const x=Object.prototype.hasOwnProperty.call(h,d)?h[d]:null;
+    if(Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string'&&x[0].length<4000&&/^\w{1,63}( \w{1,63})*$/.test(x[0])&&/^[0-9-]+$/.test(x[1])&&x[0].split(' ').length===x[1].length)o[d]=[x[0],x[1]]});
+  return o}
+const st={};let raw=null;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+function adopt(){let s=null;try{s=JSON.parse(raw||'null')}catch(e){}for(const k of Object.keys(st))delete st[k];Object.assign(st,clean(s));if(raw===null)dropExam()}
+/* take over what another tab, an import or the account wrote; true = something was new. After a failed write (storage full)
+   the stored text is still the one we know, so the copy in memory stays */
+function refresh(){let r;try{r=localStorage.getItem(KEY)}catch(e){return false}if(r===raw)return false;raw=r;adopt();return true}
+function save(){let t=JSON.stringify(st);
+  try{localStorage.setItem(KEY,t);raw=t}catch(e){try{t=JSON.stringify(Object.assign({},st,{hist:{}}));localStorage.setItem(KEY,t);raw=t}catch(x){}}}
+function change(fn){refresh();const r=fn(st);save();return r}
+raw=lsGet(KEY);adopt();save();
+/* fn(what) runs when another tab changed the progress ('data') or the running exam ('exam') */
+function onOther(fn){
+  const look=()=>{if(refresh())fn('data');fn('exam')};
+  addEventListener('storage',e=>{if(e.key===KEY||e.key===EXKEY||e.key===null)look()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});addEventListener('pageshow',e=>{if(e.persisted)look()});
+}
+
+/* ---------- The running exam (its own key, so a reload or a closed tab does not lose it) ----------
+   {t: start, end: end by the clock (0 = no time limit), ids, ord: option order per question, a: answers, i: question on screen, w: the tab that runs it} */
+const EXMS=30*6e4;
+function readExam(){
+  let x=null;try{x=JSON.parse(lsGet(EXKEY)||'null')}catch(e){}
+  const list=(a,f)=>Array.isArray(a)&&a.length===x.ids.length&&a.every(f);
+  const ok=isO(x)&&num(x.t)&&x.t>0&&x.t<=Date.now()+DAY&&(x.end===0||x.end===x.t+EXMS)&&Array.isArray(x.ids)&&x.ids.length>0&&x.ids.length<=50
+    &&new Set(x.ids).size===x.ids.length&&(known=>x.ids.every(id=>known.has(id)))(new Set(IDX.map(q=>q.id)))
+    &&list(x.ord,o=>typeof o==='string'&&/^[0-9]{2,6}$/.test(o)&&new Set(o).size===o.length&&[...o].every(c=>+c<o.length))
+    &&list(x.a,(v,k)=>v===null||Number.isInteger(v)&&v>=0&&v<x.ord[k].length)&&Number.isInteger(x.i)&&x.i>=0&&x.i<x.ids.length;
+  if(!ok){if(lsGet(EXKEY)!==null)dropExam();return null}
+  return{t:x.t,end:x.end,ids:x.ids,ord:x.ord,a:x.a,i:x.i,w:typeof x.w==='string'?x.w:''};
+}
+function writeExam(x){try{localStorage.setItem(EXKEY,JSON.stringify(x));return true}catch(e){return false}}
+function dropExam(){try{localStorage.removeItem(EXKEY)}catch(e){}}
+
+function tick(when=Date.now()){const d=dayOf(when);
+  if(st.day.d<d)st.day={d,n:0};if(st.day.d===d)st.day.n++;
+  if(st.streak.last<d)st.streak={last:d,n:st.streak.last===dayOf(when,1)?st.streak.n+1:1}}
 const GAP=[0,1,2,4,8];
-function mark(q,ok){
+const mark=(q,ok,when=Date.now())=>change(()=>{
   st.seen[q.id]=(st.seen[q.id]||0)+1;
   const b=st.box[q.id]||0;
   st.box[q.id]=ok?Math.min(b+1,4):0;
   if(!ok)st.wrong[q.id]=(st.wrong[q.id]||0)+1;
-  st.due[q.id]=Date.now()+GAP[st.box[q.id]]*DAY;
-  tick();save();return b;
-}
+  st.due[q.id]=when+GAP[st.box[q.id]]*DAY;
+  tick(when);return b;
+});
+/* ids and answers in the order of the exam; d is unique per saved exam */
+const addExam=(s,ids,ans,d)=>change(()=>{while(st.exams.some(x=>x.d===d))d++;
+  st.exams.push({s,n:ids.length,d});st.exams=st.exams.slice(-200);
+  st.hist=cleanHist(Object.assign({},st.hist,{[d]:[ids.join(' '),ans.map(a=>a===null?'-':a).join('')]}),st.exams);return d});
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function smartPick(pool,n){
   const now=Date.now();
@@ -48,4 +101,4 @@ function smartPick(pool,n){
 const topicOf=id=>TOPICS.find(t=>t.id===id);
 function mastery(tid){const qs=IDX.filter(q=>q.t===tid);const m=qs.filter(q=>(st.box[q.id]||0)>=2).length;return{m,n:qs.length}}
 
-export { KEY, DAY, GAP, st, save, today, tick, mark, shuffle, smartPick, topicOf, mastery };
+export { KEY, DAY, GAP, EXMS, st, change, today, mark, addExam, onOther, readExam, writeExam, dropExam, cleanHist, shuffle, smartPick, topicOf, mastery };

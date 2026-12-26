@@ -16,19 +16,31 @@
 
   /* the live region is on the page before its text, so that screen readers announce it */
   var box = el('div', 'mt-notice'), timer = 0; box.setAttribute('role', 'status'); document.body.appendChild(box);
+  /* how much a notice in this place hides: the exam clock and the question counter weigh most, then buttons and links */
   function covers() {
-    var r = box.getBoundingClientRect(), hit = false;
-    document.querySelectorAll('a[href],button,input,select,textarea,[role="button"]').forEach(function (e) {
-      if (hit || box.contains(e) || e.closest('.sh')) return;
+    var r = box.getBoundingClientRect(), hit = 0;
+    document.querySelectorAll('[role="timer"],.q-n,a[href],button,input,select,textarea,[role="button"]').forEach(function (e) {
+      if (box.contains(e) || e.closest('.sh')) return;
       var q = e.getBoundingClientRect();
-      hit = q.width > 0 && q.bottom > r.top && q.top < r.bottom && q.right > r.left && q.left < r.right;
+      if (q.width > 0 && q.bottom > r.top && q.top < r.bottom && q.right > r.left && q.left < r.right) hit += e.matches('[role="timer"],.q-n') ? 100 : 1;
     });
     return hit;
   }
+  function edge(sel, side) { var e = document.querySelector(sel), r = e && e.getBoundingClientRect(); return r && r.height ? r[side] : 0; }
+  /* under the header, under the top row of a question, above its action bar, at the bottom: the first free place wins */
   function notice(text, o) {
-    var h = document.querySelector('.sh'), y = h ? Math.max(0, h.getBoundingClientRect().bottom) : 0;
-    clearTimeout(timer); box.classList.remove('low'); box.style.top = (y + 8) + 'px'; box.textContent = String(text); box.classList.add('on');
-    if (covers()) { box.classList.add('low'); if (covers()) box.classList.remove('low'); }   // taps always pass through it
+    var y = Math.max(0, edge('.sh', 'bottom')), row = edge('.q-top', 'bottom'), bar = edge('.q > .bar', 'top');
+    clearTimeout(timer); box.classList.remove('low'); box.textContent = String(text); box.classList.add('on');
+    var h = box.offsetHeight, at = [y + 8], best = null;
+    if (row > y) at.push(row + 8);
+    if (bar && bar <= innerHeight) at.push(bar - h - 8);
+    at.push(-1);
+    at.forEach(function (v) {
+      if (best && !best.hit || v !== -1 && (v < 0 || v + h > innerHeight)) return;
+      box.classList.toggle('low', v === -1); if (v !== -1) box.style.top = v + 'px';
+      var c = covers(); if (!best || c < best.hit) best = { v: v, hit: c };
+    });
+    box.classList.toggle('low', best.v === -1); if (best.v !== -1) box.style.top = best.v + 'px';   // taps always pass through it
     timer = setTimeout(function () { box.classList.remove('on'); box.textContent = ''; }, o && o.ms > 0 ? o.ms : 4500);
   }
 

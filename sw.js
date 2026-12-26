@@ -4,7 +4,7 @@
    Fonts, icons and pictures in brand/: cache first, per VERSION.
    VERSION = hash of the files in SHELL. If a file in the list changes, change VERSION, so that offline copies are renewed too. */
 /* @generated-start */
-const VERSION = '8c68204c9b';
+const VERSION = 'e3e22857ed';
 const SHELL = [
   './',
   './account.js',
@@ -31,7 +31,7 @@ const SHELL = [
   './brand/fonts/plex-arabic-600-arabic.woff2',
   './brand/fonts/plex-arabic-600-latin.woff2',
   './kalimat/',
-  './kalimat/kalimat.css',
+  './kalimat/kalimat.css','./kalimat/kalimat.js',
   './kalimat/beleefd/',
   './kalimat/dagen/',
   './kalimat/doc/',
