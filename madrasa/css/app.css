@@ -298,6 +298,8 @@ div.opt{margin-top:14px} .opts div.opt{margin:0}
   .q.nopic>.bar{grid-area:4/1/5/3;position:static;padding-inline-end:16px}
   .q>.q-pic>.qscene>svg{width:auto;max-width:100%;max-height:calc(100dvh - 178px);margin-inline:auto}
   .q>.bar .btn{padding-inline:12px} .q>.bar .btn{min-height:44px} .q>.bar .ib{height:44px}
+  #fb .sim{max-width:max(240px,calc(150dvh - 260px))} .sim-box .sim{max-width:max(240px,calc(150dvh - 330px));margin-inline:auto}
+  .q-top .more{position:static;padding:0;background:none;font-size:13px}
   .q-cat{display:none} .opts{margin-top:8px;gap:4px} .opt{min-height:46px;padding-block:3px} .q-body .qtext{font-size:1.05em;line-height:1.45}
 }
 /* a number and its unit stay on one line */
@@ -307,6 +309,17 @@ div.opt{margin-top:14px} .opts div.opt{margin:0}
 .more[hidden]{display:none}
 .more span,.more .ti{pointer-events:auto;cursor:pointer}
 .more .ti{width:18px;height:18px;margin-inline-start:6px;transform:rotate(-90deg)!important}
+/* the scene that plays after the answer (js/sim.js): four layers on top of each other, caption and buttons below */
+.sim-v{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:var(--r-lg);background:var(--field)}
+.q-pic .sim-v svg,.sim-v svg{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;border-radius:0}
+.sim-v .off{visibility:hidden} .sim-mv,.sim-tx{will-change:transform}
+.sim-c{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;min-height:3.4em;line-height:1.5}
+.sim-c b,.sim-st b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--yellow);color:var(--on-yellow);font-size:14px;line-height:1}
+.sim-c.bad b{background:var(--bad);color:var(--ground)}
+.sim-b{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px}
+.sim-st{list-style:none;margin:0;padding:0;display:grid;gap:16px} .sim-st svg{display:block;width:100%;height:auto;border-radius:var(--r-lg)} .sim-st p{display:flex;gap:10px;margin:8px 0 0} .sim-h{font-weight:600}
+.sim-box{margin-top:12px} .q-pic>.sim-box{margin:0} .sim-go{margin-top:6px}
+.q>.q-pic:has(.sim){background:none}
 /* a short phone, upright: smaller header and picture, so the question and the first answer are on the first screen */
 @media (max-width:559px) and (max-height:760px) and (orientation:portrait){
   .focus .sh-in{--tap:44px} .focus .sh-brand{min-height:44px} .focus .q{min-height:calc(100dvh - 44px - env(safe-area-inset-top,0px))}

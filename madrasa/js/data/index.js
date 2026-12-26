@@ -19,8 +19,10 @@ NQ.forEach(([src,t,img,a,ar,tr,nl,f],k)=>Q.push({...tp(t),src,img,a,L:{ar,tr,nl}
 NEW.forEach(([t,img,a,ar,tr,nl,f])=>Q.push({t,idt:t,img,a,L:{ar,tr,nl},chk:!!f}));
 /* Stable id from the question itself, so adding/reordering questions never mixes up progress */
 const hid=s=>{let h=5381;for(const c of s)h=Math.imul(h,33)^c.codePointAt(0);return (h>>>0).toString(36)};
+/* The Dutch text of these questions was corrected: new hash -> the id they had, so progress is kept */
+const KEEP={qzbpa2d:'q1vtcoy7',qljdlhr:'q1rkees4',q1df72pe:'qkrsj1d',q1mxf67h:'qe6sknl',q1vhya0x:'qo3wqwo',q151edzw:'qkehr3e'};
 {const used={};Q.forEach(x=>{if(x.lid)used[x.lid]=1});
- Q.forEach(x=>{let id=x.lid;if(!id){id='q'+hid(x.idt+'|'+(x.src||'')+'|'+x.L.nl[0]);while(used[id])id+='x';used[id]=1}x.id=id;delete x.idt;delete x.lid})}
+ Q.forEach(x=>{let id=x.lid;if(!id){id='q'+hid(x.idt+'|'+(x.src||'')+'|'+x.L.nl[0]);id=KEEP[id]||id;while(used[id])id+='x';used[id]=1}x.id=id;delete x.idt;delete x.lid})}
 /* Neutral situation numbers for display (the old labels pointed to someone else's exam numbering) */
 Q.filter(x=>x.src).forEach((x,k)=>{x.src=(Math.floor(k/50)+1)+'·'+(k%50+1)});
 /* Questions for the mock exam: everything except // CHECK items */

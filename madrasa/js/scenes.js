@@ -1,9 +1,13 @@
 /* Road School (مدرسة الطريق) — scene drawer (top-down road situations); owner: ILLUSTRATIONS. See docs/ARCHITECTURE.md for ownership.
    SCN(spec, youLabel) returns an <svg viewBox="0 0 300 200"> string. The spec format is unchanged
    (k: 'x' crossing | 't' T-junction | 'o' roundabout | 'r' straight road | 'r2' wide street | 'h' motorway,
-   v: vehicles [type, dir S|W|N|E|A, label, turn s|l|r, {c,o,d,x,y,r,one,dark,hz}], m: markings, sg: signs,
+   v: road users [type (car, bike, ped, cop …), dir S|W|N|E|A, label, turn s|l|r, {c,o,d,x,y,r,one,dark,hz}], m: markings, sg: signs,
    a: arrows, tx: texts, fx: night|fog|rain|snow|sun, plus road options yl, bike, bay, zebra, rural, tram, bikering,
-   sh, ramp, grass, debris, mx, tri, hz, arrows, isl: traffic island [x,y]; x/t: dirt = unpaved arms, e.g. 'S' or 'SWNE').
+   sh, ramp, grass, debris, mx, tri, hz, arrows, isl: traffic island [x,y];
+   r: side: roads on the right [[y,'uitrit' (exit over the pavement) | nothing (street)]], ball: [x,y]; o: two: two lanes; x/t: dirt = unpaved arms, e.g. 'S' or 'SWNE').
+   bike (r): 1 = cycle lane (fietsstrook: broken line and bicycle symbols), 'solid' = the same with a solid line, 2 = both sides, 'sug' = only a red suggestion
+   strip without symbols (by law not a cycle lane); pk (r): parking bays on the right [y1,y2]; drawn by itself where a car stands there (0 = none);
+   road user option ind: 'l' | 'r' = indicator on.
    ask (js/app.js askOf/fullOf): what is shown before the answer, when the full picture would give the answer away: changes to this
    spec, or the name of a sign, or '' for no picture.
    Labels look for a free place themselves, so they never cover another vehicle, a sign or a text.
@@ -14,10 +18,12 @@ import { SIGNS } from './signs.js';
 /* ---------- Scene drawer: top-down road situations ---------- */
 const SCN=(()=>{
  const RD='#717a86', GR='#cfe6bd', GR2='#bcdba6', SW='#e8ebef', SAND='#dcc08d', SAND2='#c4a36c', CURB='#c3c9d1', BIKE='#cf7464', DITCH='#9fd0ea';
- const K={S:0,W:1,N:2,E:3}, DD={car:72,cart:66,bike:60,moto:62,tram:62,bus:70,truck:70,van:70,amb:72,police:72,ped:56,horse:62};
+ const K={S:0,W:1,N:2,E:3}, DD={car:72,cart:66,bike:60,moto:62,tram:62,bus:70,truck:70,van:70,amb:72,police:72,ped:56,horse:62,wheel:58};
  /* room taken by each kind: half width, front, back (for the labels); more with headlights or hazard lights on */
- const EXT={car:[9,14,14],cart:[9,14,35],bike:[7,12,12],moto:[7,13,13],tram:[10,38,38],bus:[10,28,28],truck:[11,26,27],van:[9,18,18],amb:[9,14,14],police:[9,14,14],ped:[8,5,5],horse:[7,19,17],walkb:[13,12,12]};
+ const EXT={car:[9,14,14],cart:[9,14,35],bike:[7,12,12],moto:[7,13,13],tram:[10,38,38],bus:[10,28,28],truck:[11,26,27],van:[9,18,18],amb:[9,14,14],police:[9,14,14],ped:[8,5,5],horse:[7,19,17],walkb:[13,12,12],cop:[21,3,3],wheel:[8,8,9]};
  const FY={car:-14,cart:-14,amb:-14,police:-14,van:-18,truck:-26,bus:-28,tram:-38,moto:-12};
+ /* how far from the middle a road user stands; at a roundabout before the line, not on it */
+ const dist=(k,t,op)=>op.d||(k==='o'?Math.min(98,Math.max(DD[t]||72,72+(EXT[t]||EXT.car)[1])):DD[t]||72);
  const rot=([x,y],k)=>{for(let i=0;i<k;i++)[x,y]=[-y,x];return[x,y]};
  const win='#cfe6f7', winD='#9cc3e0';
  let uid=0;
@@ -46,16 +52,24 @@ const SCN=(()=>{
   moto:c=>`<ellipse cx="1.6" cy="2.4" rx="6" ry="13" fill="#1b2430" opacity=".2"/><rect x="-2.2" y="-13" width="4.4" height="26" rx="2.2" fill="#2b2f36"/><rect x="-3.4" y="-6" width="6.8" height="9" rx="3" fill="${c}"/><path d="M-6.5 -8H6.5" stroke="#2b2f36" stroke-width="1.8" stroke-linecap="round"/><circle cy="2" r="5" fill="${c}" stroke="#0004" stroke-width=".7"/><circle cy="1.5" r="3.3" fill="#1f2937"/><path d="M-2 0.4 H2" stroke="#9cc3e0" stroke-width="1.2"/><rect x="-1.2" y="-13.2" width="2.4" height="1.4" rx=".7" fill="#fff8d6"/>`,
   ped:c=>`<ellipse cx="1.4" cy="1.8" rx="8.5" ry="5" fill="#1b2430" opacity=".16"/><ellipse rx="7.6" ry="4.2" fill="${c}" stroke="#0004" stroke-width=".7"/><circle r="3.9" fill="#f2c9a0" stroke="#0004" stroke-width=".6"/><path d="M-3.3 1.6 A3.9 3.9 0 0 1 3.3 1.6 A3.6 3 0 0 0 -3.3 1.6Z" fill="#5b3a24"/>`,
   horse:c=>`<ellipse cx="1.8" cy="2.4" rx="6.5" ry="17" fill="#1b2430" opacity=".18"/><path d="M0 12 Q3 17 0.5 20" stroke="#3a2413" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cy="3" rx="6" ry="11.5" fill="#8a5a33" stroke="#0004" stroke-width=".7"/><path d="M-3 -6 L-2.2 -14 Q0 -20 2.2 -14 L3 -6Z" fill="#8a5a33" stroke="#0004" stroke-width=".7"/><path d="M0 -5V-14" stroke="#3a2413" stroke-width="1.8" stroke-linecap="round"/><path d="M-2.4 -13.4l-1 -2.4M2.4 -13.4l1 -2.4" stroke="#8a5a33" stroke-width="1.8" stroke-linecap="round"/><path d="M-5 3 L-7.6 -1 M5 3 L7.6 -1" stroke="#2b2f36" stroke-width="2.4" stroke-linecap="round"/><ellipse cy="3" rx="6" ry="3.8" fill="${c}" stroke="#0004" stroke-width=".7"/><circle cy="2.4" r="3.4" fill="#1f2937"/>`,
+  /* police officer from above, arms out to both sides or one arm up (the raised hand is drawn large, seen from above) */
+  cop:(c,op)=>`<ellipse cx="1.4" cy="1.8" rx="9" ry="6" fill="#1b2430" opacity=".18"/>`+(op.up?`<path d="M6 0 L8.5 -7" stroke="#1b2f5b" stroke-width="4" stroke-linecap="round"/><circle cx="9" cy="-9.5" r="3.6" fill="#fff" stroke="#14233a" stroke-width="1"/>`:`<path d="M-17 0H17" stroke="#1b2f5b" stroke-width="4" stroke-linecap="round"/><circle cx="-18" r="2.6" fill="#fff" stroke="#14233a" stroke-width=".8"/><circle cx="18" r="2.6" fill="#fff" stroke="#14233a" stroke-width=".8"/>`)+`<ellipse rx="8" ry="4.6" fill="#d8f000" stroke="#14233a" stroke-width=".8"/><path d="M-4 -4V4M4 -4V4" stroke="#fff" stroke-width="1.4"/><circle r="4.2" fill="#14233a"/><path d="M-3.6 -2.2Q0 -6.6 3.6 -2.2Z" fill="#0b1836" stroke="#fff" stroke-width=".7"/>`,
+  wheel:c=>`<ellipse cx="1.6" cy="2" rx="9" ry="10" fill="#1b2430" opacity=".16"/><rect x="-8.4" y="-4.5" width="2.8" height="13" rx="1.4" fill="#2b2f36"/><rect x="5.6" y="-4.5" width="2.8" height="13" rx="1.4" fill="#2b2f36"/><rect x="-5.4" y="-2" width="10.8" height="10" rx="2" fill="#5b7088"/><path d="M-4 -1V-8M4 -1V-8" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/><circle cx="-4.6" cy="-9" r="1.3" fill="#14233a"/><circle cx="4.6" cy="-9" r="1.3" fill="#14233a"/><path d="M-5.6 2.4L-6.8 -1.6M5.6 2.4L6.8 -1.6" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><ellipse cy="3" rx="6.4" ry="3.8" fill="${c}" stroke="#0004" stroke-width=".7"/><circle cy="2.2" r="3.8" fill="#f2c9a0" stroke="#0004" stroke-width=".6"/><path d="M-3.2 3.8A3.8 3.8 0 0 1 3.2 3.8A3.5 2.6 0 0 1 -3.2 3.8Z" fill="#5b3a24"/><path d="M-5.6 8.4H5.6" stroke="#14233a" stroke-width="1.6" stroke-linecap="round"/>`,
   walkb:c=>`<ellipse cx="1.6" cy="2" rx="11" ry="11" fill="#1b2430" opacity=".12"/><g transform="translate(8 0)"><rect x="-1.1" y="-12" width="2.2" height="8" rx="1.1" fill="#2b2f36"/><rect x="-1.1" y="4" width="2.2" height="8" rx="1.1" fill="#2b2f36"/><path d="M0 -5V6" stroke="#d23c3c" stroke-width="1.8"/><path d="M-5 -6H5" stroke="#2b2f36" stroke-width="1.8" stroke-linecap="round"/><rect x="-1.8" y="2" width="3.6" height="4.6" rx="1.6" fill="#2b2f36"/></g><path d="M-1 -1 L4 -5.6" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(-4 1)"><ellipse rx="7" ry="4.2" fill="${c}" stroke="#0004" stroke-width=".7"/><circle r="3.9" fill="#f2c9a0" stroke="#0004" stroke-width=".6"/><path d="M-3.3 1.6 A3.9 3.9 0 0 1 3.3 1.6 A3.6 3 0 0 0 -3.3 1.6Z" fill="#5b3a24"/></g>`
  };
  const beam=(x,y,G)=>`<path d="M${x-2} ${y} L${x-12} ${y-44} Q${x} ${y-50} ${x+12} ${y-44} L${x+2} ${y} Z" fill="url(#${G})"/><circle cx="${x}" cy="${y}" r="2.2" fill="#fffbe0"/>`;
  const veh=(t,c,n,op,G)=>{let s='';const fy=FY[t];
   if(n&&fy&&!op.dark)s+=op.one?beam(0,fy,G):beam(-5,fy,G)+beam(5,fy,G);
-  s+=(BODY[t]||carB)(c);
+  s+=(BODY[t]||carB)(c,op);
   if(op.hz)s+=[[-8,-14],[8,-14],[-8,14],[8,14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#ffa500" opacity=".3"/><circle cx="${x}" cy="${y}" r="2.8" fill="#ffa500" stroke="#fff" stroke-width=".8"/>`).join('');
+  if(op.ind&&!op.sim){const e=EXT[t]||EXT.car,x=(op.ind==='l'?-1:1)*Math.min(e[0]-2.6,7.4);s+=[-e[1]+3,(t==='cart'?14:e[2])-2.6].map(y=>`<circle cx="${x}" cy="${y}" r="5" fill="#ffa500" opacity=".35"/><circle cx="${x}" cy="${y}" r="2.6" fill="#ffa500" stroke="#fff" stroke-width=".7"/>`).join('')}
   return s};
+ /* parking bays on the right, where vehicles stand beside the carriageway */
+ const bays=sp=>{if(sp.pk!=null)return sp.pk;if(sp.k!=='r'||sp.rural||sp.bike||sp.bay)return 0;const Y=[];for(const v of sp.v||[]){const o=v[4]||{},e=EXT[v[0]];if(v[1]==='A'&&FY[v[0]]&&o.x>185&&o.x<200)Y.push(o.y-Math.max(22,e[1]+6),o.y+Math.max(22,e[2]+6))}return Y.length?[Math.min(...Y),Math.max(...Y)]:0};
+ const cyc=(x,y)=>`<g transform="translate(${x} ${y})" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="-3.2" cy="2.6" r="2.5"/><circle cx="3.2" cy="2.6" r="2.5"/><path d="M-3.2 2.6L-1.4 -1.6H2.2L0 2.6H-3.2M0 2.6L-1.4 -1.6M2.2 -1.6L3.2 2.6M2.2 -1.6L1.8 -3.2H3.4M-2.4 -2.4H-.6"/></g>`;
  const turnPath=(k,t,lx,d)=>{const y0=d-18;
-  if(k==='o')return t==='r'?`M${lx} ${y0}L${lx} 46A46 46 0 0 0 46 ${lx}L95 ${lx}`:t==='l'?`M${lx} ${y0}L${lx} 46A46 46 0 1 0 -46 ${-lx}L-95 ${-lx}`:`M${lx} ${y0}L${lx} 46A46 46 0 0 0 ${lx} -46L${lx} -95`;
+  /* roundabout: in along the right-hand side, round the island against the clock, and out again */
+  if(k==='o')return `M${lx} ${y0}L${lx} 64Q${lx} 50 24 39.6A46 46 0 `+(t==='r'?'0 0 39.6 24Q46 12 64 12L95 12':t==='l'?'1 0 -39.6 -24Q-46 -12 -64 -12L-95 -12':'0 0 24 -39.6Q12 -46 12 -64L12 -95');
   return t==='r'?`M${lx} ${y0}L${lx} 34C${lx} 18 20 12 34 12L95 12`:t==='l'?`M${lx} ${y0}L${lx} 30C${lx} -2 4 -12 -30 -12L-95 -12`:`M${lx} ${y0}L${lx} -95`};
  const nest=(key,x,y,s)=>SIGNS[key]?`<g><rect x="${x-0.8}" y="${y+s/2-2}" width="1.6" height="7" fill="#5f6873"/>`+SIGNS[key].replace('<svg ',`<svg x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" `)+'</g>':'';
  const pill=(x,y,t,me)=>{const w=Math.max(18,8+t.length*7.5);return `<g transform="translate(${x} ${y})"><rect x="${-w/2+1}" y="-7.5" width="${w}" height="18" rx="9" fill="#0f2238" opacity=".18"/><rect x="${-w/2}" y="-9" width="${w}" height="18" rx="9" fill="${me?'#1f6fd6':'#fff'}" stroke="${me?'#fff':'#14233a'}" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="${me?'#fff':'#14233a'}" font-family="IBM Plex Sans Arabic,Arial">${t}</text></g>`};
@@ -75,8 +89,9 @@ const SCN=(()=>{
    const c=busy.reduce((s,r)=>s+cover(b,r)*(r[4]||1),0)+i*.5;if(!best||c<best.c-1e-9)best={c,x:cx,y:cy,b}});
   return best};
 
- return function(sp,you){
-  const id='sc'+(++uid), MB=id+'b', MW=id+'w', G=id+'g', FG=id+'f';
+ /* parts = true (js/sim.js): the layers apart instead of one svg, with every road user on its own */
+ return Object.assign(function(sp,you,parts){
+  const users=[],id='sc'+(++uid), MB=id+'b', MW=id+'w', G=id+'g', FG=id+'f';
   const k=sp.k,n=sp.fx==='night';let o='',arr='',vv='',lab='',top='';
   const dash='stroke="#fff" stroke-width="2" stroke-dasharray="10 8"';
   o+=`<rect width="300" height="200" fill="${GR}"/>`+grassTex();
@@ -100,6 +115,7 @@ const SCN=(()=>{
    if(k!=='t')o+=`<path d="M150 0V${100-g-4}" ${dash}/>`;
    if(k==='o'){if(sp.bikering)o+=`<circle cx="150" cy="100" r="66" fill="none" stroke="${BIKE}" stroke-width="7"/><circle cx="150" cy="100" r="62.5" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="3 3"/>`;
     o+=`<circle cx="150" cy="100" r="60" fill="${RD}"/><circle cx="150" cy="100" r="29" fill="#e3e6ea"/><circle cx="150" cy="100" r="26" fill="#a6d08d" stroke="#fff" stroke-width="2"/><circle cx="150" cy="100" r="15" fill="#8cc173"/>`+tree(150,100,8)+[[0,1],[90,1],[180,1],[270,1]].map(([a])=>`<circle cx="150" cy="80" r="2.4" fill="#f9a8d4" transform="rotate(${a+45} 150 100)"/>`).join('')}
+   if(k==='o'&&sp.two)o+=`<rect x="170" y="134" width="38" height="66" fill="${SW}"/><path d="M208 134V200" stroke="${CURB}" stroke-width="1.5"/><rect x="150" y="126" width="49" height="74" fill="${RD}"/><circle cx="150" cy="100" r="70" fill="${RD}"/><path d="M150 172V200" stroke="#fff" stroke-width="2"/><circle cx="150" cy="100" r="48" fill="none" ${dash}/><circle cx="150" cy="100" r="27" fill="#e3e6ea"/><circle cx="150" cy="100" r="24" fill="#a6d08d" stroke="#fff" stroke-width="2"/>`+tree(150,100,9)+`<path d="M174.5 169V200" ${dash}/>`;
    if(sp.tram==='EW')o+=`<path d="M0 97H300M0 103H300" stroke="#c3c9d1" stroke-width="1.6"/><path d="M0 100H300" stroke="#5f6873" stroke-width="5" stroke-dasharray="1 5" opacity=".5"/>`;
    if(sp.tram==='NS')o+=`<path d="M147 0V200M153 0V200" stroke="#c3c9d1" stroke-width="1.6"/><path d="M150 0V200" stroke="#5f6873" stroke-width="5" stroke-dasharray="1 5" opacity=".5"/>`;
    if(sp.dirt){if(sp.dirt.length>3)o+=`<rect x="116" y="66" width="68" height="68" fill="${GR}"/><rect x="124" y="74" width="52" height="52" fill="${SAND}"/><path d="M112 75H188V125H112Z M125 62V138H175V62Z" fill="${SAND}"/>`;for(const d of sp.dirt)o+=dirtArm(K[d])}
@@ -117,14 +133,18 @@ const SCN=(()=>{
     o+=`<rect x="88" y="0" width="7" height="200" fill="${DITCH}"/><rect x="205" y="0" width="7" height="200" fill="${DITCH}"/><path d="M88 0V200M95 0V200M205 0V200M212 0V200" stroke="#7fb3cf" stroke-width=".8"/>`;
     o+=`<path d="M10 0V200M40 0V200M250 0V200M280 0V200" stroke="#b8d7a2" stroke-width="10"/>`;
    }else{
-    o+=[[8,6,'#e9a882'],[8,56,'#c9b8a6'],[8,108,'#a9b6c6'],[8,160,'#e9a882']].map(([x,y,c])=>roof(x,y,62,42,c)).join('')+[[232,6,'#c9b8a6'],[232,58,'#e9a882'],[232,110,'#a9b6c6'],[232,162,'#c9b8a6']].map(([x,y,c])=>roof(x,y,62,40,c)).join('');
-    o+=tree(84,30,8)+tree(84,130,8)+tree(220,80,8)+tree(220,180,8);
+    o+=[[8,6,'#e9a882'],[8,56,'#c9b8a6'],[8,108,'#a9b6c6'],[8,160,'#e9a882']].map(([x,y,c])=>roof(x,y,62,42,c)).join('')+[[232,6,'#c9b8a6'],[232,58,'#e9a882'],[232,110,'#a9b6c6'],[232,162,'#c9b8a6']].filter(([,y])=>!(sp.side||[]).some(([s])=>s+17>y&&s-17<y+40)).map(([x,y,c])=>roof(x,y,62,40,c)).join('');
+    o+=tree(84,30,8)+tree(84,130,8)+tree(220,sp.side?84:80,8)+tree(220,180,8);
    }
    const sw=sp.rural?GR:SW;
    o+=`<rect x="115" y="0" width="70" height="200" fill="${RD}"/>`;
-   if(!sp.rural)o+=`<rect x="100" y="0" width="15" height="200" fill="${sw}"/><rect x="185" y="0" width="${sp.bike?27:15}" height="200" fill="${sw}"/><path d="M115 0V200M185 0V200" stroke="${CURB}" stroke-width="1.5"/>`;
+   if(!sp.rural)o+=`<rect x="100" y="0" width="15" height="200" fill="${sw}"/><rect x="185" y="0" width="${sp.bike?27:15}" height="200" fill="${sw}"/><path d="M${sp.bike===2?101:115} 0V200M${sp.bike?199:185} 0V200" stroke="${CURB}" stroke-width="1.5"/>`;
    else o+=`<path d="M118 0V200M182 0V200" stroke="#fff" stroke-width="1.5"/>`+[[60,30],[250,70],[70,150],[240,170]].map(([x,y])=>tree(x,y,15)).join('');
-   if(sp.bike)o+=`<rect x="185" y="0" width="14" height="200" fill="${BIKE}"/>`+(sp.bike===2?`<rect x="101" y="0" width="14" height="200" fill="${BIKE}"/>`:'');
+   for(const [y,u] of sp.side||[])o+=u?`<rect x="199" y="${y-14}" width="101" height="28" fill="#8b939e"/><rect x="185" y="${y-14}" width="15" height="28" fill="#cfd3d9"/><path d="M185 ${y-14}V${y+14}M200 ${y-14}V${y+14}" stroke="#b3b9c1" stroke-dasharray="3 2"/>`+[0,1,2,3].map(i=>`<path d="M${240+i*17} ${y-14}v9M${240+i*17} ${y+14}v-9" stroke="#fff" stroke-width="1.4"/>`).join(''):`<rect x="200" y="${y-25}" width="100" height="50" fill="${SW}"/><path d="M200 ${y-25}H300M200 ${y+25}H300" stroke="${CURB}" stroke-width="1.5"/><path d="M184 ${y-25}Q185 ${y-16} 196 ${y-16}H300V${y+16}H196Q185 ${y+16} 184 ${y+25}Z" fill="${RD}"/><path d="M204 ${y}H300" ${dash}/>`;
+   if(sp.bike){const L=sp.bike===2?[108,192]:[192],free=(x,y)=>!(sp.v||[]).some(v=>v[1]==='A'&&Math.abs(v[4].x-x)<16&&Math.abs(v[4].y-y)<(EXT[v[0]]||EXT.car)[1]+9)&&!(sp.side||[]).some(([q])=>Math.abs(q-y)<20);
+    for(const x of L){const e=x<150?115:185;o+=`<rect x="${x-7}" y="0" width="14" height="200" fill="${BIKE}"/><path d="M${e} 0V200" stroke="#fff" stroke-width="1.8"${sp.bike==='solid'?'':' stroke-dasharray="6 5"'}/>`;
+     if(sp.bike!=='sug'){let last=-99;for(let y=16;y<192;y+=6)if(y-last>55&&free(x,y)){o+=cyc(x,y);last=y}}}}
+   const pk=bays(sp);if(pk){const[a,b]=pk,n=Math.max(1,Math.round((b-a)/44));o+=`<rect x="200" y="${a}" width="14" height="${b-a}" fill="${SW}"/><rect x="185" y="${a}" width="19" height="${b-a}" fill="#8b939e"/><path d="M185 ${a}H204V${b}H185" fill="none" stroke="${CURB}" stroke-width="1.5"/>`+Array.from({length:n+1},(_,i)=>`<path d="M${i&&i<n?186:187} ${a+1+(b-a-2)*i/n}H203" stroke="#fff" stroke-width="1.6"/>`).join('')}
    if(sp.bay)o+=`<path d="M185 30 L200 45 V115 L185 130 Z" fill="${RD}"/><path d="M185 30 L200 45 V115 L185 130" fill="none" stroke="${CURB}" stroke-width="1.5"/><text x="194" y="84" font-size="7" font-weight="700" fill="#fff" text-anchor="middle" font-family="Arial" transform="rotate(-90 194 84)">BUS</text>`;
    const yl=sp.yl;
    if(!yl||yl==='work')o+=`<path d="M150 0V200" ${dash}/>`;
@@ -156,6 +176,7 @@ const SCN=(()=>{
     else if(m==='A')top+=`<path d="M${x} 10V25M${x-5} 20L${x} 26L${x+5} 20" stroke="#3ddc63" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
     else if(m)top+=`<circle cx="${x}" cy="18" r="9" fill="none" stroke="#ff3b30" stroke-width="2"/><text x="${x}" y="21.5" font-size="8" font-weight="700" fill="#fff" text-anchor="middle" font-family="Arial">${m}</text>`})}
   }
+  if(sp.ball){const [x,y]=sp.ball;o+=`<path d="M${x+30} ${y}H${x+8}M${x+26} ${y+4}H${x+9}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/><ellipse cx="${x+1}" cy="${y+2}" rx="6" ry="5.4" fill="#1b2430" opacity=".22"/><circle cx="${x}" cy="${y}" r="6" fill="#ffd23f" stroke="#14233a" stroke-width="1.2"/><path d="M${x-5.4} ${y-2}Q${x} ${y+2} ${x+5.4} ${y-2}M${x-4} ${y+4}Q${x} ${y+1} ${x+4} ${y+4}" fill="none" stroke="#d92d3a" stroke-width="1.6"/>`}
   if(sp.tri)o+=`<g><path d="M${sp.tri[0]} ${sp.tri[1]-7}l7 12h-14z" fill="#fff" stroke="#e5383b" stroke-width="2.5" stroke-linejoin="round"/></g>`;
   for(const s of sp.sg||[])top+=nest(s[0],s[1],s[2],s[3]||26);
   for(const a of sp.a||[]){const [d,me]=Array.isArray(a)?a:[a,1];arr+=`<path d="${d}" fill="none" stroke="${me?'#1f6fd6':'#fff'}" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" marker-end="url(#${me?MB:MW})"/>`}
@@ -172,10 +193,11 @@ const SCN=(()=>{
    const [type,dir,label,turn,op0]=v,op=op0||{},me=label==='me';
    const c=op.c||(me?'#1f6fd6':pal[ci++%5]);let x,y,r;
    if(dir==='A'){x=op.x;y=op.y;r=op.r||0}
-   else{const kk=K[dir],d=op.d||DD[type]||72,lx=12+(op.o||0);
+   else{const kk=K[dir],d=dist(k,type,op),lx=12+(op.o||0);
     if(turn)arr+=`<g transform="translate(150 100) rotate(${kk*90})"><path d="${turnPath(k,turn,lx,d)}" fill="none" stroke="${me?'#1f6fd6':'#fff'}" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" marker-end="url(#${me?MB:MW})"/></g>`;
     [x,y]=rot([lx,d],kk);x+=150;y+=100;r=kk*90}
-   vv+=`<g transform="translate(${x} ${y}) rotate(${r})">${veh(type,c,n,{...op,hz:op.hz||(me&&sp.hz)},G)}</g>`;
+   const body=veh(type,c,n,{...op,hz:op.hz||(me&&sp.hz),sim:parts},G);vv+=`<g transform="translate(${x} ${y}) rotate(${r})">${body}</g>`;
+   if(parts)users.push({type,dir,label,turn,op,x,y,r,me,body,path:dir!=='A'?turnPath(k,op.go||turn||'s',12+(op.o||0),dist(k,type,op)):'',q:dir==='A'?0:K[dir],lx:12+(op.o||0),d:dist(k,type,op)});
    const e0=EXT[type]||EXT.car,hz1=op.hz||(me&&sp.hz),e=n&&FY[type]&&!op.dark?[17,e0[1]+48,e0[2]]:hz1?[14,e0[1]+5,e0[2]+5]:e0,q=((r%360)+360)%360,E=q===90?[-e[2],-e[0],e[1],e[0]]:q===180?[-e[0],-e[2],e[0],e[1]]:q===270?[-e[1],-e[0],e[2],e[0]]:q?[-e[1],-e[1],e[1],e[1]]:[-e[0],-e[1],e[0],e[2]];
    busy.push([x+E[0],y+E[1],x+E[2],y+E[3]]);
    const txt=me?you:label;if(txt)tags.push([x,y,txt,me,[q===90||q===270?Math.max(e[1],e[2]):e[0],-E[1],E[3]],busy.length-1]);
@@ -193,8 +215,9 @@ const SCN=(()=>{
    `<linearGradient id="${G}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient>`+
    `<radialGradient id="${FG}"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient>`+
    `<radialGradient id="${id}s" cx=".1" cy=".15" r=".9"><stop offset="0" stop-color="#fff7cc" stop-opacity=".75"/><stop offset=".5" stop-color="#fff7cc" stop-opacity=".15"/><stop offset="1" stop-color="#fff7cc" stop-opacity="0"/></radialGradient></defs>`;
+  if(parts)return{defs,under:o+fx,arr,over:after+top,text:(sp.tx||[]).length?lab.slice(lab.indexOf('<text x=')):'',users,pill};
   return `<svg viewBox="0 0 300 200" direction="ltr" role="img" class="scene" xmlns="http://www.w3.org/2000/svg">${defs}${o}${fx}${arr}${vv}${after}${top}${lab}</svg>`;
- };
+ },{EXT,pill,bays});
 })();
 
 export { SCN };
