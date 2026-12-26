@@ -8,9 +8,9 @@
   if (!me || !bar || !window.HTMLDialogElement) return;
   var ROOT = new URL('../', me.src).href;
   var STR = {
-    ar: { menu: 'القائمة', close: 'إغلاق', lang: 'اللغة الهولندية', drive: 'رخصة القيادة', gen: 'عام', lesson: 'درس اليوم', words: 'كل الكلمات', grammar: 'القواعد', tests: 'الاختبارات', games: 'الألعاب', badges: 'الإنجازات', topics: 'كلمات حسب الموضوع', lessons: 'الدروس', exam: 'امتحان تجريبي', smart: 'تدريب ذكي', wrong: 'أخطائي', flash: 'بطاقات', account: 'حسابي', settings: 'الإعدادات', privacy: 'الخصوصية' },
-    tr: { menu: 'Menü', close: 'Kapat', lang: 'Hollandaca', drive: 'Ehliyet', gen: 'Genel', lesson: 'Günün dersi', words: 'Tüm kelimeler', grammar: 'Dil bilgisi', tests: 'Testler', games: 'Oyunlar', badges: 'Başarılar', topics: 'Konulara göre kelimeler', lessons: 'Dersler', exam: 'Deneme sınavı', smart: 'Akıllı alıştırma', wrong: 'Yanlışlarım', flash: 'Kartlar', account: 'Hesabım', settings: 'Ayarlar', privacy: 'Gizlilik' },
-    nl: { menu: 'Menu', close: 'Sluiten', lang: 'Nederlands', drive: 'Rijbewijs', gen: 'Algemeen', lesson: 'Les van vandaag', words: 'Alle woorden', grammar: 'Grammatica', tests: 'Toetsen', games: 'Spelletjes', badges: 'Prestaties', topics: 'Woorden per onderwerp', lessons: 'Lessen', exam: 'Proefexamen', smart: 'Slim oefenen', wrong: 'Mijn fouten', flash: 'Kaartjes', account: 'Mijn account', settings: 'Instellingen', privacy: 'Privacy' }
+    ar: { menu: 'القائمة', close: 'إغلاق', lang: 'اللغة الهولندية', drive: 'رخصة القيادة', gen: 'عام', lesson: 'درس اليوم', words: 'كل الكلمات', grammar: 'القواعد', tests: 'الاختبارات', games: 'الألعاب', badges: 'الإنجازات', topics: 'كلمات حسب الموضوع', lessons: 'الدروس', exam: 'امتحان تجريبي', smart: 'تدريب ذكي', wrong: 'أخطائي', flash: 'بطاقات', account: 'حسابي', settings: 'الإعدادات', privacy: 'الخصوصية', terms: 'شروط الاستعمال' },
+    tr: { menu: 'Menü', close: 'Kapat', lang: 'Hollandaca', drive: 'Ehliyet', gen: 'Genel', lesson: 'Günün dersi', words: 'Tüm kelimeler', grammar: 'Dil bilgisi', tests: 'Testler', games: 'Oyunlar', badges: 'Başarılar', topics: 'Konulara göre kelimeler', lessons: 'Dersler', exam: 'Deneme sınavı', smart: 'Akıllı alıştırma', wrong: 'Yanlışlarım', flash: 'Kartlar', account: 'Hesabım', settings: 'Ayarlar', privacy: 'Gizlilik', terms: 'Kullanım koşulları' },
+    nl: { menu: 'Menu', close: 'Sluiten', lang: 'Nederlands', drive: 'Rijbewijs', gen: 'Algemeen', lesson: 'Les van vandaag', words: 'Alle woorden', grammar: 'Grammatica', tests: 'Toetsen', games: 'Spelletjes', badges: 'Prestaties', topics: 'Woorden per onderwerp', lessons: 'Lessen', exam: 'Proefexamen', smart: 'Slim oefenen', wrong: 'Mijn fouten', flash: 'Kaartjes', account: 'Mijn account', settings: 'Instellingen', privacy: 'Privacy', terms: 'Gebruiksvoorwaarden' }
   };
   /* [label, address, icon] */
   var LANG = [['lesson', '#lesson', 'bulb'], ['words', '#words', 'book'], ['grammar', '#grammar', 'list'], ['tests', '#tests', 'exam'], ['games', '#games', 'puzzle'], ['badges', '#badges', 'medal'], ['topics', 'kalimat/', 'search']];
@@ -62,7 +62,7 @@
     x.type = 'button'; x.setAttribute('aria-label', t('close')); x.appendChild(icon('close')); x.addEventListener('click', function () { close(); });
     top.appendChild(h); top.appendChild(x);
     var nav = el('nav'); nav.setAttribute('aria-labelledby', 'mt-menu-t');
-    [d ? D : L, d ? L : D, group(t('gen'), 'gen', [['account', '#account', 'user'], ['settings', d ? 'madrasa/#settings' : '#settings', 'settings'], ['privacy', 'privacy.html', 'lock']], true)].forEach(function (g) { nav.appendChild(g); });
+    [d ? D : L, d ? L : D, group(t('gen'), 'gen', [['account', '#account', 'user'], ['settings', d ? 'madrasa/#settings' : '#settings', 'settings'], ['privacy', 'privacy.html', 'lock'], ['terms', 'terms.html', 'list']], true)].forEach(function (g) { nav.appendChild(g); });
     dlg.replaceChildren(top, nav);
   }
 

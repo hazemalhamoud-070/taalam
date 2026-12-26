@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' 'sha256-bZg76oY25j9hqDcKLmz7jt1N3BCRCOmxbFgJlMx/rVk=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' 'sha256-9WdW++slaB4urpnefhndbxqu19nWCUoYLcWB635CCEg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display='none'}}</script>
 <meta charset="utf-8">
@@ -27,6 +27,7 @@
 <link rel="preload" href="brand/fonts/plex-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="brand/shell.css">
 <link rel="stylesheet" href="brand/menu.css">
+<link rel="stylesheet" href="brand/auth.css">
 <style>
 /* قسم اللغة الهولندية. الألوان والخطوط والهيدر من brand/shell.css، والقواعد في brand/DESIGN.md */
 *{box-sizing:border-box}
@@ -669,7 +670,9 @@ const lvWords=l=>W.filter(w=>w.lvl===l), A0N=lvWords('A0').length;
 /* ---------- Progress (this browser only) ---------- */
 const KEY='nl-ar-a0-v1', DAY=864e5, GAP=[0,1,3,7,30,90]; /* days until the next review per box: tomorrow, 3 days, a week, a month */
 let st={w:{},n:0,day:{d:'',fresh:0,done:0},streak:{last:'',n:0},set:{per:2,auto:1,pron:1,big:0}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s,{set:Object.assign(st.set,s.set||{})})}catch(e){}
+// saved data never carries markup into the page
+const CLEAN=(k,v)=>typeof v==='string'?v.replace(/[<>"&]/g,''):v===null?undefined:v;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null',CLEAN);if(s)st=Object.assign(st,s,{set:Object.assign(st.set,s.set||{})})}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function freshDay(){if(st.day.d!==today())st.day={d:today(),fresh:0,done:0}}
@@ -717,7 +720,7 @@ const normAr=s=>s.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى
 const PRAISE=['أحسنت!','ممتاز!','رائع!','إجابة صحيحة!','عمل جميل!'];
 
 /* Small interface memory (first-visit tips). Separate key, so the progress format stays the same. */
-const UIKEY='nl-ar-a0-ui';let ui={};try{ui=JSON.parse(localStorage.getItem(UIKEY)||'{}')||{}}catch(e){}
+const UIKEY='nl-ar-a0-ui';let ui={};try{ui=JSON.parse(localStorage.getItem(UIKEY)||'{}',CLEAN)||{}}catch(e){}
 const uiSet=(k,v)=>{ui[k]=v;try{localStorage.setItem(UIKEY,JSON.stringify(ui))}catch(e){}};
 
 let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -1029,7 +1032,7 @@ function quiz(fresh,reviews,extra){
 }
 
 /* ---------- Games: «وصّل الأزواج» and «رتّب الجملة» (practice only: they never change review dates) ---------- */
-const GKEY='nl-ar-games';let gs={};try{gs=JSON.parse(localStorage.getItem(GKEY)||'{}')||{}}catch(e){}
+const GKEY='nl-ar-games';let gs={};try{gs=JSON.parse(localStorage.getItem(GKEY)||'{}',CLEAN)||{}}catch(e){}
 const gSave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(gs))}catch(e){}};
 const met=()=>W.filter(w=>st.w[w.id]);                       /* words the learner has already met */
 const weakFirst=l=>l.map(w=>({w,k:box(w.id)*10+Math.random()*14})).sort((a,b)=>a.k-b.k).map(x=>x.w);
@@ -1555,7 +1558,7 @@ BADGES.push({id:'cloze6',ic:'pencil',n:'قارئ ذكي',d:'أكملت 6 جمل 
 
 /* ---------- Certificate: drawn on a canvas (so Arabic letters join correctly), saved as PDF or image ---------- */
 const CERT_NL={t1:'Toets maand 1',a0:'Toets niveau A0',t3:'Toets maand 3',t4:'Toets maand 4'};
-const JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+const JSPDF='brand/vendor/jspdf-4.2.1.umd.min.js';
 function certCode(t,name,date){let h=7;for(const c of t.id+name+date)h=Math.imul(h,31)+c.codePointAt(0)>>>0;return 'TL-'+t.id.toUpperCase()+'-'+h.toString(36).toUpperCase().slice(0,5)}
 async function certCanvas(t,name,score,total,date){
   const K='Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif',B='"IBM Plex Sans Arabic",Tahoma,sans-serif';
@@ -1588,7 +1591,7 @@ async function certCanvas(t,name,score,total,date){
   return c;
 }
 const certFile=t=>'شهادة-'+(CERT_NL[t.id]||t.id).replace(/\s+/g,'-');
-function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=JSPDF;s.integrity='sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==';s.crossOrigin='anonymous';s.referrerPolicy='no-referrer';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=JSPDF;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function certBlock(t,score,total){
   return `<div class="certbox">
     <div class="cert" role="img" aria-label="شهادة نجاح"><small>مدرسة الطريق · اللغة الهولندية</small><b>شهادة نجاح</b><span>${esc(t.n)}: ${esc(t.sub)}</span><span>النتيجة ${score} من ${total}</span></div>
@@ -2483,7 +2486,7 @@ function settings(){
     st.set[key]=+v;save();document.body.classList.toggle('big',!!st.set.big);settings();toast('تم الحفظ');
     const nb=app.querySelector(`.seg[data-key="${key}"] [data-v="${v}"]`);if(nb)nb.focus()}));
   $('t').onclick=()=>say('Goedemorgen!');
-  $('reset').onclick=()=>ask('هل تريد حقاً مسح كل تقدّمك؟ لا يمكن التراجع عن ذلك.',()=>{st.w={};st.day={d:'',fresh:0,done:0};st.streak={last:'',n:0};save();go(home);toast('تم مسح التقدّم. يمكنك البدء من جديد.')},'نعم، امسح','إلغاء');
+  $('reset').onclick=()=>ask('هل تريد حقاً مسح كل تقدّمك؟ لا يمكن التراجع عن ذلك.',()=>{st.w={};st.day={d:'',fresh:0,done:0};st.streak={last:'',n:0};save();if(window.MTAuth)MTAuth.resetProgress('lang');go(home);toast('تم مسح التقدّم. يمكنك البدء من جديد.')},'نعم، امسح','إلغاء');
   $('b').onclick=()=>go(home);
 }
 

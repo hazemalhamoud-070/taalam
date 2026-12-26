@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+N6FTCC9g/dHsV9LF5Td3LAHitoyCvq+T54lqo3ba94=' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' 'sha256-rI5XE78B+Ogc0sBESJ5dBynNP7ECu6ShlJcMgCoOYAY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display='none'}}</script><meta charset=utf8><title>امتحان القيادة النظري بالعربية | مدرسة الطريق</title>
 <meta name="description" content="تحضير امتحان CBR النظري لرخصة القيادة B بالعربية والتركية والهولندية: أسئلة مع صور، شرح لكل جواب، وامتحان تجريبي من 50 سؤالاً في 30 دقيقة.">
@@ -12,15 +12,14 @@
 .askbox .row{justify-content:flex-end;margin-top:0}
 </style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../brand/fonts.css">
 <style>
 /* One narrow study column, ANWB-sign palette: signpost blue header, reflective white cards, yellow priority accents */
 :root{
   --bg:#eef2f7; --card:#ffffff; --ink:#14233a; --muted:#5b6b82; --line:#d6dee9;
   --blue:#1f4e96; --blue-soft:#e3ecf8; --yellow:#f5c400; --red:#c8202f;
   --ok:#1d7a46; --ok-soft:#e2f3e9; --bad:#b3261e; --bad-soft:#fbe6e4;
-  --f-display:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-display:Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;
   --f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
   --fs:16px; --lh:1.7; --pad:12px;
 }
@@ -1483,7 +1482,7 @@ const hid=s=>{let h=5381;for(const c of s)h=Math.imul(h,33)^c.codePointAt(0);ret
 /* ---------- State (same storage key, so old progress is kept) ---------- */
 const KEY='rijbewijs-study-v1', DAY=864e5;
 let st={box:{},seen:{},wrong:{},exams:[],due:{},day:{d:'',n:0},streak:{last:'',n:0},set:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null',(k,v)=>typeof v==='string'?v.replace(/[<>"&]/g,''):v===null?undefined:v);if(s)st=Object.assign(st,s)}catch(e){}
 if(!st.v){/* old saves used the list position; move them to the stable id */
   const OLD=['box','seen','wrong','due'];OLD.forEach(f=>{const o=st[f]||{},n={};for(const k in o){const q=Q[+k];if(q)n[q.id]=o[k]}st[f]=n});
   st.v=2;}

@@ -2,7 +2,7 @@
    Works fully offline after the first visit. Also holds the shared ../brand files (same origin). To ship an update: run `node tools/sw-update.mjs`
    (refreshes ASSETS and VERSION below), upload, and the app shows an "update" banner. */
 /* @generated-start (tools/sw-update.mjs) */
-const VERSION = '78a774538b';
+const VERSION = 'fce8a5776d';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,8 @@ const ASSETS = [
   '../brand/menu.css',
   '../brand/menu.js',
   '../brand/notify.js',
+  '../brand/auth.css',
+  '../account.js',
   '../brand/fonts/alexandria-arabic.woff2',
   '../brand/fonts/alexandria-latin-ext.woff2',
   '../brand/fonts/alexandria-latin.woff2',
@@ -54,7 +56,7 @@ self.addEventListener('install', e => {
     const c = await caches.open(SHELL);
     // always revalidate with the server (304 = no second download); one missing file must not break the install
     await Promise.all(ASSETS.map(u => fetch(new Request(u, { cache: 'no-cache' }))
-      .then(r => { if (r.ok) return c.put(u, r); }).catch(() => {})));
+      .then(r => { if (r.ok && !(/\.(js|css)$/.test(new URL(r.url).pathname) && /html/.test(r.headers.get('content-type') || ''))) return c.put(u, r); }).catch(() => {})));
   })());
   // first install activates straight away; an update waits until the page says SKIP_WAITING
 });
@@ -105,7 +107,7 @@ self.addEventListener('fetch', e => {
     if (hit) return hit;
     try {
       const r = await fetch(req);
-      if (r.ok && r.type === 'basic') c.put(req, r.clone());
+      if (r.ok && r.type === 'basic' && !(/\.(js|css)$/.test(new URL(r.url).pathname) && /html/.test(r.headers.get('content-type') || ''))) c.put(req, r.clone());
       return r;
     } catch { return new Response('', { status: 504, statusText: 'offline' }); }
   })());

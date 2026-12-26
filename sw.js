@@ -4,14 +4,16 @@
    Fonts, icons and pictures in brand/: cache first, per VERSION.
    VERSION = hash of the files in SHELL. If a file in the list changes, change VERSION, so that offline copies are renewed too. */
 /* @generated-start */
-const VERSION = '863b7407f2';
+const VERSION = '449c28f907';
 const SHELL = [
   './',
   './account.js',
   './manifest.webmanifest',
   './icon.svg',
   './privacy.html',
+  './terms.html',
   './brand/auth.css',
+  './brand/auth.js',
   './brand/consent.js',
   './brand/fonts.css',
   './brand/icons.js',
@@ -21,6 +23,7 @@ const SHELL = [
   './brand/privacy.js',
   './brand/pwa.js',
   './brand/shell.css',
+  './brand/terms.js',
   './brand/fonts/alexandria-arabic.woff2',
   './brand/fonts/alexandria-latin.woff2',
   './brand/fonts/plex-arabic-400-arabic.woff2',
