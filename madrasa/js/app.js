@@ -27,7 +27,7 @@ const LET='ABCD';
    While the question is open the name would be the answer, so then it says only what one sees: shape, colours and the text on the sign */
 const deco=v=>v.replace('<svg ','<svg aria-hidden="true" focusable="false" ').replace(' role="img"','');
 const SIGNS=new Proxy(SIGNS0,{get:(o,k)=>typeof o[k]==='string'?deco(o[k]):o[k]});
-const signLook=k=>[SHAPE[L][SHAPE_OF[k]]||T('aPic'),...[...SIGNS0[k].matchAll(/<text[^>]*>([^<]+)</g)].map(m=>m[1])].join(' · ');
+const signLook=k=>[SHAPE[L][k==='H2'?'blueX':SHAPE_OF[k]]||T('aPic'),...[...SIGNS0[k].matchAll(/<text[^>]*>([^<]+)</g)].map(m=>m[1])].join(' · ');
 const signImg=(k,full)=>{const v=SIGNS0[k];return v.replace('<svg ',`<svg aria-label="${esc(full?T(SHAPE_OF[k]?'aSign':'aPicN',{n:SIGN_INFO[k]||k}):signLook(k))}" `).replace(/^<svg (?![^>]*role=)/,'<svg role="img" ')};
 const sceneImg=(img)=>{const v=SCN(img,T('you')).replace(/ role="img"/g,'');return v.replace('<svg ',`<svg role="img" aria-label="${esc(T('aScene'))}" `)};
 
@@ -42,6 +42,31 @@ function pic(img0,full,cls){
   if(img&&typeof img==='object')return `<div class="${cls||'qscene'}">${sceneImg(img)}</div>`;
   if(img&&SIGNS0[img])return `<div class="${cls?cls+' sg':'qsign'}">${signImg(img,full)}</div>`;
   return '';
+}
+/* the picture of a question: its own one from js/data/pics.js when there is one, else q.img */
+function picQ(q,full){
+  const o=DB.drawPic&&Object.prototype.hasOwnProperty.call(DB.PICS,q.id)?DB.PICS[q.id]:null;
+  if(o){const k=full?o.full||o.ask:o.ask;if(!k)return '';const v=DB.drawPic(k);if(v)return `<div class="qscene" role="img" aria-label="${esc(full&&SIGN_INFO[fullOf(q.img)]?T('aPicN',{n:SIGN_INFO[fullOf(q.img)]}):T('aPic'))}">${v}</div>`}
+  return pic(q.img,full);
+}
+/* the scene that plays after the answer (js/sim.js). id: a question or a rule 'topic.number'; alt: the wrong option that was chosen */
+const hasSim=id=>!!DB.play&&Object.prototype.hasOwnProperty.call(DB.SIMS,id);
+const simCap=s=>{const n=k=>k==='me'?T('you'):k||'';return bx(DB.CAP[s[1]][L].replace('{x}',n(s[2])).replace('{y}',n(s[3])))};
+function simIn(el,id,spec,alt,auto){
+  try{DB.play(el,{spec,def:DB.SIMS[id],you:T('you'),cap:simCap,T,ic,alt,auto});return true}catch(e){return false}
+}
+/* in reviews and lessons: the still picture with a button; many can be on one page, so nothing starts by itself */
+const simBtn=(id,alt)=>hasSim(id)?`<button class="tbtn sim-go" data-sim="${esc(id)}"${alt!=null?` data-alt="${alt}"`:''}>${ic('play')}<span>${T('simPlay')}</span></button>`:'';
+function bindSim(root,specOf){root.querySelectorAll('.sim-go').forEach(b=>b.onclick=()=>{const id=b.dataset.sim,spec=specOf(id),box=document.createElement('div'),old=b.previousElementSibling;box.className='sim-box';
+  b.before(box);if(!simIn(box,id,spec,b.dataset.alt!=null?+b.dataset.alt:null,'tap')){box.remove();b.remove();return}
+  if(old&&typeof spec!=='string')old.remove();b.remove();box.querySelector('button')?.focus({preventScroll:true});(box.querySelector('.sim-v')||box).scrollIntoView({block:'nearest'})})}
+/* after the answer: the scene plays in the place of the picture. Where picture and text stand above each other (phones) it moves below the
+   verdict, so it is on the screen together with the explanation. A question with a sign keeps the sign and gets the scene as well;
+   so does a phone held sideways, where the picture has scrolled away */
+function playScene(q,k,auto){
+  if(!hasSim(q.id))return;const fb=document.getElementById('fb'),pb=app.querySelector('.q-pic'),grid=getComputedStyle(app.querySelector('.q')).display==='grid',own=typeof q.img==='string'||grid&&innerHeight<480,box=pb&&!own?pb:document.createElement('div');box.classList.add('q-pic');
+  const keep=box.innerHTML;if(!simIn(box,q.id,q.img,k!=null&&k!==q.a?k:null,auto)){box.innerHTML=keep;return}
+  if(box!==pb||!grid){if(fb&&fb.firstElementChild)fb.firstElementChild.after(box);else (fb||document.getElementById('card')).append(box)}
 }
 
 /* ---------- Speech ---------- */
@@ -326,8 +351,10 @@ function topic(tid){
   <div class="q-top">${xBtn('back',T('back'),'back')}<span class="spacer"></span><button class="tbtn" id="all">${IC.spk}<span>${T('listenAll')}</span></button></div>
   ${head}<p class="lead">${tr?T('tryR',{m:tr.m,n:tr.n})+' ':''}${T('readRules')}</p></div></div>
   <div class="tip">${IC.bulb}<div><b>${T('tip')}</b><br>${bx(t.tip[L])}${hl?hspan(t.tip[hl],hl):''}</div></div>
-  <ol class="rules">${t.rules.map((r,i)=>`<li class="rule"><div class="r-tx"><span class="k" aria-hidden="true">${i+1}</span><div><p>${bx(r[li[L]])}</p>${hl?hspan(r[li[hl]],hl):''}<p class="nl" lang="nl" dir="ltr">${esc(r[3])}</p><button class="tbtn" data-r="${i}">${IC.spk}<span>${T('listen')}</span></button></div></div>${pic(r[4],true,'pic')}</li>`).join('')}</ol>
+  <ol class="rules">${t.rules.map((r,i)=>`<li class="rule"><div class="r-tx"><span class="k" aria-hidden="true">${i+1}</span><div><p>${bx(r[li[L]])}</p>${hl?hspan(r[li[hl]],hl):''}<p class="nl" lang="nl" dir="ltr">${esc(r[3])}</p><button class="tbtn" data-r="${i}">${IC.spk}<span>${T('listen')}</span></button></div></div><div class="r-pic" data-rule="${tid}.${i}">${pic(r[4],true,'pic')}</div></li>`).join('')}</ol>
   </section><div class="bar"><div class="w"><button class="btn main" id="go">${T('mixB')}</button></div></div>`;
+  const rs=()=>{app.querySelectorAll('.r-pic').forEach(d=>{if(!d.querySelector('.sim-go'))d.insertAdjacentHTML('beforeend',simBtn(d.dataset.rule))});bindSim(app,id=>t.rules[+id.split('.')[1]][4])};
+  if(DB.Q)rs();else load().then(()=>{if(app.querySelector(`[data-rule="${tid}.0"]`))rs()},()=>{});
   document.getElementById('all').onclick=()=>speak(t.rules.map(r=>r[li[L]]).join('. '));
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>speak(t.rules[+b.dataset.r][li[L]]));
   document.getElementById('go').onclick=()=>to(curKey,()=>run('topic-'+tid));
@@ -338,7 +365,7 @@ function topic(tid){
    top row (close, count, tools) · road progress · picture · text and options · action bar (sticky on phones) */
 /* full = the answer is already on the screen (flashcard turned over); say = the count in words for screen readers */
 function qView(q,{idx,n,label,cat,count,say,full,tools,x='quit',xl,body,bar,cls,after}){
-  const p=pic(q.img,full);
+  const p=picQ(q,full);
   return `<div class="q ${cls||''} ${p?'':'nopic'}"><h1 class="sr-only">${esc(label)} · ${esc(say||count)}</h1>
   <div class="q-top">${xBtn(x,xl||T('quit'))}<span class="q-n">${esc(count)}</span><span class="spacer"></span>${tools}</div>
   ${n?road(idx/n):''}
@@ -365,7 +392,7 @@ function cue(){const last=[...app.querySelectorAll('.q .opts .opt')].pop();if(!l
   const b=document.createElement('button');b.className='more';b.tabIndex=-1;b.setAttribute('aria-hidden','true');b.innerHTML=`<span>${T('more')}</span>${ic('arrow')}`;
   const low=()=>{const n=document.getElementById('bar');return innerHeight-(n&&getComputedStyle(n).position==='sticky'?n.offsetHeight:0)};
   b.onclick=()=>window.scrollBy({top:last.getBoundingClientRect().bottom-low()+12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  app.querySelector('.q').append(b);
+  app.querySelector('.q-top .spacer').after(b); /* upright: fixed above the buttons; sideways: a word in the top row, so it covers nothing (css .more) */
   cueAt=()=>{if(!b.isConnected){cueAt=()=>{};return}b.style.bottom=innerHeight-low()+'px';b.hidden=last.getBoundingClientRect().bottom<=low()+4};cueAt()}
 
 /* yes/no keeps its order, everything else is mixed */
@@ -441,9 +468,10 @@ function quiz(list0,label,opt={},sv){
       const hb=document.getElementById('hint');if(hb)hb.disabled=true;
       app.querySelector('.more')?.remove();const r=tx(q),G=got[i],tn=topicOf(q.t);
       /* now the full picture may be seen: in its own place, or under the explanation when there was none */
-      const pb=app.querySelector('.q-pic'),fp=pic(q.img,true);if(pb)pb.innerHTML=fp;
+      const pb=app.querySelector('.q-pic'),fp=picQ(q,true);if(pb)pb.innerHTML=fp;
       document.getElementById('fb').innerHTML=`${whyBox(q,k,ok,help)}${!pb&&fp?`<div class="q-pic">${fp}</div>`:''}${extra}${G.nq?`<div class="tip">${IC.bulb}<div><b>${T('twice',{t:tn.n[L]})}</b><br>${ruleOf(q)?T('twiceR'):bx(tn.tip[L])}<br><button class="btn ghost" id="same">${T(G.same?'sameR':'sameT')}</button></div></div>`:''}
         ${ok&&!help&&plain?`<div class="seg" id="conf" role="group" aria-label="${T('answer')}"><button data-c="1">${T('sure')}</button><button data-c="0">${T('guess')}</button></div>`:''}`;
+      playScene(q,k,!replay);
       document.getElementById('bar').innerHTML=`<button class="btn main" id="nx">${endL()}</button><button class="ib" id="saye" aria-label="${T('listen')}" title="${T('listen')}">${IC.spk}</button>`;
       /* "I guessed" can be taken back: got[i] keeps the strength of the right answer and the extra round it asked for */
       const g=got[i],seg=()=>{document.querySelectorAll('#conf button').forEach(x=>{const on=(x.dataset.c==='0')===!!g.guess;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
@@ -580,12 +608,13 @@ const resHead=(s,n,btns)=>{const ok=s>=passOf(n);return `<section class="result 
 /* every question of an exam with the given and the right answer; opens on the ones that need another look */
 function review(list,ans,orders){
   const bad=list.map((q,k)=>k).filter(k=>ans[k]!==list[k].a);let all=!bad.length;
-  const card=k=>{const q=list[k],r=tx(q),p=pic(q.img,true),open=ans[k]===null;
-    return `<article class="rev">${p?`<div class="q-pic">${p}</div>`:''}<div><p class="q-cat">${T('q')} ${k+1} · ${esc(srcLabel(q))}</p><div class="qtext">${bx(r.q)}</div>${open?`<p class="na">${T('noAns')}</p>`:''}<div class="opts">${(orders?orders[k]:[...r.o.keys()]).map((j,at)=>{const o=r.o[j],c=j===q.a?'ok':j===ans[k]?'bad':'';return `<div class="opt ${c}"><span class="ltr">${c?ic(c==='ok'?'check':'cross')+`<span class="sr-only">${T(c==='ok'?(open?'answer':'correct'):'wrongA')}: </span>`:LET[at]}</span><span>${bx(o)}</span></div>`}).join('')}</div><div class="why"><p>${bx(r.e)}</p></div></div></article>`};
+  const card=k=>{const q=list[k],r=tx(q),p=picQ(q,true),open=ans[k]===null;
+    return `<article class="rev">${p||hasSim(q.id)?`<div class="q-pic">${p}${simBtn(q.id,open||ans[k]===q.a?null:ans[k])}</div>`:''}<div><p class="q-cat">${T('q')} ${k+1} · ${esc(srcLabel(q))}</p><div class="qtext">${bx(r.q)}</div>${open?`<p class="na">${T('noAns')}</p>`:''}<div class="opts">${(orders?orders[k]:[...r.o.keys()]).map((j,at)=>{const o=r.o[j],c=j===q.a?'ok':j===ans[k]?'bad':'';return `<div class="opt ${c}"><span class="ltr">${c?ic(c==='ok'?'check':'cross')+`<span class="sr-only">${T(c==='ok'?(open?'answer':'correct'):'wrongA')}: </span>`:LET[at]}</span><span>${bx(o)}</span></div>`}).join('')}</div><div class="why"><p>${bx(r.e)}</p></div></div></article>`};
   const cards=()=>(all?list.map((q,k)=>k):bad).map(card).join('');
+  const sims=()=>bindSim(document.getElementById('rv'),id=>list.find(q=>q.id===id).img);
   return{html:()=>`<section class="w"><h2>${T('rvT')}</h2>${bad.length?`<div class="seg" id="rv-f" role="group" aria-label="${T('rvT')}"><button data-v="0">${T('rvBad',{n:bad.length})}</button><button data-v="1">${T('rvAll',{n:list.length})}</button></div>`:''}<div id="rv">${cards()}</div></section>`,
     bind(){const bs=[...document.querySelectorAll('#rv-f button')],paint=()=>bs.forEach(b=>{const on=(b.dataset.v==='1')===all;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});paint();
-      bs.forEach(b=>b.onclick=()=>{const v=b.dataset.v==='1';if(v===all)return;all=v;paint();document.getElementById('rv').innerHTML=cards()})}};
+      bs.forEach(b=>b.onclick=()=>{const v=b.dataset.v==='1';if(v===all)return;all=v;paint();document.getElementById('rv').innerHTML=cards();sims()});sims()}};
 }
 
 /* ---------- Past exams ---------- */
@@ -624,6 +653,7 @@ function flash(sv){
       tools:tool('say','speaker',T('listen')),
       body:`<div class="flash" id="card" ${shown?'aria-live="polite"':'role="button" tabindex="0"'}>${qText(q)}${shown?`<div class="opt ok"><span class="ltr">${ic('check')}</span><span>${bx(r.o[q.a])}${hl?hspan(tx(q,hl).o[q.a],hl):''}</span></div><div class="why"><p>${bx(r.e)}</p></div>`:`<p class="lead">${T('think')}</p>`}</div>`,
       bar:shown?`<button class="btn main" id="knew">${T('knew')}</button><button class="btn ghost" id="miss">${T('missed')}</button>`:`<button class="btn main" id="show">${T('reveal')}</button>`});
+    if(shown)playScene(q,null,true);
     const open=()=>{shown=true;render();if(st.set.tts)speak(r.o[q.a]+'. '+r.e)};
     document.getElementById('card').onclick=()=>{if(!shown)open()};
     document.getElementById('card').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!shown){e.preventDefault();open()}};
