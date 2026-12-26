@@ -39,6 +39,8 @@ ErrorDocument 404 /taalam/404.html
   RewriteRule (^|/)(package(-lock)?\.json|[^/]*\.(md|mjs|sql|py|sh|log|bak|old|orig|swp|tmp|zip|tar|gz))$ - [F,L]
 
   # ---------- force HTTPS (also behind the host's proxy / CDN) ----------
+  # not /.well-known/: the first SSL certificate check comes over http
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
