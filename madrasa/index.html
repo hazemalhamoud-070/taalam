@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DIYm0eqS0Gt49hT5+pAd15wb5f/UyXkLViYvoXoVR1c='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Zkn5mGJsYAj+6Yqo8MtXIyTVvARz4X0L4bKS9hCu/KE='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>امتحان القيادة النظري بالعربية | مدرسة الطريق</title>
 <meta name="description" content="تحضير امتحان CBR النظري لرخصة القيادة B بالعربية والتركية والهولندية: 840 سؤالاً، شرح لكل جواب، وامتحان تجريبي من 50 سؤالاً.">
@@ -66,6 +66,8 @@
   var s = null, d = document, h = d.documentElement;
   try { s = JSON.parse(localStorage.getItem('rijbewijs-study-v1') || 'null'); } catch (e) {}
   var set = s && s.set || {}, l = set.lang;
+  // first visit: the phone's own language when we have it, else Arabic (js/store.js phoneLang)
+  if (!s) (navigator.languages || []).some(function (x) { x = String(x).slice(0, 2).toLowerCase(); return /^(ar|tr|nl)$/.test(x) && (l = x); });
   function put(id, t) { var e = d.getElementById(id); if (e) e.textContent = t; }
   var X = {
     tr: ['Yol Okulu', 'Hollandaca', 'Ehliyet', 'Teori sınavına hazır mısın?', 'Türkçe açıklamalı 840 soru ve CBR sınavı gibi bir deneme sınavı.', '5 kolay soruyla başla', 'Doğrudan ilk derse'],

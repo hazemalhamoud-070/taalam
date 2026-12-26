@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var H = document.documentElement;
-  var KEYS = ['nl-ar-a0-v1', 'nl-ar-a0-ui', 'nl-ar-games', 'taalam-trial-start', 'rijbewijs-study-v1', 'madrasa-ios-hint-off', 'mt-notify', 'mt-consent', 'mt-sync', 'mt-start', 'mt-auth-code', 'madrasa-exam-v1'];
+  var KEYS = ['nl-ar-a0-v1', 'nl-ar-a0-ui', 'nl-ar-games', 'taalam-trial-start', 'rijbewijs-study-v1', 'madrasa-ios-hint-off', 'mt-notify', 'mt-consent', 'mt-sync', 'mt-kept', 'mt-start', 'mt-auth-code', 'madrasa-exam-v1'];
   var OURS = /^sb-.+-auth-token/;                 // sign-in of the account service, if it is ever switched on
   var STR = {
     ar: { doc: 'الخصوصية | مدرسة الطريق', brand: 'مدرسة الطريق', sw: 'أقسام التطبيق', a: 'اللغة الهولندية', b: 'رخصة القيادة', q: 'حذف كل بياناتك؟', d: 'سيُحذف تقدّمك في القسمين من هذا المتصفح. لا يمكن التراجع.', yes: 'نعم، احذف', no: 'إلغاء', ok: 'حُذفت البيانات من هذا المتصفح.', bad: 'تعذّر الحذف. احذف بيانات الموقع من إعدادات المتصفح.' },

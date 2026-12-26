@@ -1,11 +1,11 @@
 /* Road School (مدرسة الطريق) — views and router; owner: architect (shared with UI/A11Y for small fixes). See docs/ARCHITECTURE.md for ownership. */
-import { SIGNS as SIGNS0, SIGN_INFO } from './signs.js';
+import { SIGNS as SIGNS0, SIGN_INFO, SHAPE_OF } from './signs.js';
 import { SCN } from './scenes.js';
-import { LANGS, UI, LOOK, countQ, countR } from './i18n.js';
+import { LANGS, UI, LOOK, SHAPE, countQ, countR } from './i18n.js';
 import { TOPICS, MISTAKES } from './data/topics.js';
 import { IDX, DB, load } from './data/lazy.js';
 import { ruleKey, ruleOf } from './rules.js';
-import { st, change, dayOf, today, shuffle, smartPick, spread, topicOf, mastery, mark, guessed, logOpen, isDue, isReview, readiness, NEED, addExam, onOther, readExam, writeExam, dropExam, EXMS } from './store.js';
+import { st, change, dayOf, today, shuffle, smartPick, spread, topicOf, mastery, mark, guessed, logOpen, opened, isDue, isReview, readiness, NEED, addExam, onOther, readExam, writeExam, dropExam, EXMS } from './store.js';
 
 /* ---------- Language helpers ---------- */
 let L=st.set.lang in LANGS?st.set.lang:'ar';
@@ -17,16 +17,24 @@ const helpL=()=>st.set.help&&st.set.help!==L?st.set.help:'';
 const hspan=(s,l)=>`<div class="help" dir="${LANGS[l].dir}" lang="${l}">${esc(s)}</div>`;
 const srcLabel=q=>{if(!q.src)return topicOf(q.t).n[L];const [a,b]=q.src.split('·');return T('examSrc',{a,b})};
 const LET='ABCD';
-/* A11Y: SIGNS[k] is decorative (aria-hidden, sits next to visible text); signImg(k) is a named picture */
+/* A11Y: SIGNS[k] is decorative (aria-hidden, sits next to visible text); signImg(k) is a named picture.
+   While the question is open the name would be the answer, so then it says only what one sees: shape, colours and the text on the sign */
 const deco=v=>v.replace('<svg ','<svg aria-hidden="true" focusable="false" ').replace(' role="img"','');
 const SIGNS=new Proxy(SIGNS0,{get:(o,k)=>typeof o[k]==='string'?deco(o[k]):o[k]});
-const signImg=k=>{const v=SIGNS0[k];const n=SIGN_INFO&&SIGN_INFO[k]||k;return v.replace('<svg ',`<svg aria-label="${esc(T('aSign',{n}))}" `).replace(/^<svg (?![^>]*role=)/,'<svg role="img" ')};
+const signLook=k=>[SHAPE[L][SHAPE_OF[k]]||T('aPic'),...[...SIGNS0[k].matchAll(/<text[^>]*>([^<]+)</g)].map(m=>m[1])].join(' · ');
+const signImg=(k,full)=>{const v=SIGNS0[k];return v.replace('<svg ',`<svg aria-label="${esc(full?T(SHAPE_OF[k]?'aSign':'aPicN',{n:SIGN_INFO[k]||k}):signLook(k))}" `).replace(/^<svg (?![^>]*role=)/,'<svg role="img" ')};
 const sceneImg=(img)=>{const v=SCN(img,T('you')).replace(/ role="img"/g,'');return v.replace('<svg ',`<svg role="img" aria-label="${esc(T('aScene'))}" `)};
 
 /* ---------- Pictures ---------- */
-function pic(img,tid,cls){
+/* A picture may have two forms: a neutral one while asking and the full one after the answer. Signs: 'ASK>FULL', '>FULL' = no picture
+   while asking. Scenes: the spec is the full form, spec.ask holds the changes while asking (or a sign, or ''). */
+const askOf=i=>typeof i==='string'?i.split('>')[0]:i&&i.ask!=null?typeof i.ask==='string'?i.ask:{...i,...i.ask}:i;
+const fullOf=i=>typeof i==='string'?i.split('>').pop():i;
+/* full = the form after the answer (also in lessons and reviews) */
+function pic(img0,full,cls){
+  const img=full?fullOf(img0):askOf(img0);
   if(img&&typeof img==='object')return `<div class="${cls||'qscene'}">${sceneImg(img)}</div>`;
-  if(img&&SIGNS0[img])return `<div class="${cls?cls+' sg':'qsign'}">${signImg(img)}</div>`;
+  if(img&&SIGNS0[img])return `<div class="${cls?cls+' sg':'qsign'}">${signImg(img,full)}</div>`;
   return '';
 }
 
@@ -44,7 +52,8 @@ function speak(text,l){
 const stopSpeak=()=>{if(canSpeak)speechSynthesis.cancel()};
 const ic=n=>window.TI?window.TI.svg(n):'';
 const IC={get spk(){return ic('speaker')},get bulb(){return ic('bulb')}};
-function qSpeech(q,l){const r=tx(q,l);return r.q+'. '+r.o.map((o,i)=>LET[i]+': '+o).join('. ')}
+/* in the order on the screen, so the letters match */
+function qSpeech(q,order){const r=tx(q);return r.q+'. '+order.map((k,i)=>LET[i]+': '+r.o[k]).join('. ')}
 
 /* ---------- Shell ---------- */
 /* In-page yes/no (the viewer blocks window.confirm) */
@@ -170,7 +179,7 @@ const runSmart=()=>withQ(()=>quiz(spread(smartPick(DB.Q,st.set.len)),()=>T('smar
 const runExamQ=()=>withQ(()=>quiz(smartPick(DB.Q.filter(q=>q.src),Math.max(st.set.len,20)),()=>topicOf('exam').n[L]));
 /* practice after a lesson: two thirds this topic, the rest from topics practised before, mixed, so the rule has to be recognised */
 const runTopic=tid=>withQ(()=>{const n=Math.max(st.set.len,8),old=smartPick(DB.Q.filter(q=>q.t!==tid&&st.seen[q.id]),Math.floor(n/3));
-  quiz(spread(shuffle([...smartPick(DB.Q.filter(q=>q.t===tid),n-old.length),...old])),()=>T('mixT',{t:topicOf(tid).n[L]}))});
+  quiz(spread(shuffle([...smartPick(DB.Q.filter(q=>q.t===tid),n-old.length),...old])),()=>T('mixT',{t:topicOf(tid).n[L]}),{tid})});
 /* before the rules: a few questions about different rules of the topic */
 const TRY=3,tried=new Map();
 const runTry=tid=>withQ(()=>{const l=smartPick(DB.Q.filter(q=>q.t===tid),999),o=[],ks=new Set();
@@ -194,19 +203,19 @@ function home(){
   const last=st.exams[st.exams.length-1];
   const dn=st.day.d===today()?st.day.n:0, g=st.set.goal;
   /* the weakest topic: the largest share of answers that are wrong now, only where enough was answered to say so */
-  const T1=TOPICS.filter(t=>t.id!=='exam').map(t=>{const qs=IDX.filter(q=>q.t===t.id),a=qs.filter(q=>st.seen[q.id]).length,m=mastery(t.id);return{t,a,w:a>=5?qs.filter(isWrong).length/a:0,p:m.m/m.n}});
-  const weak=T1.filter(x=>x.w>=.4).sort((a,b)=>b.w-a.w)[0],fresh1=T1.find(x=>x.a<TRY),next=weak||fresh1||T1.slice().sort((a,b)=>a.p-b.p)[0];
+  const T1=TOPICS.filter(t=>t.id!=='exam').map(t=>{const qs=IDX.filter(q=>q.t===t.id),a=qs.filter(q=>st.seen[q.id]).length,m=mastery(t.id);return{t,a,on:st.les.includes(t.id),w:a>=5?qs.filter(isWrong).length/a:0,p:m.m/m.n}});
+  const weak=T1.filter(x=>x.w>=.4).sort((a,b)=>b.w-a.w)[0],fresh1=T1.find(x=>!x.on),next=weak||fresh1||T1.slice().sort((a,b)=>a.p-b.p)[0];
   const sv=readExam(),over=sv&&sv.end&&sv.end<=Date.now(),cont=()=>to('exam',()=>withQ(()=>startExam(readExam())));
-  const R=readiness(),goEx=(R.k==='near'||R.k==='ok')&&!(last&&dayOf(last.d)===today());
+  const R=readiness(),goEx=/^(near|ok|okx)$/.test(R.k)&&!(last&&dayOf(last.d)===today());
   const H=sv?over?{h:T('exOverH'),l:T('exOverL'),b:T('exOverB'),f:cont}
       :{h:T('exH'),l:T('exA',{a:sv.a.filter(x=>x!==null).length,n:sv.ids.length})+' '+exEnd(sv),b:T('exB'),f:cont,drop:1}
     :!any?{h:T('heroT'),l:T('heroL',{c:cq(total)}),b:T('first'),f:()=>to('',runLevel),alt:1}
     :due?{h:T('dueH',{c:cq(due)}),l:T('dueL'),b:T('dueB'),f:()=>to('',()=>withQ(()=>quiz(spread(smartPick(DB.Q.filter(isReview),st.set.len)),()=>T('dueT'))))}
-    :goEx?{h:T('exNowH'),l:T(R.k==='ok'?'exNowOk':'exNowNear'),b:T('exNowB'),f:()=>exam()}
-    :{h:T('nextH',{t:next.t.n[L]}),l:T(weak?'nextL':next.a>=TRY?'nextM':'nextN'),b:T('start'),f:()=>open('topic-'+next.t.id)};
+    :goEx?{h:T('exNowH'),l:T(R.k==='near'?'exNowNear':'exNowOk'),b:T('exNowB'),f:()=>exam()}
+    :{h:T('nextH',{t:next.t.n[L]}),l:T(weak?'nextL':next.on?'nextM':'nextN'),b:T('start'),f:()=>open('topic-'+next.t.id)};
   const facts=any?[dn>g?T('today')+' '+cq(dn):T('sDay',{m:dn,n:g}),mastered?T('sMast',{m:mastered,n:total}):'',st.streak.n>1&&st.streak.last===today()?st.streak.n+' '+T('streak'):'',last?T('sLast',{m:last.s,n:last.n}):''].filter(Boolean):[];
   /* from zero to the exam, until the first mock exam; after that only the advice. #mt-start: place for the account card (brand/start.js) */
-  const pathBox=()=>{const on=T1.filter(x=>x.a>=TRY).length,adv=T(last&&dayOf(last.d)===today()?'rd_done':'rd_'+R.k,{c:cq(R.left),n:R.n,m:R.m,t:next.t.n[L]});
+  const pathBox=()=>{const on=T1.filter(x=>x.on).length,adv=T(last&&dayOf(last.d)===today()?'rd_done':'rd_'+R.k,{c:cq(R.left),n:R.n,m:R.m,s:last?last.s:0,sn:last?last.n:0,sp:last?passOf(last.n):0,t:next.t.n[L]});
     const S=[[any,T('p1'),T(any?'pDone':'p1D')],[on>=T1.length,T('p2'),T('p2D',{m:on,n:T1.length})],[R.k!=='few'&&R.k!=='wide',T('p3'),T('p3D',{m:Math.min(R.n,NEED),n:NEED})],[false,T('p4'),T('examD')]];
     const now=goEx?3:S.findIndex(x=>!x[0]);
     return `<section class="w way"><h2>${T(last?'rdT':'pathT')}</h2>${last?'':`<ol class="path">${S.map(([ok,t,d],k)=>`<li class="${ok?'ok':k===now?'now':''}"${k===now?' aria-current="step"':''}><span class="n" aria-hidden="true">${ok?ic('check'):k+1}</span><span class="tx"><strong>${t}</strong><small>${d}</small></span></li>`).join('')}</ol>`}${any?`<p class="adv">${adv}</p>`:''}<div id="mt-start"></div></section>`};
@@ -278,15 +287,15 @@ function topic(tid){
     app.innerHTML=`<section class="w lesson"><div class="q-top">${xBtn('back',T('back'),'back')}</div>${head}<p class="lead">${T('tryL',{c:cq(TRY)})}</p></div></div>
     <ol class="path"><li class="now" aria-current="step"><span class="n" aria-hidden="true">1</span><span class="tx"><strong>${T('tryT')}</strong><small>${cq(TRY)}</small></span></li><li><span class="n" aria-hidden="true">2</span><span class="tx"><strong>${T('rulesT')}</strong><small>${cr(t.rules.length)}</small></span></li><li><span class="n" aria-hidden="true">3</span><span class="tx"><strong>${T('mix')}</strong><small>${T('mixD')}</small></span></li></ol>
     </section><div class="bar"><div class="w"><button class="btn main" id="try">${T('tryB')}</button><button class="btn ghost" id="skip">${T('trySkip')}</button></div></div>`;
-    document.getElementById('try').onclick=()=>to(curKey,()=>runTry(tid));
-    document.getElementById('skip').onclick=()=>{tried.set(tid,null);go(()=>topic(tid))};
+    document.getElementById('try').onclick=()=>{opened(tid);to(curKey,()=>runTry(tid))};
+    document.getElementById('skip').onclick=()=>{opened(tid);tried.set(tid,null);go(()=>topic(tid))};
     document.getElementById('back').onclick=()=>leave();return}
   const tr=tried.get(tid);
   app.innerHTML=`<section class="w lesson">
   <div class="q-top">${xBtn('back',T('back'),'back')}<span class="spacer"></span><button class="tbtn" id="all">${IC.spk}<span>${T('listenAll')}</span></button></div>
   ${head}<p class="lead">${tr?T('tryR',{m:tr.m,n:tr.n})+' ':''}${T('readRules')}</p></div></div>
   <div class="tip">${IC.bulb}<div><b>${T('tip')}</b><br>${esc(t.tip[L])}${hl?hspan(t.tip[hl],hl):''}</div></div>
-  <ol class="rules">${t.rules.map((r,i)=>`<li class="rule"><div class="r-tx"><span class="k" aria-hidden="true">${i+1}</span><div><p>${esc(r[li[L]])}</p>${hl?hspan(r[li[hl]],hl):''}<p class="nl" lang="nl" dir="ltr">${esc(r[3])}</p><button class="tbtn" data-r="${i}">${IC.spk}<span>${T('listen')}</span></button></div></div>${pic(r[4],tid,'pic')}</li>`).join('')}</ol>
+  <ol class="rules">${t.rules.map((r,i)=>`<li class="rule"><div class="r-tx"><span class="k" aria-hidden="true">${i+1}</span><div><p>${esc(r[li[L]])}</p>${hl?hspan(r[li[hl]],hl):''}<p class="nl" lang="nl" dir="ltr">${esc(r[3])}</p><button class="tbtn" data-r="${i}">${IC.spk}<span>${T('listen')}</span></button></div></div>${pic(r[4],true,'pic')}</li>`).join('')}</ol>
   </section><div class="bar"><div class="w"><button class="btn main" id="go">${T('mixB')}</button></div></div>`;
   document.getElementById('all').onclick=()=>speak(t.rules.map(r=>r[li[L]]).join('. '));
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>speak(t.rules[+b.dataset.r][li[L]]));
@@ -296,9 +305,10 @@ function topic(tid){
 
 /* ---------- Question layout, shared by practice, learn card, exam and flashcards ----------
    top row (close, count, tools) · road progress · picture · text and options · action bar (sticky on phones) */
-function qView(q,{idx,n,label,cat,count,tools,x='quit',xl,body,bar,cls,after}){
-  const p=pic(q.img,q.t);
-  return `<div class="q ${cls||''} ${p?'':'nopic'}"><h1 class="sr-only">${esc(label)} · ${esc(count)}</h1>
+/* full = the answer is already on the screen (flashcard turned over); say = the count in words for screen readers */
+function qView(q,{idx,n,label,cat,count,say,full,tools,x='quit',xl,body,bar,cls,after}){
+  const p=pic(q.img,full);
+  return `<div class="q ${cls||''} ${p?'':'nopic'}"><h1 class="sr-only">${esc(label)} · ${esc(say||count)}</h1>
   <div class="q-top">${xBtn(x,xl||T('quit'))}<span class="q-n">${esc(count)}</span><span class="spacer"></span>${tools}</div>
   ${n?road(idx/n):''}
   ${p?`<div class="q-pic">${p}</div>`:''}
@@ -320,7 +330,7 @@ function reveal(el){const b=document.getElementById('bar');if(!el)return;const o
 /* yes/no keeps its order, everything else is mixed */
 const orderOf=q=>{const k=[...q.L.ar[1].keys()];return q.L.ar[1]===DB.YN.ar?k:shuffle(k)};
 /* the first hint says where to look, never what the answer is: by topic, for a mixed situation by the kind of picture */
-const lookAt=q=>{const o=q.img&&typeof q.img==='object'?q.img.k:'';return LOOK[L][q.t==='exam'?({x:'prio',t:'prio',o:'prio',h:'highway'})[o]||(q.img&&!o?'signs':'exam'):q.t==='prio'&&q.img&&!o?'signs':q.t]};
+const lookAt=q=>{const p=askOf(q.img),o=p&&typeof p==='object'?p.k:'';return LOOK[L][q.t==='exam'?({x:'prio',t:'prio',o:'prio',h:'highway'})[o]||(p&&!o?'signs':'exam'):q.t==='prio'&&p&&!o?'signs':q.t]};
 /* after the answer: right or wrong, what was chosen, why, the golden rule and its Dutch exam word */
 const LI={ar:0,tr:1,nl:2};
 function whyBox(q,k,ok,help){
@@ -332,21 +342,29 @@ const fails={};
 
 /* ---------- Practice quiz (adaptive) ----------
    The question comes first, always; explanation, rule and tips only after the answer.
-   opt.kind: 'try' (before a lesson; opt.end(right, answered) leads to the rules), 'level' (the first five), else a normal round */
+   A missed, hinted or guessed question comes back later in the round, with at least two others in between, but a round never grows by more
+   than a third: what does not fit comes first in a next round (js/store.js smartPick). list: {q, x: 1 = extra, 0 = one of the round itself} */
+const extraMax=n=>Math.max(2,Math.round(n/3)),BETWEEN=3;
+/*   opt.kind: 'try' (before a lesson; opt.end(right, answered) leads to the rules), 'level' (the first five), else a normal round */
 function quiz(list0,label,opt={}){
   clearTimer();
-  const lab=()=>typeof label==='function'?label():label;const list=list0.slice();const plain=!opt.kind;let i=0,score=0,answered=0,hinted=0;const retried={},wrongT={},got={};
+  const lab=()=>typeof label==='function'?label():label;const list=list0.map(q=>({q,x:0})),N=list.length,plain=!opt.kind;let i=0,score=0,answered=0,hinted=0,again=0,againOk=0;const retried={},wrongT={},got={};
   const st0={},endL=()=>i+1<list.length?T('nextQ'):T(opt.kind==='try'?'toRules':'result');
+  const extras=()=>list.filter(e=>e.x),room=()=>extras().length<extraMax(N);
+  const later=q=>{const at=Math.min(i+1+BETWEEN,list.length);if((retried[q.id]||0)>1||!room()||at-i<3)return null;retried[q.id]=(retried[q.id]||0)+1;const e={q,x:1};list.splice(at,0,e);return e};
+  const count=w=>{const l=extras(),e=list[i];if(e.x)return T('cntX',{i:l.indexOf(e)+1,n:l.length});
+    return T('ofN',{i:list.slice(0,i+1).filter(e=>!e.x).length,n:N})+(l.length?' '+(w?T('cntP',{n:l.length}):'· \u200e+'+l.length):'')};
+  const cnt=()=>{const c=app.querySelector('.q-n');if(c)c.textContent=count()};
   const render=()=>{
     rerender=render;stopSpeak();
     if(i>=list.length)return done();
-    const q=list[i];
+    const q=list[i].q;
     const order=st0[i]||(st0[i]=orderOf(q)),h=st0['H'+i]||(st0['H'+i]={n:0});
     setMode('focus');
-    app.innerHTML=qView(q,{idx:i,n:list.length,label:lab(),cat:srcLabel(q)===lab()?lab():lab()+' · '+srcLabel(q),count:T('ofN',{i:i+1,n:list.length}),
+    app.innerHTML=qView(q,{idx:i,n:list.length,label:lab(),cat:srcLabel(q)===lab()?lab():lab()+' · '+srcLabel(q),count:count(),say:count(1),
       tools:tool('say','speaker',T('listen'))+(opt.kind==='level'?'':tool('hint','bulb',T('hint'))),
       body:`${qText(q)}<div class="opts">${optBtns(q,order)}</div><div id="fb" aria-live="polite"></div>`});
-    document.getElementById('say').onclick=()=>speak(qSpeech(q));
+    document.getElementById('say').onclick=()=>speak(qSpeech(q,order));
     /* hint 1: what to look at; hint 2 (three options or more): one wrong option goes */
     const showHint=()=>{if(!h.n)return;const hb=document.getElementById('hint');if(hb)hb.disabled=true;
       const g=h.n>1&&[...app.querySelectorAll('.opt')].find(b=>+b.dataset.k===h.gone);if(g){g.disabled=true;g.classList.add('gone')}
@@ -356,32 +374,34 @@ function quiz(list0,label,opt={}){
     const pick=(k,replay)=>{
       const ok=k===q.a,help=h.n>0;let extra='';
       if(replay)extra=got[i].extra;
-      else{if(ok)score++;answered++;if(help)hinted++;
+      else{if(list[i].x){again++;if(ok)againOk++}else{if(ok)score++;answered++;if(help)hinted++}
         mark(q,ok,{help});const g=got[i]={k,box:st.box[q.id],due:st.due[q.id]};
         if(!ok){wrongT[q.t]=(wrongT[q.t]||0)+1;fails[q.t]=(fails[q.t]||0)+1}
-        if(plain&&(!ok||help)&&st.set.retry&&(retried[q.id]||0)<2){retried[q.id]=(retried[q.id]||0)+1;list.splice(Math.min(i+4,list.length),0,q);extra=g.extra=1}
-        if(plain&&!ok&&fails[q.t]>1){ /* the second miss in this topic: another question about the same rule, or else the same topic */
-          const key=ruleKey(q),pool=DB.Q.filter(x=>x.t===q.t&&x.id!==q.id&&!list.includes(x)),same=key?pool.filter(x=>ruleKey(x)===key):[];
+        if(plain&&(!ok||help)&&st.set.retry)extra=g.extra=later(q)?'retryNote':'retryLate';
+        if(plain&&!ok&&fails[q.t]>1&&room()){ /* the second miss in this topic: another question about the same rule, or else the same topic */
+          const key=ruleKey(q),pool=DB.Q.filter(x=>x.t===q.t&&x.id!==q.id&&!list.some(e=>e.q===x)),same=key?pool.filter(x=>ruleKey(x)===key):[];
           g.nq=smartPick(same.length?same:pool,1)[0];g.same=same.length>0;fails[q.t]=0}}
-      if(extra)extra=`<p class="small">${T('retryNote')}</p>`;
+      if(extra)extra=`<p class="small">${T(extra)}</p>`;cnt();
       app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;const kk=+x.dataset.k;if(kk===q.a)markOpt(x,true);else if(kk===k)markOpt(x,false)});
       const hb=document.getElementById('hint');if(hb)hb.disabled=true;
       const r=tx(q),G=got[i],tn=topicOf(q.t);
-      document.getElementById('fb').innerHTML=`${whyBox(q,k,ok,help)}${extra}${G.nq?`<div class="tip">${IC.bulb}<div><b>${T('twice',{t:tn.n[L]})}</b><br>${ruleOf(q)?T('twiceR'):esc(tn.tip[L])}<br><button class="btn ghost" id="same">${T(G.same?'sameR':'sameT')}</button></div></div>`:''}
+      /* now the full picture may be seen: in its own place, or under the explanation when there was none */
+      const pb=app.querySelector('.q-pic'),fp=pic(q.img,true);if(pb)pb.innerHTML=fp;
+      document.getElementById('fb').innerHTML=`${whyBox(q,k,ok,help)}${!pb&&fp?`<div class="q-pic">${fp}</div>`:''}${extra}${G.nq?`<div class="tip">${IC.bulb}<div><b>${T('twice',{t:tn.n[L]})}</b><br>${ruleOf(q)?T('twiceR'):esc(tn.tip[L])}<br><button class="btn ghost" id="same">${T(G.same?'sameR':'sameT')}</button></div></div>`:''}
         ${ok&&!help&&plain?`<div class="seg" id="conf" role="group" aria-label="${T('answer')}"><button data-c="1">${T('sure')}</button><button data-c="0">${T('guess')}</button></div>`:''}`;
       document.getElementById('bar').innerHTML=`<button class="btn main" id="nx">${endL()}</button><button class="ib" id="saye" aria-label="${T('listen')}" title="${T('listen')}">${IC.spk}</button>`;
-      /* "I guessed" can be taken back: got[i] keeps the strength of the right answer and the place of the extra round */
+      /* "I guessed" can be taken back: got[i] keeps the strength of the right answer and the extra round it asked for */
       const g=got[i],seg=()=>{document.querySelectorAll('#conf button').forEach(x=>{const on=(x.dataset.c==='0')===!!g.guess;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
-        const n=document.getElementById('gn');if(!g.guess)n?.remove();else if(!n)document.getElementById('conf').insertAdjacentHTML('afterend',`<p class="small" id="gn">${T('guessNote')}</p>`);
+        const n=document.getElementById('gn');if(!g.guess)n?.remove();else if(!n)document.getElementById('conf').insertAdjacentHTML('afterend',`<p class="small" id="gn">${T(g.ent?'guessNote':'retryLate')}</p>`);cnt();
         document.getElementById('nx').textContent=endL()};
       if(document.getElementById('conf')){seg();document.querySelectorAll('#conf button').forEach(c=>c.onclick=()=>{
         const guess=c.dataset.c==='0';if(guess===!!g.guess)return;g.guess=guess;
         guessed(q,guess,g);
-        if(guess){if(!retried[q.id]){retried[q.id]=1;g.at=Math.min(i+5,list.length);list.splice(g.at,0,q)}}
-        else if(g.at){list.splice(g.at,1);g.at=0;delete retried[q.id]}
+        if(guess)g.ent=st.set.retry?later(q):null;
+        else if(g.ent){const at=list.indexOf(g.ent);if(at>i)list.splice(at,1);g.ent=null;retried[q.id]--}
         seg()})}
       document.getElementById('saye').onclick=()=>speak((ok?T('correct'):T('wrongA'))+'. '+r.o[q.a]+'. '+r.e);
-      const same=document.getElementById('same');if(same)same.onclick=()=>{list.splice(i+1,0,G.nq);i++;render();window.scrollTo(0,0)};
+      const same=document.getElementById('same');if(same)same.onclick=()=>{list.splice(i+1,0,{q:G.nq,x:1});i++;render();window.scrollTo(0,0)};
       document.getElementById('nx').onclick=()=>{i++;render();window.scrollTo(0,0)};
       document.getElementById('nx').focus({preventScroll:true});reveal(document.getElementById('fb'));
       if(st.set.tts&&!replay)speak((ok?T('correct'):T('wrongA'))+'. '+r.e);
@@ -390,7 +410,7 @@ function quiz(list0,label,opt={}){
     document.getElementById('quit').onclick=()=>leave();
     if(got[i])return pick(got[i].k,true);
     showHint();
-    if(st.set.tts)setTimeout(()=>speak(qSpeech(q)),150);
+    if(st.set.tts)setTimeout(()=>speak(qSpeech(q,order)),150);
   };
   const done=()=>{
     if(opt.end)return opt.end(score,answered);
@@ -400,12 +420,15 @@ function quiz(list0,label,opt={}){
       app.innerHTML=`<section class="result" id="res" tabindex="-1"><div class="w"><h1>${T('lvH')}</h1><div class="big">${T('ofN',{i:score,n:answered})}</div>${road(answered?score/answered:0)}<p>${T(score>4?'lv5':score>2?'lv3':'lv0')} ${T('lvNext',{t:t.n[L]})}</p>
       <div class="row"><button class="btn main" id="go">${T('start')}</button><button class="btn ghost" id="h">${T('toHome')}</button></div></div></section>`;
       document.getElementById('go').onclick=()=>open('topic-'+t.id);document.getElementById('h').onclick=()=>leaveHome();return}
+    /* after a lesson the way goes on: the next lesson not opened yet */
+    const ls=opt.tid?TOPICS.filter(t=>t.id!=='exam'):[],p0=ls.findIndex(t=>t.id===opt.tid),nl=p0<0?null:[...ls.slice(p0+1),...ls.slice(0,p0)].find(t=>!st.les.includes(t.id));
     const weakT=Object.entries(wrongT).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([t])=>topicOf(t));
     setTab();
-    app.innerHTML=`<section class="result" role="status"><div class="w"><h1>${T('result')}</h1><div class="big">${T('ofN',{i:score,n:answered})}</div>${road(answered?score/answered:0)}<p>${score===answered&&!hinted?T('allRight'):T('someWrong')}${hinted?' '+T('hintedN',{c:cq(hinted)}):''}</p>
-    <div class="row"><button class="btn main" id="again">${T('newRound')}</button><button class="btn ghost" id="h">${T('toHome')}</button></div></div></section>
+    app.innerHTML=`<section class="result" role="status"><div class="w"><h1>${T('result')}</h1><div class="big">${T('ofN',{i:score,n:answered})}</div>${road(answered?score/answered:0)}<p>${score===answered&&!hinted?T('allRight'):T('someWrong')}${hinted?' '+T('hintedN',{c:cq(hinted)}):''}</p>${again?`<p class="small">${T('againN',{m:againOk,n:again})}</p>`:''}
+    <div class="row">${nl?`<button class="btn main" id="nl">${T('nextLes',{t:nl.n[L]})}</button>`:''}<button class="btn ${nl?'ghost':'main'}" id="again">${T('newRound')}</button><button class="btn ghost" id="h">${T('toHome')}</button></div></div></section>
     ${weakT.length?`<section class="w"><h2>${T('focusOn')}</h2><div class="rows">${weakT.map(t=>`<button class="topic" data-t="${t.id}">${SIGNS[t.sign]}<span class="tx"><span class="nm">${t.n[L]}</span><span class="meta">${cr(t.rules.length)}</span></span></button>`).join('')}</div></section>`:''}`;
     document.getElementById('again').onclick=runSmart;
+    if(nl)document.getElementById('nl').onclick=()=>open('topic-'+nl.id);
     document.getElementById('h').onclick=()=>leaveHome();
     app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>open('topic-'+b.dataset.t));
   };
@@ -457,7 +480,7 @@ function startExam(sv){
       body:`${qText(q)}<div class="opts" role="group" aria-label="${T('answer')}">${optBtns(q,order,k=>ans[i]===k?'pick':'',k=>ans[i]===k)}</div>
       <details class="qgrid" ${gOpen?'open':''}><summary aria-label="${T('qAll')} ${T('ofN',{i:doneN,n:N})} ${T('aGrid')}">${ic('list')}<span>${T('qAll')}</span><span class="cnt">${T('ofN',{i:doneN,n:N})}</span></summary><div class="qn-in">${list.map((_,k)=>`<button class="qn${k===i?' cur':''}${ans[k]!==null?' done':''}" data-i="${k}" aria-label="${T('q')} ${k+1}"${k===i?' aria-current="true"':''}>${k+1}</button>`).join('')}</div></details>`,
       bar:`${i<N-1?`<button class="btn main" id="nx">${T('nextB')}</button>`:`<button class="btn main" id="fin">${T('submit')}</button>`}<button class="btn ghost" id="pv" ${i?'':'disabled'}>${T('prev')}</button>`});
-    document.getElementById('say').onclick=()=>speak(qSpeech(q));
+    document.getElementById('say').onclick=()=>speak(qSpeech(q,order));
     app.querySelector('.qgrid').ontoggle=e=>{gOpen=e.currentTarget.open};
     app.querySelectorAll('.qn').forEach(b=>b.onclick=()=>{i=+b.dataset.i;turn();window.scrollTo(0,0)});
     app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.k;turn()});
@@ -501,7 +524,7 @@ const resHead=(s,n,btns)=>{const ok=s>=passOf(n);return `<section class="result 
 /* every question of an exam with the given and the right answer; opens on the ones that need another look */
 function review(list,ans,orders){
   const bad=list.map((q,k)=>k).filter(k=>ans[k]!==list[k].a);let all=!bad.length;
-  const card=k=>{const q=list[k],r=tx(q),p=pic(q.img,q.t),open=ans[k]===null;
+  const card=k=>{const q=list[k],r=tx(q),p=pic(q.img,true),open=ans[k]===null;
     return `<article class="rev">${p?`<div class="q-pic">${p}</div>`:''}<div><p class="q-cat">${T('q')} ${k+1} · ${esc(srcLabel(q))}</p><div class="qtext">${esc(r.q)}</div>${open?`<p class="na">${T('noAns')}</p>`:''}<div class="opts">${(orders?orders[k]:[...r.o.keys()]).map((j,at)=>{const o=r.o[j],c=j===q.a?'ok':j===ans[k]?'bad':'';return `<div class="opt ${c}"><span class="ltr">${c?ic(c==='ok'?'check':'cross')+`<span class="sr-only">${T(c==='ok'?(open?'answer':'correct'):'wrongA')}: </span>`:LET[at]}</span><span>${esc(o)}</span></div>`}).join('')}</div><div class="why"><p>${esc(r.e)}</p></div></div></article>`};
   const cards=()=>(all?list.map((q,k)=>k):bad).map(card).join('');
   return{html:()=>`<section class="w"><h2>${T('rvT')}</h2>${bad.length?`<div class="seg" id="rv-f" role="group" aria-label="${T('rvT')}"><button data-v="0">${T('rvBad',{n:bad.length})}</button><button data-v="1">${T('rvAll',{n:list.length})}</button></div>`:''}<div id="rv">${cards()}</div></section>`,
@@ -537,7 +560,7 @@ function flash(list){
   const render=()=>{
     rerender=render;const q=list[i%list.length],r=tx(q),hl=helpL();
     setMode('focus');
-    app.innerHTML=qView(q,{label:T('flash'),cat:srcLabel(q),count:T('card',{i:i+1}),x:'h',xl:T('toHome'),cls:'fl',
+    app.innerHTML=qView(q,{full:shown,label:T('flash'),cat:srcLabel(q),count:T('card',{i:i+1}),x:'h',xl:T('toHome'),cls:'fl',
       tools:tool('say','speaker',T('listen')),
       body:`<div class="flash" id="card" ${shown?'aria-live="polite"':'role="button" tabindex="0"'}>${qText(q)}${shown?`<div class="opt ok"><span class="ltr">${ic('check')}</span><span>${esc(r.o[q.a])}${hl?hspan(tx(q,hl).o[q.a],hl):''}</span></div><div class="why"><p>${esc(r.e)}</p></div>`:`<p class="lead">${T('think')}</p>`}</div>`,
       bar:shown?`<button class="btn main" id="knew">${T('knew')}</button><button class="btn ghost" id="miss">${T('missed')}</button>`:`<button class="btn main" id="show">${T('reveal')}</button>`});

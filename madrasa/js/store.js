@@ -8,7 +8,8 @@ import { IDX } from './data/lazy.js';
    A removed key (all data deleted) or an import in another tab therefore wins over the copy in this tab.
    hist = the questions and answers of the latest exams, {exam date: ['id id …', one sign per answer, '-' = open]}.
    It is a field of its own because the account sync keeps exams as {s,n,d} only. z = days are local days (before: UTC).
-   log = the latest first answers of a day without a hint, ['question id:1' right or ':0' wrong]; only for the exam advice on home, kept on this device. */
+   log = the latest first answers of a day without a hint, ['question id:1' right or ':0' wrong]; only for the exam advice on home, kept on this device.
+   les = the lessons (topic ids) the learner really opened; kept on this device. */
 const KEY='rijbewijs-study-v1', EXKEY='madrasa-exam-v1', DAY=864e5, HIST=20, LOG=60;
 const isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v),num=v=>typeof v==='number'&&isFinite(v);
 /* the learner's own calendar day; back = number of days earlier */
@@ -22,6 +23,8 @@ function clean(s){
   o.exams=Array.isArray(s.exams)?s.exams.filter(x=>isO(x)&&num(x.s)&&num(x.n)).slice(-200).map(x=>({s:x.s,n:x.n,d:num(x.d)?x.d:0})):[];
   o.hist=cleanHist(s.hist,o.exams);
   o.log=Array.isArray(s.log)?s.log.filter(x=>typeof x==='string'&&/^\w{1,63}:[01]$/.test(x)).slice(-LOG):[];
+  /* saves from before this field: a topic with three answers counts as opened */
+  o.les=TOPICS.map(t=>t.id).filter(id=>id!=='exam'&&(Array.isArray(s.les)?s.les.includes(id):IDX.filter(q=>q.t===id&&o.seen[q.id]).length>2));
   o.day=isO(s.day)&&typeof s.day.d==='string'&&num(s.day.n)?{d:s.day.d.slice(0,10),n:s.day.n}:{d:'',n:0};
   o.streak=isO(s.streak)&&typeof s.streak.last==='string'&&num(s.streak.n)?{last:s.streak.last.slice(0,10),n:s.streak.n}:{last:'',n:0};
   const s0=isO(s.set)?s.set:{},out={},code=/^(|ar|tr|nl)$/;
@@ -47,7 +50,9 @@ function cleanHist(h,exams){const o={};if(!isO(h))return o;
   return o}
 const st={};let raw=null;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-function adopt(){let s=null;try{s=JSON.parse(raw||'null')}catch(e){}for(const k of Object.keys(st))delete st[k];Object.assign(st,clean(s));if(raw===null)dropExam()}
+function adopt(){let s=null;try{s=JSON.parse(raw||'null')}catch(e){}for(const k of Object.keys(st))delete st[k];Object.assign(st,clean(s));if(raw===null){st.set.lang=phoneLang();dropExam()}}
+/* nothing saved yet: the first language of the phone that we have, else Arabic (the same rule stands in index.html) */
+function phoneLang(){for(const l of navigator.languages||[]){const c=String(l).slice(0,2).toLowerCase();if(/^(ar|tr|nl)$/.test(c))return c}return 'ar'}
 /* take over what another tab, an import or the account wrote; true = something was new. After a failed write (storage full)
    the stored text is still the one we know, so the copy in memory stays */
 function refresh(){let r;try{r=localStorage.getItem(KEY)}catch(e){return false}if(r===raw)return false;raw=r;adopt();return true}
@@ -105,23 +110,33 @@ const logOpen=q=>change(()=>putLog(q.id,false));
 const isDue=q=>!!st.seen[q.id]&&dayOf(st.due[q.id]||0)<=today();
 /* due since an earlier day: not the mistakes of today, those come back in today's practice anyway */
 const isReview=q=>isDue(q)&&!((st.box[q.id]||0)===0&&lastDay(q.id)===today());
-/* Advice about the mock exam. k: 'few' answers, 'wide' = too few topics, 'low', 'near', 'ok' (at the pass mark of 44 of 50) */
+/* the learner started this lesson */
+const opened=id=>{if(!st.les.includes(id))change(()=>{if(!st.les.includes(id))st.les.push(id)})};
+/* Advice about the mock exam. k: 'few' answers, 'wide' = too few topics, 'low', 'near' (42 or 43 of 50), 'ok' (at the pass mark of 44 of 50).
+   The last mock exam counts: after a failed one never 'near' but 'exlow', and 'okx' once the latest answers are at the pass mark */
 const NEED=40,WIDE=8;
 function readiness(){
   const by=new Map(IDX.map(q=>[q.id,q.t])),l=st.log.map(x=>x.split(':')).filter(x=>by.has(x[0])),n=l.length,m=l.filter(x=>x[1]==='1').length,t=new Set(l.map(x=>by.get(x[0]))).size;
-  return{n,m,left:Math.max(0,NEED-n),k:n<NEED?'few':t<WIDE?'wide':m/n<.75?'low':m/n<.88?'near':'ok'}}
+  const x=st.exams[st.exams.length-1],bad=!!x&&x.s/x.n<.88;
+  return{n,m,left:Math.max(0,NEED-n),k:n<NEED?'few':t<WIDE?'wide':m/n>=.88?bad?'okx':'ok':bad?'exlow':m/n<.84?'low':'near'}}
 /* ids and answers in the order of the exam; d is unique per saved exam */
 const addExam=(s,ids,ans,d)=>change(()=>{while(st.exams.some(x=>x.d===d))d++;
   st.exams.push({s,n:ids.length,d});st.exams=st.exams.slice(-200);
   st.hist=cleanHist(Object.assign({},st.hist,{[d]:[ids.join(' '),ans.map(a=>a===null?'-':a).join('')]}),st.exams);return d});
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* The weak points first: due mistakes (at most half), then due reviews, then new questions (at least a fifth, so it is never only mistakes);
+   what is missing is filled from the others, at last from questions that are not due yet. Goes by blocks of 15, so a long list stays mixed */
 function smartPick(pool,n){
-  const sc=pool.map(q=>{const due=!st.seen[q.id]||isDue(q);return{q,s:(due?0:40)+(st.box[q.id]||0)*10+(st.seen[q.id]?0:-5)+(st.wrong[q.id]?-4:0)+Math.random()*6}});
-  return sc.sort((a,b)=>a.s-b.s).slice(0,n).map(x=>x.q);
+  const g=[[],[],[],[]],o=[],due=q=>st.due[q.id]||0,take=(k,m)=>{const x=g[k].splice(0,Math.max(0,m));o.push(...x);return x.length};
+  for(const q of shuffle(pool))g[!st.seen[q.id]?2:!isDue(q)?3:st.box[q.id]?1:0].push(q);
+  g[0].sort((a,b)=>(st.wrong[b.id]||0)-(st.wrong[a.id]||0));g[1].sort((a,b)=>due(a)-due(b));g[3].sort((a,b)=>due(a)-due(b));
+  while(o.length<n&&g.some(x=>x.length)){let c=Math.min(15,n-o.length);const fresh=Math.min(g[2].length,Math.floor(c/5));
+    c-=take(0,Math.min(c-fresh,Math.ceil(c/2)));c-=take(1,c-fresh);for(const k of [2,0,1,3])c-=take(k,c)}
+  return o;
 }
 /* interleaving: neighbours from different topics where possible */
 function spread(list){const a=list.slice(),o=[];while(a.length){const l=o[o.length-1];let k=l?a.findIndex(q=>q.t!==l.t):0;o.push(a.splice(k<0?0:k,1)[0])}return o}
 const topicOf=id=>TOPICS.find(t=>t.id===id);
 function mastery(tid){const qs=IDX.filter(q=>q.t===tid);const m=qs.filter(q=>(st.box[q.id]||0)>=2).length;return{m,n:qs.length}}
 
-export { KEY, DAY, GAP, EXMS, st, change, dayOf, today, mark, guessed, logOpen, isDue, isReview, readiness, NEED, spread, addExam, onOther, readExam, writeExam, dropExam, cleanHist, shuffle, smartPick, topicOf, mastery };
+export { KEY, DAY, GAP, EXMS, st, change, dayOf, today, mark, guessed, logOpen, opened, isDue, isReview, readiness, NEED, spread, addExam, onOther, readExam, writeExam, dropExam, cleanHist, shuffle, smartPick, topicOf, mastery };

@@ -97,7 +97,7 @@ A('users','SNOR',0,
  ['Hoe hard mag een snorfiets (blauw kenteken) maximaal?',['25 km/u','45 km/u','30 km/u'],'Een snorfiets met een blauw kenteken mag maximaal 25 km/u.']);
 
 /* ---------- Alcohol, drugs en vermoeidheid ---------- */
-A('alc','COP_UP',1,
+A('alc',null,1,
  ['كم سنة على الأقل تبقى «سائقاً مبتدئاً» بحد كحول 0.2 بعد الحصول على رخصة B؟',['سنة واحدة','5 سنوات','10 سنوات'],'أول 5 سنوات بعد الحصول على الرخصة تبقى سائقاً مبتدئاً: الحد 0.2 بالألف.'],
  ['B ehliyetini aldıktan sonra en az kaç yıl 0,2 sınırıyla «acemi sürücü» sayılırsınız?',['1 yıl','5 yıl','10 yıl'],'Ehliyeti aldıktan sonraki ilk 5 yıl acemi sürücüsünüz: sınır 0,2 promil.'],
  ['Hoe lang ben je na het halen van rijbewijs B minstens beginnend bestuurder (limiet 0,2 promille)?',['1 jaar','5 jaar','10 jaar'],'De eerste 5 jaar na het halen van je rijbewijs ben je beginnend bestuurder: 0,2 promille.']);
@@ -109,7 +109,7 @@ A('alc',{k:'r',v:[['police','A','A',0,{x:194,y:70}],['car','A','me',0,{x:167,y:1
  ['تعاطيت مخدرات أمس مساءً ولم تشرب كحولاً. هل يجوز لك أن تقود اليوم دون تفكير؟',YN.ar,'المخدرات قد تبقى في جسمك وتؤثر على قيادتك أطول مما تظن. القيادة تحت تأثيرها ممنوعة.'],
  ['Dün akşam uyuşturucu kullandınız, alkol içmediniz. Bugün hiç düşünmeden araç kullanabilir misiniz?',YN.tr,'Uyuşturucu sandığınızdan uzun süre vücutta kalıp sürüşü etkileyebilir. Etkisi altında sürmek yasaktır.'],
  ['Je hebt gisteravond drugs gebruikt en geen alcohol gedronken. Mag je vandaag zonder nadenken rijden?',YN.nl,'Drugs kunnen langer in je lichaam blijven en je rijden beïnvloeden dan je denkt. Rijden onder invloed is verboden.']);
-A('alc','COP_UP',2,
+A('alc',null,2,
  ['شربت كأساً واحدة وتعاطيت أيضاً القليل من المخدرات. ما الحد المسموح للكحول في هذه الحالة؟',["0.5 بالألف كالمعتاد","0.2 بالألف كالسائق المبتدئ","صفر، فالجمع بينهما ممنوع"],'عند الجمع بين الكحول والمخدرات يكون الحد صفراً.'],
  ['Bir kadeh içtiniz ve biraz da uyuşturucu kullandınız. Bu durumda alkol sınırı nedir?',["0,5 promil, normalde olduğu gibi","0,2 promil, yeni sürücülerdeki gibi","Sıfır, çünkü ikisi birlikte yasak"],'Alkol ve uyuşturucu birlikteyse sınır sıfırdır.'],
  ['Je hebt één glas op en ook een beetje drugs gebruikt. Welke alcohollimiet geldt dan?',["0,5 promille, zoals normaal","0,2 promille, zoals bij beginners","Nul, want de combinatie is verboden"],'Bij alcohol samen met drugs geldt een nulgrens.']);
@@ -131,7 +131,7 @@ A('alc',{k:'h',sh:1,v:[['car','A','me',0,{x:194,y:140}],['car','A','',0,{x:150,y
  ['Je wordt slaperig op de snelweg. Wat helpt echt?',["Het raam openzetten en met frisse lucht doorrijden","De radio harder zetten en met je passagier praten","Op een veilige plek stoppen en rusten of slapen"],'Raam en radio helpen maar een paar minuten. Echt helpen doet alleen stoppen en rusten.']);
 
 /* ---------- Ongevallen en eerste hulp ---------- */
-A('aid',{k:'r',hz:1,tri:[178,165],v:[['car','A','me',0,{x:178,y:80}]]},0,
+A('aid',{k:'r',hz:1,tri:[178,186],v:[['car','A','me',0,{x:172,y:150}],['car','A','',0,{x:160,y:66,r:24}],['car','A','',0,{x:142,y:40,r:160}]],ask:{hz:0,tri:0}},0,
  ['وصلت أولاً إلى مكان حادث. ما أول شيء تفعله؟',["أنتبه للخطر وأؤمّن مكان الحادث","أُخرج المصابين فوراً من السيارات","أصوّر الحادث للشرطة والتأمين"],'أولاً سلامتك وسلامة الآخرين، ثم 112، ثم الإسعاف الأولي.'],
  ['Bir kaza yerine ilk siz geldiniz. İlk ne yaparsınız?',["Tehlikeye dikkat eder, yeri güvenli hale getiririm","Yaralıları hemen araçlardan dışarı çıkarırım","Polis ve sigorta için kazanın fotoğrafını çekerim"],'Önce kendinizin ve başkalarının güvenliği, sonra 112, sonra ilk yardım.'],
  ['Je komt als eerste bij een ongeval. Wat doe je eerst?',["Letten op gevaar en de plek veilig maken","De gewonden meteen uit de auto’s halen","Foto’s maken voor de politie en de verzekering"],'Eerst je eigen veiligheid en die van anderen, dan 112 bellen, dan eerste hulp.']);
@@ -151,7 +151,7 @@ A('aid',{k:'r',v:[['moto','A','A',0,{x:160,y:90,r:70}],['car','A','me',0,{x:167,
  ['راكب دراجة نارية سقط ويتنفس بشكل طبيعي. هل تنزع خوذته؟',["نعم، ليستلقي براحة أكبر على الأرض","لا، إلا إذا كان ذلك ضرورياً للتنفس","نعم، ليكون جاهزاً للنقل بسرعة"],'نزع الخوذة قد يضر الرقبة. لا تنزعها إلا إذا كان التنفس في خطر.'],
  ['Düşen bir motosikletli normal nefes alıyor. Kaskını çıkarır mısınız?',["Evet, yerde daha rahat yatsın diye","Hayır, sadece nefes için gerekirse","Evet, nakil için hazır olsun diye"],'Kaskı çıkarmak boyna zarar verebilir. Sadece nefes tehlikedeyse çıkarın.'],
  ['Een motorrijder is gevallen en ademt normaal. Zet je zijn helm af?',["Ja, want dan ligt hij prettiger op de grond","Nee, alleen als het nodig is voor de ademhaling","Ja, want dan is hij sneller klaar voor vervoer"],'Een helm afzetten kan de nek beschadigen. Doe het alleen als de ademhaling in gevaar is.']);
-A('aid',{k:'r',v:[['car','A','A',0,{x:196,y:70}],['car','A','me',0,{x:196,y:130}]]},0,
+A('aid',{k:'r',v:[['car','A','A',0,{x:196,y:70}],['car','A','me',0,{x:196,y:130}]],ask:{v:[['car','A','A',0,{x:166,y:82}],['car','A','me',0,{x:168,y:110}]]}},0,
  ['اصطدام بسيط بأضرار مادية فقط، والسيارتان تستطيعان السير. ماذا تفعلان؟',["نركن السيارتين جانباً ونملأ معاً استمارة الأضرار الأوروبية","نترك السيارتين في مكانهما وننتظر الشرطة لتسجّل كل شيء","نتابع السير ويتصل كل منا بشركة تأمينه لاحقاً من البيت"],'أضرار مادية فقط: أخلِ الطريق واملأ الاستمارة معاً.'],
  ['Sadece maddi hasarlı küçük bir çarpışma; iki araç da gidebiliyor. Ne yaparsınız?',["Araçları kenara çeker, Avrupa kaza tutanağını birlikte doldururuz","Araçları yerinde bırakır, her şeyi kaydetmesi için polisi bekleriz","Yola devam eder, sigortamızı daha sonra evden ararız"],'Sadece maddi hasar: yolu boşaltın ve tutanağı birlikte doldurun.'],
  ['Een kleine aanrijding met alleen blikschade; beide auto’s kunnen nog rijden. Wat doen jullie?',["De auto’s aan de kant zetten en samen het schadeformulier invullen","De auto’s laten staan en wachten tot de politie alles heeft genoteerd","Meteen doorrijden en later thuis ieder de eigen verzekering bellen"],'Alleen blikschade: maak de weg vrij en vul samen het schadeformulier in.']);

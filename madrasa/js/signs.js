@@ -7,7 +7,7 @@
 const C={red:'#c8102e',blue:'#0b4ea2',yel:'#f6c500',grn:'#00804a',blk:'#1d1d1f',wht:'#fff',edge:'#c3cad3',
  dash:'#22303f',dash2:'#33445a',pale:'#eef4fa',skin:'#f2c9a0',cop:'#1c2e4f',vest:'#d9f23a'};
 const F='font-family="Arial,Helvetica,sans-serif" font-weight="700"';
-const svg=inner=>`<svg viewBox="0 0 100 100" role="img" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const svg=inner=>`<svg viewBox="0 0 100 100" direction="ltr" role="img" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
 
 /* ---------- pictograms (drawn in a 100x100 box, coloured by c) ---------- */
 const P={
@@ -145,6 +145,9 @@ const SIGNS={
  TL_GREEN:S.tile(C.pale,tlBox(0,0,'#22c55e')),
  COP_UP:S.tile(C.pale,officer(`<path d="M60 40 L66 22 L64 6" stroke="${C.cop}" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="64" cy="6" r="3.8" fill="#fff"/><path d="M40 40 L36 58 L38 66" stroke="${C.cop}" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="38" cy="67" r="3.6" fill="#fff"/>`)),
  COP_WIDE:S.tile(C.pale,officer(`<path d="M38 41 H10 M62 41 H90" stroke="${C.cop}" stroke-width="7" stroke-linecap="round"/><circle cx="8" cy="41" r="3.8" fill="#fff"/><circle cx="92" cy="41" r="3.8" fill="#fff"/>`)),
+ /* the same officer seen from behind, and from his left side (one arm points at you, the other away) */
+ COP_BACK:S.tile(C.pale,`<ellipse cx="50" cy="94" rx="22" ry="3.5" fill="#000" opacity=".12"/><path d="M38 41 H10 M62 41 H90" stroke="${C.cop}" stroke-width="7" stroke-linecap="round"/><circle cx="8" cy="41" r="3.8" fill="#fff"/><circle cx="92" cy="41" r="3.8" fill="#fff"/><path d="M41 66 L39 92 H47 L50 70 L53 92 H61 L59 66 Z" fill="${C.cop}"/><rect x="37" y="34" width="26" height="36" rx="7" fill="${C.cop}"/><path d="M38 40 H62 V60 H38 Z" fill="${C.vest}"/><path d="M38 45 H62 M38 56 H62" stroke="#c9ced6" stroke-width="2.4"/><text x="50" y="53.6" text-anchor="middle" font-size="6.4" fill="${C.cop}" ${F}>POLITIE</text><rect x="46.5" y="29" width="7" height="7" fill="${C.skin}"/><circle cx="50" cy="24" r="8.5" fill="#5b3a24"/><path d="M41.6 25.5h-1.4M58.4 25.5h1.4" stroke="${C.skin}" stroke-width="3" stroke-linecap="round"/><path d="M40.5 19 Q50 8 59.5 19 Z" fill="#fff"/><rect x="40" y="18" width="20" height="4.5" rx="1.5" fill="${C.cop}"/>`),
+ COP_SIDE:S.tile(C.pale,`<ellipse cx="50" cy="94" rx="18" ry="3.5" fill="#000" opacity=".12"/><path d="M44 66 L43 92 H37.5 V95 H50 L51 70 L52 95 H57 L57 66 Z" fill="${C.cop}"/><rect x="41" y="34" width="18" height="36" rx="7" fill="${C.cop}"/><path d="M41 44 H59 V60 H41 Z" fill="${C.vest}"/><path d="M41 49 H59 M41 55 H59" stroke="#c9ced6" stroke-width="2.4"/><circle cx="50" cy="24" r="8.5" fill="${C.skin}"/><path d="M50 15.5 A8.5 8.5 0 0 1 54 31.5 Q50 27 51 20 Z" fill="#5b3a24"/><path d="M42 23.5 L38.8 27 L42 28 Z" fill="${C.skin}"/><circle cx="44.6" cy="23.6" r="1.1" fill="#1d1d1f"/><path d="M41 19 Q49 9 59 18 Z" fill="#fff"/><path d="M36 21.5 Q39 18.4 42 18 H59 V22 H42 Z" fill="${C.cop}"/><circle cx="50" cy="42" r="8" fill="#0f1d35"/><circle cx="50" cy="42" r="6.2" fill="${C.cop}"/><circle cx="50" cy="42" r="4.8" fill="#fff"/><path d="M47.6 40.4v3M50 39.6v3.6M52.4 40.4v3" stroke="#b9c2cc" stroke-width="1"/>`),
  /* --- dashboard lamps --- */
  HIGH:S.lamp('#4d8dff',RAYH),
  LOW:S.lamp('#34d058',RAYL),
@@ -154,7 +157,8 @@ const SIGNS={
  ABS:S.tile(C.dash,`<rect x="8" y="8" width="84" height="84" rx="10" fill="${C.dash2}"/><circle cx="50" cy="50" r="24" fill="none" stroke="#ffb000" stroke-width="4.5"/><path d="M20 34 Q12 50 20 66 M80 34 Q88 50 80 66" stroke="#ffb000" stroke-width="4.5" fill="none" stroke-linecap="round"/>`+S.t('ABS',17,'#ffb000',56)),
  STARTSTOP:S.tile(C.dash,`<rect x="8" y="8" width="84" height="84" rx="10" fill="${C.dash2}"/><path d="M71 38 A24 24 0 1 1 63 29" fill="none" stroke="#34d058" stroke-width="4.5" stroke-linecap="round"/><path d="M58 22 L70 27 L62 37 Z" fill="#34d058"/>`+S.t('A',26,'#34d058',60)),
  /* --- vehicle, equipment and situation pictures --- */
- TYRE:S.tile(C.pale,`<circle cx="50" cy="50" r="40" fill="#2b2f36"/><circle cx="50" cy="50" r="40" fill="none" stroke="#454b55" stroke-width="7" stroke-dasharray="5 4"/><circle cx="50" cy="50" r="22" fill="#c3cad3"/><circle cx="50" cy="50" r="7" fill="#8b949e"/>${[0,72,144,216,288].map(a=>`<circle cx="50" cy="36" r="3" fill="#8b949e" transform="rotate(${a} 50 50)"/>`).join('')}<rect x="66" y="6" width="28" height="16" rx="4" fill="#fff" stroke="#c3cad3"/><text x="80" y="18" text-anchor="middle" font-size="10" fill="${C.blk}" ${F}>1,6</text>`),
+ /* TYRE16 (with the legal measure) is for lessons and after the answer; TYRE while asking */
+ TYRE:S.tile(C.pale,`<circle cx="50" cy="50" r="40" fill="#2b2f36"/><circle cx="50" cy="50" r="40" fill="none" stroke="#454b55" stroke-width="7" stroke-dasharray="5 4"/><circle cx="50" cy="50" r="22" fill="#c3cad3"/><circle cx="50" cy="50" r="7" fill="#8b949e"/>${[0,72,144,216,288].map(a=>`<circle cx="50" cy="36" r="3" fill="#8b949e" transform="rotate(${a} 50 50)"/>`).join('')}`),
  FIRSTAID:S.tile('#e3f4ea',`<rect x="38" y="16" width="24" height="12" rx="5" fill="none" stroke="#0b5a35" stroke-width="5"/><rect x="12" y="26" width="76" height="60" rx="10" fill="${C.grn}"/><path d="M43 38 H57 V49 H68 V63 H57 V74 H43 V63 H32 V49 H43 Z" fill="#fff"/>`),
  BROM:S.plate(C.yel,C.blk,'DX-12-K'),
  SNOR:S.plate('#3f7fd6','#fff','DX-12-K'),
@@ -166,11 +170,16 @@ const SIGNS={
  BUSSIDE:S.tile(C.pale,`<path d="M4 82 H96" stroke="#c3cad3" stroke-width="2.5"/><rect x="6" y="28" width="88" height="44" rx="7" fill="#e8a23a"/><rect x="6" y="62" width="88" height="6" fill="#c9832a"/>${[13,29,45,61].map(x=>`<rect x="${x}" y="34" width="13" height="14" rx="2" fill="#cfe6f7"/>`).join('')}<rect x="77" y="34" width="11" height="30" rx="2" fill="#cfe6f7" stroke="#c9832a"/><rect x="80" y="20" width="12" height="7" rx="2" fill="#ffb000"/><circle cx="24" cy="72" r="6.5" fill="#262b33"/><circle cx="24" cy="72" r="2.5" fill="#b9c2cc"/><circle cx="74" cy="72" r="6.5" fill="#262b33"/><circle cx="74" cy="72" r="2.5" fill="#b9c2cc"/><text x="40" y="60" text-anchor="middle" font-size="10" fill="#fff" ${F}>16</text>`),
  HEADSET:S.tile(C.pale,`<path d="M26 58 V48 A24 24 0 0 1 74 48 V58" stroke="#2b2f36" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="18" y="50" width="16" height="26" rx="7" fill="${C.blue}"/><rect x="66" y="50" width="16" height="26" rx="7" fill="${C.blue}"/><path d="M74 74 Q70 88 52 88" stroke="#2b2f36" stroke-width="3" fill="none"/><circle cx="50" cy="88" r="3.5" fill="#2b2f36"/>`),
  CHILDSEAT:S.tile(C.pale,`<path d="M28 18 Q22 50 28 76 H72 Q78 68 66 63 H46 Q41 42 46 20 Q38 12 28 18 Z" fill="${C.red}"/><path d="M30 76 H72 L76 84 H26 Z" fill="#9b1024"/><circle cx="56" cy="34" r="8" fill="${C.skin}"/><path d="M50 42 Q56 40 62 44 L60 60 H48 Z" fill="#ffd166"/><path d="M38 28 L64 64 M64 44 L46 62" stroke="#2b2f36" stroke-width="3"/>`),
+ /* front seat seen from the side, dashboard on the left; the baby looks backwards */
+ BABYSEAT:S.tile(C.pale,`<path d="M4 6 L26 44" stroke="#9cc3e0" stroke-width="4" stroke-linecap="round"/><path d="M2 46 H20 Q26 46 26 52 V62 Q26 66 21 66 H2 Z" fill="#4b5563"/><path d="M78 16 Q86 14 88 22 L92 70 Q92 76 84 76 H78 Q74 76 74 70 Z" fill="#8b949e"/><path d="M38 72 H88 Q93 72 93 78 V84 Q93 88 88 88 H42 Q35 88 35 80 Z" fill="#a9b1bb"/><path d="M34 26 Q28 28 31 38 L40 64 Q43 72 52 72 H68 Q75 72 74 64 L72 58 H58 Q53 58 51 52 L43 30 Q40 24 34 26 Z" fill="${C.red}"/><path d="M36 60 Q44 26 58 28" stroke="#3c4450" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 44 Q53 40 58 46 L62 55 L74 52" stroke="#ffd166" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="35" r="7.4" fill="${C.skin}"/><circle cx="53.4" cy="34" r="1" fill="#1d1d1f"/><path d="M44 31 Q48 25 54 29" stroke="#5b3a24" stroke-width="2.4" fill="none" stroke-linecap="round"/>`),
  RUTS:S.tile('#6b7480',`<path d="M8 2 V98 M92 2 V98" stroke="#fff" stroke-width="2.5"/><path d="M50 6 V20 M50 34 V48 M50 62 V76 M50 90 V98" stroke="#fff" stroke-width="2.5"/><path d="M28 4 C32 38 24 62 30 96 M72 4 C68 38 76 62 70 96" stroke="#7fb8e6" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M28 4 C32 38 24 62 30 96 M72 4 C68 38 76 62 70 96" stroke="#d6ecfb" stroke-width="2.5" fill="none" stroke-dasharray="6 10" stroke-linecap="round"/>`),
  AGE75:S.tile(C.pale,`<rect x="10" y="24" width="80" height="52" rx="7" fill="#f5d4df" stroke="#b9476a" stroke-width="1.6"/><rect x="10" y="24" width="80" height="11" rx="5" fill="#d9849f"/><text x="50" y="33" text-anchor="middle" font-size="7" fill="#fff" ${F}>RIJBEWIJS</text><circle cx="30" cy="54" r="11" fill="#b9476a" opacity=".45"/><path d="M20 70 Q30 60 40 70" fill="#b9476a" opacity=".45"/><path d="M48 46 H70 M48 54 H62" stroke="#b9476a" stroke-width="2.4" opacity=".6"/><rect x="62" y="56" width="22" height="16" rx="3" fill="#fff"/><text x="73" y="68.5" text-anchor="middle" font-size="12" fill="#b9476a" ${F}>75</text>`),
  ZIGZAG:S.tile('#6b7480',`<path d="M18 2 V98" stroke="#fff" stroke-width="2.5"/><path d="M70 6 L86 18 L70 30 L86 42 L70 54 L86 66 L70 78 L86 90" stroke="${C.yel}" stroke-width="4" fill="none" stroke-linejoin="round"/>`),
  E2_TRUCK:'', P_CARAVAN:''
 };
+SIGNS.TYRE16=SIGNS.TYRE.replace('</svg>',`<rect x="52" y="4" width="44" height="18" rx="4" fill="#fff" stroke="#c3cad3"/><text x="74" y="17" text-anchor="middle" font-size="11" fill="${C.blk}" ${F}>1,6 mm</text></svg>`);
+/* two signs side by side, for "which sign …?" */
+SIGNS.PAIR_ONEWAY=svg(`<g transform="translate(0 24) scale(.48)">${S.strip(SIGNS.ONEWAY)}</g><g transform="translate(52 24) scale(.48)">${S.strip(SIGNS.D4)}</g>`);
 SIGNS.E2_TRUCK=S.sub(SIGNS.E2,truckSide(27,70,.66,C.blk));
 SIGNS.P_CARAVAN=S.sub(SIGNS.P,`<rect x="34" y="70" width="28" height="17" rx="5" fill="${C.blk}"/><path d="M62 82 H70" stroke="${C.blk}" stroke-width="2.4"/><circle cx="47" cy="89" r="3.2" fill="${C.blk}"/>`);
 /* RVV code aliases */
@@ -189,9 +198,17 @@ const SIGN_INFO={
  J_SIG:'J32 verkeerslichten',J_KIDS:'J-bord: kinderen',J_ZEBRA:'J-bord: voetgangersoversteekplaats',HILL:'J-bord: gevaarlijke daling',J_ROUND:'J8 rotonde',J_BIKES:'J24 fietsers en bromfietsers',J_WORK:'J16 werk in uitvoering',J_SLIP:'J20 slipgevaar',J_TRAM:'J-bord: tram',J_BUMP:'J-bord: verkeersdrempel',
  L_ZEBRA:'L2 voetgangersoversteekplaats',L_DEADEND:'L8 doodlopende weg',ONEWAY:'eenrichtingsweg (rechtdoor)',ONEWAY_L:'eenrichtingsweg (naar links)',TUNNEL:'tunnel',DOORGAAND:'doorgaand verkeer',UROUTE:'U-route (omleiding)',HECTO:'hectometerpaaltje',
  MATRIX_X:'matrixbord: rijstrook dicht',MATRIX_ARR:'matrixbord: naar rechts',MATRIX_100:'matrixbord: max 100',MATRIX_END:'matrixbord: einde beperkingen',VOLGEN:'politie: volgen',
- TL_OFF:'knipperend geel',TL_RED:'rood licht',TL_GREEN:'groen licht',COP_UP:'politie: arm omhoog',COP_WIDE:'politie: armen gestrekt',
+ TL_OFF:'knipperend geel',TL_RED:'rood licht',TL_GREEN:'groen licht',COP_UP:'politie: arm omhoog',COP_WIDE:'politie: armen gestrekt',COP_BACK:'politie van achteren: armen gestrekt',COP_SIDE:'politie van opzij: armen gestrekt',
  HIGH:'grootlicht',LOW:'dimlicht',FOGF:'mistlampen voor',FOGR:'mistachterlicht',CITY:'stadslicht',ABS:'ABS-lampje',STARTSTOP:'start-stopsysteem',
- TYRE:'bandenprofiel',FIRSTAID:'verbandtrommel',BROM:'kenteken bromfiets',SNOR:'kenteken snorfiets',PLATE:'kentekenverlichting',SNOWCAR:'sneeuw op de auto',CARAVAN:'caravan',TRAILER:'aanhanger',ROOFBIKE:'fiets op het dak',BUSSIDE:'lijnbus',HEADSET:'hoofdtelefoon',CHILDSEAT:'kinderzitje',RUTS:'spoorvorming (aquaplaning)',AGE75:'rijbewijs 75+',ZIGZAG:'gele zigzaglijn'
+ TYRE:'autoband',TYRE16:'bandenprofiel minimaal 1,6 mm',PAIR_ONEWAY:'eenrichtingsweg en verplichte rijrichting',BABYSEAT:'babyzitje tegen de rijrichting in',FIRSTAID:'verbandtrommel',BROM:'kenteken bromfiets',SNOR:'kenteken snorfiets',PLATE:'kentekenverlichting',SNOWCAR:'sneeuw op de auto',CARAVAN:'caravan',TRAILER:'aanhanger',ROOFBIKE:'fiets op het dak',BUSSIDE:'lijnbus',HEADSET:'hoofdtelefoon',CHILDSEAT:'kinderzitje',RUTS:'spoorvorming (aquaplaning)',AGE75:'rijbewijs 75+',ZIGZAG:'gele zigzaglijn'
 };
 
-export { S, SIGNS, SIGN_INFO, RAYH, RAYL };
+/* What a sign looks like, without its name: read out while the question is still open (words: i18n.js SHAPE). Texts on the sign are added by app.js. */
+const SHAPE_OF={};
+Object.entries({tri:'B3 B4 J_SIG J_KIDS J_ZEBRA HILL J_ROUND J_BIKES J_WORK J_SLIP J_TRAM J_BUMP',inv:'B6',oct:'STOP B7',dia:'B1',diaX:'B2',
+ ring:'A50 A1 A30 A80 A100 A130 C1 C7 C12 F1 F3 F5',grey:'A_END50 F2',bar:'C2',disc:'D1 D2 D4 G7 G11 G12a',ringB:'E1 E2',sub:'E2_TRUCK P_CARAVAN',
+ blue:'P F6 MOTORWAY G1 AUTOWEG G3 WOONERF G5 G13 BUSBAAN H1 H2 L_ZEBRA L_DEADEND ONEWAY ONEWAY_L TUNNEL DOORGAAND',yel:'UROUTE',post:'HECTO',
+ mx:'MATRIX_X MATRIX_ARR MATRIX_100 MATRIX_END VOLGEN',tlY:'TL_OFF',tlR:'TL_RED',tlG:'TL_GREEN',copUp:'COP_UP',copF:'COP_WIDE',copB:'COP_BACK',copS:'COP_SIDE',
+ dash:'HIGH LOW FOGF FOGR CITY ABS STARTSTOP',plate:'BROM SNOR',pair:'PAIR_ONEWAY'}).forEach(([s,l])=>l.split(' ').forEach(k=>{SHAPE_OF[k]=s}));
+
+export { S, SIGNS, SIGN_INFO, SHAPE_OF, RAYH, RAYL };

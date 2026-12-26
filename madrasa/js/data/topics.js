@@ -95,7 +95,7 @@ const TOPICS=[
  ['ABS: اضغط الفرامل بقوة ضغطة واحدة ولا ترفع قدمك.','ABS: frene tek seferde güçlü bas ve ayağını kaldırma.','ABS: rem in één keer hard in en blijf duwen.','ABS','ABS'],
  ['حمولة على السقف أو ثلج على السيارة = استهلاك وقود أكثر. نظّف الثلج قبل تشغيل المحرك.','Tavanda yük veya araçta kar = daha fazla yakıt. Motoru çalıştırmadan önce karı temizle.','Lading op het dak of sneeuw op de auto = meer verbruik. Maak de auto schoon vóór je de motor start.','brandstofverbruik','SNOWCAR'],
  ['حمولة ثقيلة = زد ضغط الإطارات.','Ağır yük = lastik basıncını artır.','Zware lading = bandenspanning verhogen.','bandenspanning','TYRE'],
- ['أقل عمق قانوني لنقشة الإطار 1.6 مم، وللإطار الشتوي يُنصح بـ4 مم.','Yasal en az diş derinliği 1,6 mm; kış lastiği için 4 mm önerilir.','Wettelijk minimaal 1,6 mm profiel; voor winterbanden wordt 4 mm aangeraden.','profieldiepte','TYRE'],
+ ['أقل عمق قانوني لنقشة الإطار 1.6 مم، وللإطار الشتوي يُنصح بـ4 مم.','Yasal en az diş derinliği 1,6 mm; kış lastiği için 4 mm önerilir.','Wettelijk minimaal 1,6 mm profiel; voor winterbanden wordt 4 mm aangeraden.','profieldiepte','TYRE16'],
  ['المقطورة يمكن أن تكون أثقل من السيارة إذا سمحت أوراق السيارة.','Araç belgeleri izin veriyorsa römork araçtan ağır olabilir.','Een aanhanger mag zwaarder zijn dan de auto als de kentekenregistratie dat toestaat.','trekgewicht','TRAILER'],
  ['كرسي الطفل يجب تثبيته بحزام السيارة أو بنظام isofix.','Çocuk koltuğu araç kemeri veya isofix ile sabitlenmelidir.','Een kinderzitje moet vast met de autogordel of isofix.','kinderzitje','CHILDSEAT'],
  ['حامل الدراجات يحتاج لوحة أرقام إضافية.','Bisiklet taşıyıcısına ek plaka gerekir.','Een fietsendrager heeft een extra kentekenplaat nodig.','fietsendrager','PLATE'],
