@@ -2,7 +2,7 @@
    Works fully offline after the first visit. Also holds the shared ../brand files (same origin). To ship an update: run `node tools/sw-update.mjs`
    (refreshes ASSETS and VERSION below), upload, and the app shows an "update" banner. */
 /* @generated-start (tools/sw-update.mjs) */
-const VERSION = 'bf4a8fd3bb';
+const VERSION = '2ce2880324';
 const ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,10 @@ const ASSETS = [
   '../brand/notify.js',
   '../brand/auth.css',
   '../account.js',
+  '../brand/auth.js',
+  '../brand/consent.js',
+  '../brand/start.js',
+  '../brand/start.css',
   '../brand/fonts/alexandria-arabic.woff2',
   '../brand/fonts/alexandria-latin-ext.woff2',
   '../brand/fonts/alexandria-latin.woff2',
@@ -39,6 +43,7 @@ const ASSETS = [
   './js/data/topics.js',
   './js/i18n.js',
   './js/pwa.js',
+  './js/rules.js',
   './js/scenes.js',
   './js/signs.js',
   './js/store.js',

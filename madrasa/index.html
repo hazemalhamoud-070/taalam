@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-x/O2eCoISy5nYFaUPf+yAhfDMY1I+oXOwWkCe4OqyEs='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DIYm0eqS0Gt49hT5+pAd15wb5f/UyXkLViYvoXoVR1c='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>امتحان القيادة النظري بالعربية | مدرسة الطريق</title>
 <meta name="description" content="تحضير امتحان CBR النظري لرخصة القيادة B بالعربية والتركية والهولندية: 840 سؤالاً، شرح لكل جواب، وامتحان تجريبي من 50 سؤالاً.">
@@ -54,7 +54,7 @@
 </div></header>
 <nav class="tabbar" id="tabbar" aria-label="الأقسام"></nav>
 <main id="app" tabindex="-1">
- <section class="hero"><div class="hero-in"><div class="hero-tx"><h1 id="b-h">جاهز للامتحان النظري؟</h1><p id="b-l">840 سؤالاً مع الشرح بالعربية، وامتحان تجريبي مثل امتحان CBR.</p><button class="btn main" id="m-next">ابدأ الدرس الأول</button></div><picture class="art"><source media="(max-width:699px)" srcset="../brand/art/hero-driving-sm.svg" width="780" height="420"><img src="../brand/art/hero-driving.svg" width="1200" height="520" alt="" fetchpriority="high"></picture></div></section>
+ <section class="hero"><div class="hero-in"><div class="hero-tx"><div class="lng" id="hero-l" role="group" aria-label="لغة الموقع"><button lang="ar" aria-pressed="true">العربية</button><button lang="tr" aria-pressed="false">Türkçe</button><button lang="nl" aria-pressed="false">Nederlands</button></div><h1 id="b-h">جاهز للامتحان النظري؟</h1><p id="b-l">840 سؤالاً مع الشرح بالعربية، وامتحان تجريبي مثل امتحان CBR.</p><button class="btn main" id="m-next">ابدأ بخمسة أسئلة سهلة</button><button class="btn ghost" id="m-alt">إلى الدرس الأول مباشرة</button></div><picture class="art"><source media="(max-width:699px)" srcset="../brand/art/hero-driving-sm.svg" width="780" height="420"><img src="../brand/art/hero-driving.svg" width="1200" height="520" alt="" fetchpriority="high"></picture></div></section>
  <noscript><p class="w">هذا التطبيق يحتاج JavaScript. · This app needs JavaScript.</p></noscript>
 </main>
 <script>
@@ -68,12 +68,13 @@
   var set = s && s.set || {}, l = set.lang;
   function put(id, t) { var e = d.getElementById(id); if (e) e.textContent = t; }
   var X = {
-    tr: ['Yol Okulu', 'Hollandaca', 'Ehliyet', 'Teori sınavına hazır mısın?', 'Türkçe açıklamalı 840 soru ve CBR sınavı gibi bir deneme sınavı.', 'İlk derse başla'],
-    nl: ['Wegschool', 'Nederlands', 'Rijbewijs', 'Klaar voor het theorie-examen?', '840 vragen met uitleg in het Nederlands, en een proefexamen zoals bij het CBR.', 'Start de eerste les']
+    tr: ['Yol Okulu', 'Hollandaca', 'Ehliyet', 'Teori sınavına hazır mısın?', 'Türkçe açıklamalı 840 soru ve CBR sınavı gibi bir deneme sınavı.', '5 kolay soruyla başla', 'Doğrudan ilk derse'],
+    nl: ['Wegschool', 'Nederlands', 'Rijbewijs', 'Klaar voor het theorie-examen?', '840 vragen met uitleg in het Nederlands, en een proefexamen zoals bij het CBR.', 'Begin met 5 makkelijke vragen', 'Direct naar de eerste les']
   };
   if (X.hasOwnProperty(l)) {
     h.lang = l; h.dir = d.body.dir = 'ltr';
-    ['brand-name', 'sw-lang', 'sw-drive', 'b-h', 'b-l', 'm-next'].forEach(function (id, i) { put(id, X[l][i]); });
+    ['brand-name', 'sw-lang', 'sw-drive', 'b-h', 'b-l', 'm-next', 'm-alt'].forEach(function (id, i) { put(id, X[l][i]); });
+    d.querySelectorAll('#hero-l button').forEach(function (b) { b.setAttribute('aria-pressed', b.lang === l); });
   }
   if (set.size == 2) d.body.classList.add('sz2');
   if (set.size == 3) d.body.classList.add('sz3');
@@ -81,14 +82,14 @@
   // returning learner: the hero shows their own next step, so keep the first-visit text hidden until the app fills it
   if (s && (s.seen && Object.keys(s.seen).length || s.exams && s.exams.length)) h.classList.add('back');
   // a tap before the app code has arrived is not lost: show at once that it was received, js/app.js carries it out when it is ready
-  var W = { ar: 'لحظة، نفتح الدرس…', tr: 'Bir saniye, ders açılıyor…', nl: 'Even geduld, de les gaat open…' };
+  var W = { ar: 'لحظة، يفتح الآن…', tr: 'Bir saniye, açılıyor…', nl: 'Even geduld, het gaat open…' };
   d.addEventListener('click', function (e) {
-    var b = !h.classList.contains('ready') && e.target.closest && e.target.closest('#m-next,#hdr-set,#langs button');
+    var b = !h.classList.contains('ready') && e.target.closest && e.target.closest('#m-next,#m-alt,#hdr-set,#langs button,#hero-l button');
     if (!b) return;
     var o = d.querySelector('[aria-busy]'); if (o) { o.removeAttribute('aria-busy'); if (o.id === 'm-next' && b !== o) o.textContent = window.__first; }
     if (b.id === 'm-next' && b !== o) { window.__first = b.textContent; b.textContent = W[h.lang] || W.ar; }
     b.setAttribute('aria-busy', 'true');
-    window.__early = b.id ? '#' + b.id : '#langs button:nth-child(' + ([].indexOf.call(b.parentNode.children, b) + 1) + ')';
+    window.__early = b.id ? '#' + b.id : '#' + b.parentNode.id + ' button:nth-child(' + ([].indexOf.call(b.parentNode.children, b) + 1) + ')';
   });
 })();
 </script>

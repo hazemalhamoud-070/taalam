@@ -20,6 +20,7 @@ const walk = d => existsSync(join(root, d)) ? readdirSync(join(root, d)).sort().
 const list = [
   'index.html', '../manifest.webmanifest',
   '../brand/shell.css', '../brand/fonts.css', '../brand/icons.js', '../brand/menu.css', '../brand/menu.js', '../brand/notify.js', '../brand/auth.css', '../account.js',
+  '../brand/auth.js', '../brand/consent.js', '../brand/start.js', '../brand/start.css', // the sign-in library in brand/vendor/ (218 KB, version in its name) is cached at its first use
   ...walk('../brand/fonts').filter(f => f.endsWith('.woff2')),
   ...walk('../brand/art').filter(f => /hero-driving/.test(f)),
   ...walk('css'), ...walk('js'),
