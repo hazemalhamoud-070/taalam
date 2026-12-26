@@ -20,6 +20,10 @@
   });
   function go() {
     sw.register(new URL('../sw.js', me.src).href).then(function (r) { reg = r; }).catch(function () {});
+    /* the driving section has its own worker: make it ready too, so that the switch works offline before it was ever opened */
+    if (navigator.connection && navigator.connection.saveData) return;
+    var more = function () { sw.register(new URL('../madrasa/sw.js', me.src).href).catch(function () {}); };
+    sw.ready.then(function () { if (window.requestIdleCallback) requestIdleCallback(more, { timeout: 5000 }); else setTimeout(more, 1000); });   // after this section's own files
   }
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
 })();

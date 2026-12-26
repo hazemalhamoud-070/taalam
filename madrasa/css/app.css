@@ -64,6 +64,8 @@ h1{font-size:clamp(28px,1.75em,44px);line-height:1.3} h2{font-size:1.3em;line-he
 .hero h1{font-size:clamp(30px,8vw,46px);line-height:1.3}
 .hero-tx>p{margin:8px 0 20px;font-size:1.06em;max-width:40ch}
 .hero .btn.main{min-height:56px;width:100%;font-size:1.12em}
+.hero .btn.ghost{width:100%;margin-top:12px;border-color:#8fb3dd;color:#fff}
+.hero .btn.ghost:hover:not([disabled]){border-color:#fff}
 .hero :focus-visible{outline-color:#fff}
 .back .hero:has(#b-h) .hero-tx>*{visibility:hidden}
 .facts{margin-top:24px;font-size:max(14px,.9em)}
@@ -179,7 +181,15 @@ div.opt{margin-top:14px} .opts div.opt{margin:0}
 .result:is(.pass,.fail) .btn.ghost{border-color:var(--muted)}
 .rev{border-top:1px solid var(--line);margin-top:16px;padding:24px 0 16px}
 .rev .q-pic{margin-bottom:14px} .rev .q-pic svg,.rev .qsign{border-radius:var(--r-lg)}
+.na{margin:6px 0 0;color:var(--bad);font-weight:600}
+#rv-f{margin-bottom:24px}
 .wait{min-height:50vh}
+
+/* ---------- Past exams ---------- */
+.past .rows{margin-top:20px} .past .rows>li{padding:0} .past .topic{border:0}
+.past-row{display:flex;align-items:center;gap:16px;min-height:72px;padding:14px 0;width:100%}
+.past-row .tx{flex:1;min-width:0} .past-row .nm{display:block;font-weight:600;line-height:1.45} .past-row .meta{display:block;color:var(--muted);font-size:max(14px,.85em);line-height:1.5}
+.pf{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ground);background:var(--bad)} .pf.ok{background:var(--ok)} .pf .ti{width:20px;height:20px}
 
 /* ---------- Settings ---------- */
 .set{border-top:1px solid var(--line);padding:18px 0;margin:0}
@@ -227,7 +237,7 @@ div.opt{margin-top:14px} .opts div.opt{margin:0}
   section.w{padding-block-start:64px} section.lesson{padding-block-start:8px} section.sets{max-width:760px}
   .hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
   .hero-tx{padding-block:48px;padding-inline-start:max(24px,calc((100vw - 1080px)/2 + 16px));padding-inline-end:32px;align-self:center}
-  .hero .btn.main{width:auto;min-width:240px}
+  .hero .btn.main{width:auto;min-width:240px} .hero .btn.ghost{width:auto;margin:0;margin-inline-start:12px;min-height:56px;vertical-align:top}
   .art{align-self:end;padding-block-start:32px}
   .rows.modes,.rows.topics{display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
   .rule{display:grid;grid-template-columns:1fr minmax(0,420px);gap:40px} .rule .pic{margin:0}

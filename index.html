@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' 'sha256-9WdW++slaB4urpnefhndbxqu19nWCUoYLcWB635CCEg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' 'sha256-bXHu43B+tbsOpEjvuNVxh9f/uVS4t05vnN7yVWVaDcY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display='none'}}</script>
 <meta charset="utf-8">
@@ -669,14 +669,32 @@ const lvWords=l=>W.filter(w=>w.lvl===l), A0N=lvWords('A0').length;
 
 /* ---------- Progress (this browser only) ---------- */
 const KEY='nl-ar-a0-v1', DAY=864e5, GAP=[0,1,3,7,30,90]; /* days until the next review per box: tomorrow, 3 days, a week, a month */
-let st={w:{},n:0,day:{d:'',fresh:0,done:0},streak:{last:'',n:0},set:{per:2,auto:1,pron:1,big:0}};
 // saved data never carries markup into the page
 const CLEAN=(k,v)=>typeof v==='string'?v.replace(/[<>"&]/g,''):v===null?undefined:v;
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null',CLEAN);if(s)st=Object.assign(st,s,{set:Object.assign(st.set,s.set||{})})}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v), hasK=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+/* The saved copy is the truth, because the app may be open in two tabs: every change starts with pull (read what another
+   tab wrote) and ends with a save in the same step. SEEN = the text this tab read or wrote last; false = saving fails here
+   (full or blocked storage), then this tab keeps its own copy. */
+const SEEN={};
+function readKey(k){let t;try{t=localStorage.getItem(k)}catch(e){return}if(SEEN[k]===false||t===SEEN[k])return;SEEN[k]=t;
+  if(t===null)return {};try{const o=JSON.parse(t,CLEAN);return isO(o)?o:{}}catch(e){}}
+function writeKey(k,o){const t=JSON.stringify(o);try{localStorage.setItem(k,t);SEEN[k]=t}catch(e){SEEN[k]=false}}
+function fit(s){const d={w:{},n:0,day:{d:'',fresh:0,done:0},streak:{last:'',n:0},set:{per:2,auto:1,pron:1,big:0}},o=Object.assign({},d,s);
+  o.w={};if(isO(s.w))Object.keys(s.w).forEach(k=>{if(k!=='__proto__'&&isO(s.w[k]))o.w[k]=s.w[k]});
+  ['day','streak','set'].forEach(k=>{o[k]=Object.assign(d[k],isO(s[k])?s[k]:{})});return o}
+let st=fit({});
+/* 1 = another tab changed the progress, 2 = it was erased there: then nothing of this tab may be written back */
+function pull(){const s=readKey(KEY);if(!s)return 0;const had=Object.keys(st.w).length;st=fit(s);
+  if(had&&!Object.keys(st.w).length){setTimeout(erased,0);return 2}return 1}
+pull();
+function save(){writeKey(KEY,st)}
+/* Days are the learner's own calendar days. They are counted from the date itself, never as 24 hours: a day can have 23 or 25. */
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dayNum=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s||'');return m?Math.round(Date.UTC(+m[1],m[2]-1,+m[3])/DAY):0};
+const midnight=n=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n).getTime()};
 function freshDay(){if(st.day.d!==today())st.day={d:today(),fresh:0,done:0}}
-function bumpStreak(){const d=today();if(st.streak.last===d)return;const y=new Date(Date.now()-DAY);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();st.streak={last:d,n:st.streak.last===yd?st.streak.n+1:1}}
+function bumpStreak(){const d=today(),gap=dayNum(d)-dayNum(st.streak.last);if(gap===0||gap===-1)return; /* -1: flew west, the same day again */
+  st.streak={last:d,n:gap===1?st.streak.n+1:gap<0?st.streak.n:1}}
 const box=id=>(st.w[id]||{}).b||0;
 const known=()=>W.filter(w=>st.w[w.id]&&box(w.id)>=2).length;
 const started=()=>W.filter(w=>st.w[w.id]).length;
@@ -684,7 +702,7 @@ const curLv=()=>LV.find(l=>lvWords(l).some(w=>!st.w[w.id]))||LV[LV.length-1];
 const lvStarted=l=>lvWords(l).filter(w=>st.w[w.id]).length, lvKnown=l=>lvWords(l).filter(w=>st.w[w.id]&&box(w.id)>=2).length;
 const due=()=>W.filter(w=>st.w[w.id]&&(st.w[w.id].due||0)<=Date.now());
 function grade(w,ok){const r=st.w[w.id]||(st.w[w.id]={b:0,due:0,seen:0,wrong:0,s:Date.now()});r.seen++;
-  r.b=ok?Math.min(r.b+1,GAP.length-1):0; if(!ok)r.wrong++; r.due=ok?Date.now()+GAP[r.b]*DAY-36e5:Date.now();save()}
+  r.b=ok?Math.min(r.b+1,GAP.length-1):0; if(!ok)r.wrong++; r.due=ok?midnight(GAP[r.b]):Date.now();save()}
 function nextNew(n){return W.filter(w=>!st.w[w.id]).slice(0,n)}
 
 /* ---------- Helpers ---------- */
@@ -720,8 +738,41 @@ const normAr=s=>s.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى
 const PRAISE=['أحسنت!','ممتاز!','رائع!','إجابة صحيحة!','عمل جميل!'];
 
 /* Small interface memory (first-visit tips). Separate key, so the progress format stays the same. */
-const UIKEY='nl-ar-a0-ui';let ui={};try{ui=JSON.parse(localStorage.getItem(UIKEY)||'{}',CLEAN)||{}}catch(e){}
-const uiSet=(k,v)=>{ui[k]=v;try{localStorage.setItem(UIKEY,JSON.stringify(ui))}catch(e){}};
+const UIKEY='nl-ar-a0-ui';let ui={};const uiPull=()=>{const o=readKey(UIKEY);if(o)ui=o;return !!o};uiPull();
+const uiSet=(k,v)=>{uiPull();ui[k]=v;writeKey(UIKEY,ui)};
+/* A lesson or test that was cut off (reload, closed app) is kept here as word ids and checked again when it is read.
+   'run' = the lesson of today, 'test-<id>' = a level test. A run finished or replaced in another tab is not written back. */
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const keepRun=(k,o,first)=>{uiPull();if(!first&&!(isO(ui[k])&&ui[k].id===o.id))return;ui[k]=o;writeKey(UIKEY,ui)};
+const dropRun=(k,id)=>{uiPull();if(ui[k]&&(!id||ui[k].id===id)){delete ui[k];writeKey(UIKEY,ui)}};
+const dropRuns=()=>{uiPull();Object.keys(ui).forEach(k=>{if(k==='run'||k.startsWith('test-'))delete ui[k]});writeKey(UIKEY,ui)};
+const wId=k=>typeof k==='string'&&hasK(byId,k)?byId[k]:null;
+const wIds=(a,max)=>{if(!Array.isArray(a)||a.length>max)return null;const l=a.map(wId);return l.every(Boolean)?l:null};
+const upTo=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+const optsOf=(a,w)=>{const l=wIds(a,4);return l&&l.length>1&&l.includes(w)?l:null};
+function savedLesson(){
+  const r=ui.run;if(!isO(r)||typeof r.id!=='string'||r.d!==today())return null;
+  const f=wIds(r.f,50),v=wIds(r.v,12);if(!f||!v||!(f.length+v.length))return null;
+  const o={id:r.id,f,v,x:r.x?1:0,i:r.i,s0:upTo(r.s0,W.length)?r.s0:started()};
+  if(!r.q)return upTo(r.i,f.length-1)?o:null;
+  if(!Array.isArray(r.q)||!r.q.length||r.q.length>130||!upTo(r.i,r.q.length-1)||!Array.isArray(r.g)||r.g.length<r.i||r.g.length>r.i+1)return null;
+  o.q=r.q.map(q=>{const w=isO(q)&&wId(q.w);if(!w||(q.t&&!['mean','rev','listen','art','type'].includes(q.t))||(q.t==='art'&&!w.a))return null;
+    const it={w};if(q.f)it.fresh=1;if(q.t)it.t=q.t;const op=q.t&&(q.t==='art'?['de','het']:optsOf(q.o,w));if(op)it.opts=op;return it});
+  o.g=r.g.map(g=>isO(g)?{right:!!g.r,picked:typeof g.p==='string'?g.p.slice(0,80):'',re:!!g.e,pr:praise()}:null);
+  return o.q.every(Boolean)&&o.g.every(Boolean)?o:null;
+}
+function savedTest(t){
+  const r=ui['test-'+t.id];if(!isO(r)||typeof r.id!=='string'||!(Date.now()-r.at<7*DAY)||!testOpen(t))return null;
+  const ws=testWords(t);if(!Array.isArray(r.q)||r.q.length!==TQ||!upTo(r.i,TQ-1)||!Array.isArray(r.a)||r.a.length!==r.i||!r.a.every(x=>typeof x==='string'&&x.length<=300))return null;
+  const q=r.q.map(x=>{const w=isO(x)&&wId(x.w);if(!w||!ws.includes(w)||!hasK(KIND,x.k))return null;const it={k:x.k,w};
+    if(x.k==='art'&&!w.a)return null;
+    if(x.k==='mean'||x.k==='rev'||x.k==='listen'){it.opts=optsOf(x.o,w);if(!it.opts)return null}
+    if(x.k==='order'){const tk=sentTokens(w);if(!Array.isArray(x.o)||x.o.length!==tk.length||!tk.every((_,n)=>x.o.includes(n)))return null;it.tiles=x.o.map(n=>({t:tk[n],i:n}))}
+    return it});
+  return q.every(Boolean)?{id:r.id,at:r.at,i:r.i,a:r.a.slice(),q}:null;
+}
+const openTest=()=>TESTS.map(t=>({t,r:savedTest(t)})).filter(x=>x.r).sort((a,b)=>b.r.at-a.r.at)[0];
+const goOnLesson=r=>r.q?quiz(r.f,r.v,r.x,r):lesson(r.f,r.v,r.x,r);
 
 let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 /* de/het explained in plain words; open the first time, folded after that */
@@ -795,19 +846,20 @@ function hist(f){queue.push(f);flush()}
 function flush(n=0){if(pend||!queue.length)return;if(!mine()&&n<25){setTimeout(()=>flush(n+1),20);return}queue.shift()();flush()}
 const settled=()=>{clearTimeout(pendT);pend=false;flush()};
 const step=n=>{pend=true;clearTimeout(pendT);pendT=setTimeout(settled,600);history.go(n)};
-const put=(how,t,k)=>{const s={t};try{k==='sub'?history[how](s,''):history[how](s,'',urlOf(k))}catch(e){}};
+const put=(how,t,k,run)=>{const s={t};if(run)s.run=run;try{k==='sub'?history[how](s,''):history[how](s,'',urlOf(k))}catch(e){}};
 function show(fn,y){testing=false;rerender=fn;stopSay();$('toast').classList.remove('on');
   document.body.classList.toggle('in-view',fn!==home);fn();window.scrollTo(0,y||0)}
 function go(fn){
   const k=fn.k||'sub',d=stack.length-1,at=k==='sub'?-1:stack.lastIndexOf(k);scrolls[d]=window.scrollY;
   if(at===d||(k==='sub'&&stack[d]==='sub')){}
   else if(at>=0){stack=stack.slice(0,at+1);hist(()=>step(at-d))}
-  else{const over=stack[d]==='sub';stack=(over?stack.slice(0,d):stack).concat(k);const t=stack.slice();hist(()=>put(over?'replaceState':'pushState',t,k))}
+  else{const over=stack[d]==='sub';stack=(over?stack.slice(0,d):stack).concat(k);const t=stack.slice();hist(()=>put(over?'replaceState':'pushState',t,k,fn.run))}
   show(fn);
 }
-/* Leaving a running test always asks first */
-const leave=(then,no)=>{if(!testing)return then();if(document.querySelector('.askbg'))return;ask('هل تريد إيقاف الاختبار؟ لن تُحفظ إجاباتك.',()=>{testing=false;then()},'نعم، أوقفه','تابع الاختبار')};
-function openLesson(){freshDay();const nw=nextNew(Math.max(0,st.set.per-st.day.fresh)),d=due();
+/* Leaving a running test always asks first. Yes = the test is thrown away; closing or reloading the page keeps it. */
+let curTest=null;
+const leave=(then,no)=>{if(!testing)return then();if(document.querySelector('.askbg'))return;ask('هل تريد إيقاف الاختبار؟ لن تُحفظ إجاباتك.',()=>{testing=false;if(curTest)dropRun(curTest.k,curTest.id);then()},'نعم، أوقفه','تابع الاختبار')};
+function openLesson(){pull();uiPull();freshDay();const on=savedLesson();if(on)return goOnLesson(on);const nw=nextNew(Math.max(0,st.set.per-st.day.fresh)),d=due();
   if(nw.length||d.length)return lesson(nw,d);
   go(home);toast('أنهيت درس اليوم. ارجع غداً لدرس جديد.')}
 /* The one entrance for an address: side menu, typed address, link from another page */
@@ -840,11 +892,29 @@ addEventListener('mt:navigate',e=>{let u;try{u=new URL(e.detail.href,location.hr
 function start(){
   try{history.scrollRestoration='manual'}catch(e){}
   const t=mine(),h=hashKey();
-  if(t){stack=t.map(k=>k==='sub'?k:viewOf(k).k);if(stack[stack.length-1]==='sub'){stack=stack.length>1?stack.slice(0,-1):['home'];if(t.length>1)step(-1)}return show(viewOf(stack[stack.length-1]))}
+  const cut=t&&t[t.length-1]==='sub'?history.state.run:'';
+  if(t){stack=t.map(k=>k==='sub'?k:viewOf(k).k);if(stack[stack.length-1]==='sub'){stack=stack.length>1?stack.slice(0,-1):['home'];if(t.length>1)step(-1)}show(viewOf(stack[stack.length-1]));
+    /* reloaded in the middle of a lesson or test: go on where it was */
+    if(cut==='test'){const o=openTest();if(o)runTest(o.t,o.r)}if(cut==='lesson'){const o=savedLesson();if(o)goOnLesson(o)}return}
   const k=h==='lesson'||h==='account'?'home':viewOf(h).k;
   stack=[k];put('replaceState',stack.slice(),k);show(viewOf(k));
   if(h==='lesson')openLesson();if(h==='account'&&window.Taalam)Taalam.account();
 }
+/* ---------- Two tabs and a new day ---------- */
+let shownDay=today();
+const LIVE=['home','tests','games','badges','settings'];      /* views that are drawn again when their numbers change */
+function redraw(){document.body.classList.toggle('big',!!st.set.big);
+  if(!LIVE.includes(rerender.k)||document.querySelector('.askbg,.tl-bg,dialog[open]'))return;
+  const f=document.activeElement&&app.contains(document.activeElement)&&document.activeElement.id,y=window.scrollY;
+  rerender();window.scrollTo(0,y);if(f&&$(f))$(f).focus({preventScroll:true})}
+function lookAgain(){const a=pull(),b=uiPull(),c=gPull(),d=shownDay!==today();shownDay=today();if(a||b||c||d)redraw()}
+/* the progress was erased in another tab: a running lesson or test stops, so that it writes nothing back */
+function erased(){const r=rerender.run;if(r){testing=false;const n=document.querySelector('.askbg');if(n)n.remove();go(home)}else redraw();
+  toast('مُسح التقدّم في نافذة أخرى.');if(window.MTAuth&&MTAuth.syncNow)MTAuth.syncNow()}
+addEventListener('storage',e=>{if(e.key===null||[KEY,UIKEY,GKEY].includes(e.key))lookAgain()});
+addEventListener('pageshow',e=>{if(e.persisted)lookAgain()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookAgain()});
+setInterval(()=>{if(!document.hidden&&shownDay!==today())lookAgain()},20000);
 /* A new version is on the phone: load it when nobody is looking and no lesson is running */
 let fresh2=false;addEventListener('taalam-update',()=>{fresh2=true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&fresh2&&stack[stack.length-1]!=='sub'&&!document.querySelector('dialog[open],.tl-bg,.askbg'))location.reload()});
@@ -856,12 +926,14 @@ const begunToday=()=>W.filter(w=>st.w[w.id]&&st.w[w.id].s&&new Date(st.w[w.id].s
 const themeRow=t=>{const k=t.w.filter(r=>box(r[0])>=2).length,s=t.w.filter(r=>st.w[r[0]]).length;
   return rowB({attr:`data-t="${t.id}"`,icon:thIc(t.id),nm:t.n,meta:s?`بدأت ${s} من ${t.w.length}${k?' · '+k+' ثابتة':''}`:nW(t.w.length),more:s?`<span class="bar"><i style="width:${Math.round(s/t.w.length*100)}%"></i></span>`:''})};
 function home(){
-  rerender=home;freshDay();
+  rerender=home;pull();uiPull();freshDay();
+  const on=savedLesson(),onT=openTest();
   const per=st.set.per, left=Math.max(0,per-st.day.fresh), nw=nextNew(left), dueN=due().length;
   const L0=curLv(),LW=lvWords(L0).length,s=lvStarted(L0),k=lvKnown(L0),pct=Math.round(s/LW*100),allDone=!nextNew(1).length;
   const any=started()>0, doneToday=st.day.done>0&&!left&&!dueN, fToday=Math.min(st.day.fresh,per);
   let hero;
-  if(!any)hero=`<h1>${per===2?'كلمتان هولنديتان':per+' كلمات هولندية'} كل يوم</h1><p>بالصوت، واللفظ بالعربية، وجملة من حياتك في هولندا.</p><button class="btn" id="start">ابدأ درس اليوم</button>`;
+  if(on)hero=`<small>درس اليوم</small><h1>درسك لم ينتهِ بعد</h1><p>${on.q?`وصلت إلى السؤال ${on.i+1} من ${on.q.length}`:`وصلت إلى الكلمة ${on.i+1} من ${on.f.length}`}. إجاباتك محفوظة.</p><button class="btn" id="start">تابع درس اليوم</button>`;
+  else if(!any)hero=`<h1>${per===2?'كلمتان هولنديتان':per+' كلمات هولندية'} كل يوم</h1><p>بالصوت، واللفظ بالعربية، وجملة من حياتك في هولندا.</p><button class="btn" id="start">ابدأ درس اليوم</button>`;
   else if(allDone&&!dueN)hero=`<small>درس اليوم</small><h1>أنهيت كل الكلمات المتاحة الآن</h1><p>لا توجد مراجعات اليوم. ارجع غداً لتراجع الكلمات في موعدها.</p><button class="btn" id="all2">تصفّح كل الكلمات</button>`;
   else if(doneToday)hero=`<small>درس اليوم</small><h1>أحسنت! أنهيت درس اليوم</h1><p>ارجع غداً لدرس جديد. وإن أردت، تعلّم كلمتين إضافيتين الآن.</p>${allDone?'':'<button class="btn" id="more">كلمتان إضافيتان</button>'}`;
   else hero=`<small>درس اليوم</small><h1>${nw.length?newW(nw.length)+(dueN?` و${nW(dueN)} للمراجعة`:''):'مراجعة اليوم: '+nW(dueN)}</h1>${fToday&&!allDone?`<p>تعلّمت اليوم ${fToday} من ${per}.</p>`:''}<button class="btn" id="start">${st.day.fresh>0?'تابع درس اليوم':'ابدأ درس اليوم'}</button>`;
@@ -872,6 +944,7 @@ function home(){
     <div class="ht">${hero}</div>
     <picture><source media="(max-width:699px)" srcset="brand/art/hero-language-sm.svg" width="780" height="420"><img src="brand/art/hero-language.svg" alt="" width="1200" height="520"></picture>
   </section>
+  ${onT?`<section class="sec"><h2>${esc(onT.t.n)} لم ينتهِ بعد</h2><p class="lead">وصلت إلى السؤال ${onT.r.i+1} من ${TQ}. إجاباتك محفوظة.</p><div class="row"><button class="btn ghost" type="button" id="t-on">تابع الاختبار</button></div></section>`:''}
   ${any?`<section class="sec now" aria-label="تقدّمك">
     <ul>${dueN?`<li>للمراجعة اليوم: <b>${dueN}</b></li>`:''}${k?`<li>ثابتة: <b>${k}</b></li>`:''}${st.streak.n?`<li>أيام متتالية: <b>${st.streak.n}</b></li>`:''}<li>تعرّفت على <b>${s}</b> من ${LW} كلمة في المستوى ${L0}</li></ul>
     ${lane(pct,'التقدّم في المستوى '+L0)}
@@ -906,7 +979,8 @@ function home(){
     <a class="linkbtn" id="share" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('أتعلّم الهولندية كلمتين كل يوم، مجاناً وبالعربية. جرّبه معي: '+location.origin+location.pathname)}">${ic('share')}شارك على واتساب</a>
     <p class="note" style="margin-top:16px">المستوى A0: ${A0N} كلمة، والمستوى A1: ${lvWords('A1').length} كلمة حتى الآن. بعدهما بقية A1 ثم A2 حتى امتحان الاندماج. تقدّمك محفوظ في هذا المتصفح فقط.${!voiceOK()?' <span class="warn">لا يوجد صوت هولندي في هذا المتصفح. جرّب Edge أو Chrome.</span>':''}</p>
   </section>`;
-  if($('start'))$('start').onclick=()=>lesson(nw,due());
+  if($('start'))$('start').onclick=openLesson;
+  if($('t-on'))$('t-on').onclick=()=>{uiPull();const o=openTest();o?runTest(o.t,o.r):home()};
   if($('more'))$('more').onclick=()=>{const m=nextNew(2);if(m.length)lesson(m,[],true)};
   $('how').ontoggle=()=>{if($('how')&&!$('how').open)uiSet('how',1)};
   $('all').onclick=()=>go(wordsV());
@@ -918,12 +992,15 @@ function home(){
 }
 
 /* ---------- Lesson: learn new words, then a short quiz on new + due words ---------- */
-function lesson(fresh,reviews,extra){
-  reviews=shuffle(reviews).slice(0,12);
-  let i=0;
+function lesson(fresh,reviews,extra,run){
+  if(!run)reviews=shuffle(reviews).slice(0,12);
+  let i=run?run.i:0;const id=run?run.id:newId(),d=today(),ids=l=>l.map(w=>w.id);
+  const keep=first=>keepRun('run',{id,d,x:extra?1:0,f:ids(fresh),v:ids(reviews),i},first);
+  if(!run)keep(1);
   const intro=()=>{
     rerender=intro;
-    if(i>=fresh.length)return quiz(fresh,reviews,extra);
+    if(i>=fresh.length)return quiz(fresh,reviews,extra,null,id);
+    keep();
     const w=fresh[i],th=themeOf(w.th),firstDH=!!w.a&&!ui.dh;
     app.innerHTML=sheet({t:'كلمة جديدة',r:`${i+1} من ${fresh.length}`,p:Math.round(i/fresh.length*100),pl:'التقدّم في الكلمات الجديدة'},
       `<p class="th">${thIc(th.id)}${th.n}</p>
@@ -941,12 +1018,17 @@ function lesson(fresh,reviews,extra){
     if($('pv'))$('pv').onclick=()=>{i--;intro();window.scrollTo(0,0)};
     if(st.set.auto)setTimeout(()=>say(full(w)),200);
   };
-  go(intro);
+  intro.run='lesson';go(intro);
 }
-function quiz(fresh,reviews,extra){
+function quiz(fresh,reviews,extra,run,id){
   /* one question per word; the type gets harder as the word gets stronger */
-  const items=shuffle([...fresh.map(w=>({w,fresh:1})),...reviews.map(w=>({w}))]);
-  let i=0,ok=0,total=0;const again=new Set(),got={},s0=started();
+  const items=run?run.q:shuffle([...fresh.map(w=>({w,fresh:1})),...reviews.map(w=>({w}))]);
+  let i=run?run.i:0,ok=0,total=0;const again=new Set(),got={},s0=run?run.s0:started();
+  if(run){id=run.id;run.g.forEach((g,n)=>{got[n]=g;total++;if(g.right)ok++;if(g.re)again.add(items[n].w.id)})}
+  const d=today(),keep=()=>keepRun('run',{id,d,x:extra?1:0,f:fresh.map(w=>w.id),v:reviews.map(w=>w.id),s0,i,
+    q:items.map(q=>({w:q.w.id,f:q.fresh?1:0,t:q.t||'',o:q.opts&&q.t!=='art'?q.opts.map(o=>o.id):[]})),g:Object.keys(got).map(n=>({r:got[n].right?1:0,p:got[n].picked||'',e:got[n].re?1:0}))});
+  /* how often each word was practised when this lesson started: more than that = answered in another tab meanwhile */
+  const seenOf=w=>(st.w[w.id]||{}).seen||0,base={};items.forEach(q=>{base[q.w.id]=seenOf(q.w)});
   const pool=w=>shuffle(W.filter(x=>x.id!==w.id&&(x.th===w.th||Math.random()<.15))).slice(0,3);
   const typeFor=it=>{const b=box(it.w.id);if(it.fresh||b===0)return 'mean';if(b===1)return Math.random()<.5?'rev':'listen';
     if(it.w.a&&Math.random()<.35)return 'art';return Math.random()<.5?'type':'listen'};
@@ -955,6 +1037,7 @@ function quiz(fresh,reviews,extra){
     if(i>=items.length)return done();
     const it=items[i],w=it.w,t=it.t||(it.t=typeFor(it));
     if(!it.opts)it.opts=t==='art'?['de','het']:shuffle([w,...pool(w)]);
+    keep();
     let pr='',body='';
     if(t==='mean'){pr=`${wordBig(w)}<div class="tools"><button class="tbtn" id="sw">${SPK}اسمع</button></div><p class="q">ما معناها؟</p>`;
       body=`<div class="opts">${it.opts.map((o,n)=>optBtn(o.id,esc(o.ar),n)).join('')}</div>`}
@@ -971,9 +1054,12 @@ function quiz(fresh,reviews,extra){
     if($('sw'))$('sw').onclick=()=>say(full(w));if($('slow'))$('slow').onclick=()=>say(full(w),1);
     $('q').onclick=()=>{go(home);if(total)toast('تقدّمك محفوظ. يمكنك المتابعة لاحقاً.')};
     const answer=(right,picked,replay)=>{
-      if(!replay){total++;if(right)ok++;grade(w,right);let re=false;
+      if(!replay){if(pull()===2)return;freshDay();
+        const fresh1=it.fresh&&!extra&&!st.w[w.id],other=seenOf(w)>base[w.id];total++;if(right)ok++;
+        if(fresh1)st.day.fresh++;
+        if(!other)grade(w,right);base[w.id]=seenOf(w);let re=false;
         if(!right&&!again.has(w.id)){again.add(w.id);items.push({w,fresh:it.fresh,t:t==='type'?'mean':t});re=true}
-        got[i]={right,picked,re,pr:praise()};bumpStreak();save()}
+        got[i]={right,picked,re,pr:praise()};bumpStreak();save();keep()}
       const g=got[i],b=box(w.id);
       app.querySelectorAll('.opt').forEach(el=>{el.disabled=true;const k=el.dataset.k;
         if(t==='art'?k===w.a:k===w.id)markOpt(el,true);else if(k===picked)markOpt(el,false)});
@@ -1003,8 +1089,7 @@ function quiz(fresh,reviews,extra){
     if(st.set.auto&&(t==='listen'||t==='mean'))setTimeout(()=>say(full(w)),250);
   };
   const done=()=>{
-    rerender=()=>go(home);
-    if(!extra)st.day.fresh+=fresh.length;
+    dropRun('run',id);if(pull()===2)return;freshDay();rerender=()=>go(home);
     st.day.done++;save();
     const s1=started(),L1=curLv(),LW1=lvWords(L1).length,sl=lvStarted(L1),pct=Math.round(sl/LW1*100),per=st.set.per;
     const m=[10,25,50,75,100,A0N,W.length].filter(x=>s0<x&&s1>=x).pop();
@@ -1027,13 +1112,14 @@ function quiz(fresh,reviews,extra){
     $('h').focus({preventScroll:true});
   };
   /* extra words do not use up tomorrow's words: count them as today's anyway */
-  if(extra)st.day.fresh=Math.max(st.day.fresh,st.set.per);
-  go(render);
+  if(extra&&!run){pull();freshDay();st.day.fresh=Math.max(st.day.fresh,st.set.per);save()}
+  render.run='lesson';go(render);
 }
 
 /* ---------- Games: «وصّل الأزواج» and «رتّب الجملة» (practice only: they never change review dates) ---------- */
-const GKEY='nl-ar-games';let gs={};try{gs=JSON.parse(localStorage.getItem(GKEY)||'{}',CLEAN)||{}}catch(e){}
-const gSave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(gs))}catch(e){}};
+const GKEY='nl-ar-games';let gs={};const gFit=o=>{['badges','weeks','tests','gram'].forEach(k=>{if(k in o&&!isO(o[k]))delete o[k]});return o};
+const gPull=()=>{const o=readKey(GKEY);if(o)gs=gFit(o);return !!o};gPull();
+const gSave=()=>writeKey(GKEY,gs);
 const met=()=>W.filter(w=>st.w[w.id]);                       /* words the learner has already met */
 const weakFirst=l=>l.map(w=>({w,k:box(w.id)*10+Math.random()*14})).sort((a,b)=>a.k-b.k).map(x=>x.w);
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -1084,7 +1170,7 @@ function pairs(P0,next){
   };
   const finish=()=>{
     gStop();rerender=()=>go(home);
-    const s=Math.max(1,Math.round((Date.now()-t0)/1000)),best=gs.pairsBest;
+    gPull();const s=Math.max(1,Math.round((Date.now()-t0)/1000)),best=gs.pairsBest;
     gs.pairsPlayed=(gs.pairsPlayed||0)+1;if(!P0&&!miss&&s<30)gs.pairsFast=1;
     const rec=!P0&&!miss&&(!best||s<best);if(rec){gs.pairsBest=s}gSave();
     if(next)return next({s,miss,missed:[...missed.values()]});
@@ -1175,7 +1261,7 @@ function order(){
   };
   const finish=()=>{
     rerender=()=>go(home);
-    gs.orderPlayed=(gs.orderPlayed||0)+1;if(items.length>=5&&first===items.length)gs.order5=1;gSave();const nb=checkBadges();
+    gPull();gs.orderPlayed=(gs.orderPlayed||0)+1;if(items.length>=5&&first===items.length)gs.order5=1;gSave();const nb=checkBadges();
     app.innerHTML=result('رتّبتها صحيحة من أول محاولة',`<div class="score">${first}/${items.length}</div>
       <p>${first===items.length?'ممتاز! ترتيب الكلمات صعب في الهولندية، وأنت أتقنته.':'ترتيب الكلمات من أصعب ما في الهولندية. كل محاولة تقرّبك منه.'}</p>`,
       `${badgeHtml(nb)}<p><b>القاعدة الذهبية:</b> في الجملة العادية يأتي الفعل في المكان الثاني، وفي سؤال «نعم أو لا» يأتي الفعل أولاً.</p>`,
@@ -1232,7 +1318,7 @@ const BADGES=[
 ];
 /* returns the badges earned just now (and remembers them) */
 function checkBadges(){
-  gs.badges=gs.badges||{};const nw=[];
+  gPull();gs.badges=gs.badges||{};const nw=[];
   BADGES.forEach(b=>{if(!gs.badges[b.id]&&b.t()){gs.badges[b.id]=today();nw.push(b)}});
   if(nw.length)gSave();return nw;
 }
@@ -1269,7 +1355,7 @@ function speed(P0,next){
     if(t)t.textContent=Math.ceil(left/1000);if(b)b.style.width=Math.max(0,left/600)+'%'};
   const end=()=>{
     if(ended)return;ended=true;gStop();const res={right,wrong,missed:[...missed.values()]};
-    const rec=right>(gs.speedBest||0);if(rec){gs.speedBest=right}gSave();
+    gPull();const rec=right>(gs.speedBest||0);if(rec){gs.speedBest=right}gSave();
     if(next)return next(res);
     rerender=()=>go(home);const nb=checkBadges();
     app.innerHTML=result('إجابات صحيحة في دقيقة',`<div class="score">${right}</div>
@@ -1302,7 +1388,7 @@ function weekly(){
   };
   const summary=(r1,r2)=>{
     rerender=()=>go(home);
-    gs.weeks=gs.weeks||{};const first=!gs.weeks[weekKey()];gs.weeks[weekKey()]=today();if(first)gs.weekCount=(gs.weekCount||0)+1;gSave();
+    gPull();gs.weeks=gs.weeks||{};const first=!gs.weeks[weekKey()];gs.weeks[weekKey()]=today();if(first)gs.weekCount=(gs.weekCount||0)+1;gSave();
     const nb=checkBadges(),weak=new Map();[...r1.missed,...r2.missed].forEach(w=>weak.set(w.id,w));
     app.innerHTML=result('مراجعة الأسبوع',`<div class="score">${ic('check')}</div><p>${weak.size?'أحسنت! راجع الكلمات التالية مرة أخرى قبل نهاية الأسبوع.':'ممتاز! كلمات هذا الأسبوع ثابتة في ذاكرتك.'}</p>`,
       `${badgeHtml(nb)}<div class="nums"><div><b>${mmss(r1.s)}</b><small>وصّل الأزواج${r1.miss?' · '+errW(r1.miss):''}</small></div><div><b>${r2.right}</b><small>إجابات صحيحة في دقيقة</small></div><div><b>${P.length}</b><small>كلمات هذا الأسبوع</small></div></div>
@@ -1352,9 +1438,11 @@ function makeTest(t){
   });
   return shuffle(items).slice(0,TQ);
 }
-function runTest(t){
-  gStop();const items=makeTest(t);let i=0;const ans=[];
-  const begin=()=>{go(q);testing=true};
+function runTest(t,run){
+  uiPull();run=run||savedTest(t);
+  gStop();const items=run?run.q:makeTest(t);let i=run?run.i:0;const ans=run?run.a:[],id=run?run.id:newId(),key='test-'+t.id;
+  const keep=first=>keepRun(key,{id,at:Date.now(),i,a:ans,q:items.map(x=>({k:x.k,w:x.w.id,o:x.opts?x.opts.map(o=>o.id):x.tiles?x.tiles.map(y=>y.i):[]}))},first);
+  const begin=()=>{if(!run)keep(1);go(q);testing=true;curTest={k:key,id}};
   const intro=()=>{
     rerender=intro;
     app.innerHTML=sheet({t:'اختبار',tag:'span',quit:'رجوع إلى الاختبارات',r:'نحو 5 دقائق'},`<h1>${esc(t.n)}</h1><p>${esc(t.sub)}</p>`,
@@ -1395,7 +1483,7 @@ function runTest(t){
         val=placed.map(x=>x.t).join(' ');nx.disabled=placed.length<it.tiles.length;
       };draw();
     }
-    nx.onclick=()=>{ans[i]=val;i++;q();window.scrollTo(0,0)};
+    nx.onclick=()=>{ans[i]=val;i++;if(i<items.length)keep();q();window.scrollTo(0,0)};
   };
   const norm=s=>String(s||'').trim().toLowerCase().replace(/^(de|het)\s+/,'').replace(/[?!.]/g,'').replace(/\s+/g,' ');
   const right=(it,v)=>it.k==='art'?v===it.w.a:it.k==='type'?norm(v)===norm(it.w.nl):it.k==='order'?v===it.w.ex.trim():v===it.w.id;
@@ -1403,7 +1491,7 @@ function runTest(t){
   const correct=it=>it.k==='art'?it.w.a+' '+it.w.nl:it.k==='order'?it.w.ex:it.k==='mean'?it.w.ar:full(it.w);
   const lat=s=>/[a-z]/i.test(s)?nlS(s,'nlw'):esc(s);
   const done=()=>{
-    testing=false;rerender=()=>go(home);
+    testing=false;dropRun(key,id);if(pull()===2)return;gPull();rerender=()=>go(home);
     const res=items.map((it,k)=>({it,v:ans[k],ok:right(it,ans[k])}));
     const score=res.filter(r=>r.ok).length,pct=Math.round(score/items.length*100),pass=score>=Math.round(items.length*PASS),bad=res.filter(r=>!r.ok);
     bad.forEach(r=>{if(st.w[r.it.w.id])grade(r.it.w,false)});save();
@@ -1424,17 +1512,18 @@ function runTest(t){
     if(pass)certWire(t,score,items.length);
     $('h').focus({preventScroll:true});window.scrollTo(0,0);
   };
+  q.run='test';if(run)return begin();
   /* the shared sheet (brand/notify.js) asks first; without it the test has its own opening page */
   if(window.MTNotify&&MTNotify.examIntro)MTNotify.examIntro({title:t.n,timed:false,startLabel:'ابدأ الاختبار',onStart:begin,
     facts:[`${TQ} سؤالاً من 6 أنواع، نحو 5 دقائق. لا يوجد مؤقّت.`,`تنجح إذا أجبت عن ${Math.round(TQ*PASS)} سؤالاً أو أكثر إجابةً صحيحة (80%).`,'لا تلميحات أثناء الاختبار، وترى الإجابات الصحيحة في النهاية.','الكلمات التي تخطئ فيها ترجع إلى مراجعتك القادمة.']});
   else go(intro);
 }
 function testsPage(){
-  rerender=testsPage;
+  rerender=testsPage;uiPull();
   app.innerHTML=page('اختبارات المستوى','في آخر كل شهر اختبار قصير يقيس ما تعلّمته، ومع النجاح شهادة وشارة.',
-    `<div class="rows" style="margin-top:0">${TESTS.map(t=>{const o=testOpen(t),s=tState(t.id),left=testLeft(t),n=testWords(t).length;
+    `<div class="rows" style="margin-top:0">${TESTS.map(t=>{const o=testOpen(t),s=tState(t.id),left=testLeft(t),n=testWords(t).length,on=savedTest(t);
       return rowB({attr:`data-test="${t.id}"`,icon:ic(t.ic),nm:esc(t.n),off:!o,
-        meta:s.passed?`<span class="tag">${ic('check')}نجحت</span> · أفضل نتيجة ${s.best}/${TQ}`:o?(s.attempts?`جاهز للإعادة · أفضل نتيجة ${s.best}/${TQ}`:'جاهز: '+esc(t.sub)):'يُفتح بعد أن تتعلّم '+(left===n?nW(left):left===1?'كلمة واحدة أخرى':left===2?'كلمتين أخريين':nW(left)+' أخرى'),
+        meta:on?`لم ينتهِ بعد: وصلت إلى السؤال ${on.i+1} من ${TQ}. اضغط لتتابع.`:s.passed?`<span class="tag">${ic('check')}نجحت</span> · أفضل نتيجة ${s.best}/${TQ}`:o?(s.attempts?`جاهز للإعادة · أفضل نتيجة ${s.best}/${TQ}`:'جاهز: '+esc(t.sub)):'يُفتح بعد أن تتعلّم '+(left===n?nW(left):left===1?'كلمة واحدة أخرى':left===2?'كلمتين أخريين':nW(left)+' أخرى'),
         more:o||left===n?'':`<span class="bar"><i style="width:${Math.round((1-left/n)*100)}%"></i></span>`})}).join('')}</div>
     ${TESTS.some(t=>tState(t.id).passed)?`<div class="row">${TESTS.filter(t=>tState(t.id).passed).map(t=>`<button class="btn ghost" data-cert="${t.id}">${ic('certificate')}شهادة: ${esc(t.n)}</button>`).join('')}</div>`:''}`);
   $('b').onclick=()=>go(home);
@@ -1486,7 +1575,7 @@ function cloze(){
       $('hint').onclick=()=>{ti.value=c.ans[0];ti.focus()};setTimeout(()=>ti.focus(),50)}
   };
   const end=()=>{
-    rerender=()=>go(home);if(ok===items.length&&items.length>=6)gs.cloze6=1;gs.clozePlayed=(gs.clozePlayed||0)+1;gSave();const nb=checkBadges();
+    rerender=()=>go(home);gPull();if(ok===items.length&&items.length>=6)gs.cloze6=1;gs.clozePlayed=(gs.clozePlayed||0)+1;gSave();const nb=checkBadges();
     app.innerHTML=result('أكملت الجمل صحيحة',`<div class="score">${ok}/${items.length}</div>
       <p>${ok===items.length?'ممتاز! تعرف الكلمات في جملها الحقيقية.':'جيد! الكلمات القوية تطلب منك الكتابة، والجديدة تعطيك اختيارات.'}</p>`,
       `${badgeHtml(nb)}${missWords([...missed.values()])}`,
@@ -1543,7 +1632,7 @@ function anagram(){
     draw();
   };
   const end=()=>{
-    rerender=()=>go(home);const best=gs.anaBest||0;if(pts>best)gs.anaBest=pts;if(clean===items.length&&items.length>=6)gs.ana6=1;gSave();const nb=checkBadges();
+    rerender=()=>go(home);gPull();const best=gs.anaBest||0;if(pts>best)gs.anaBest=pts;if(clean===items.length&&items.length>=6)gs.ana6=1;gSave();const nb=checkBadges();
     app.innerHTML=result('نقاطك',`<div class="score">${pts}</div>
       <p>${clean===items.length?'رائع! حللت كل الحزازير بلا تلميح.':'حللت '+clean+' من '+items.length+' بلا تلميح.'} ${pts>best&&best?'رقم قياسي جديد!':best?'أفضل نتيجة لك: '+ptsW(best)+'.':''}</p>`,
       `${badgeHtml(nb)}<p><b>لماذا هذه اللعبة؟</b> عندما تبني الكلمة حرفاً حرفاً تحفظ طريقة كتابتها، وهذا يساعدك في امتحان الكتابة.</p>`,
@@ -2429,7 +2518,7 @@ function gramQuiz(g){
     });
   };
   const end=()=>{rerender=()=>go(home);const r=ok/items.length,old=gramState(g.id);
-    gs.gram=gs.gram||{};gs.gram[g.id]={b:Math.max(r,old?old.b:0),n:(old?old.n:0)+1,d:today()};gSave();const nb=checkBadges();
+    gPull();const was=gramState(g.id);gs.gram=gs.gram||{};gs.gram[g.id]={b:Math.max(r,was?was.b:0),n:(was?was.n:0)+1,d:today()};gSave();const nb=checkBadges();
     const nx=gramNext();
     app.innerHTML=result(bidi(esc(g.t)),`<div class="score">${ok}/${items.length}</div>${starsH(gStars(r),1)}
       <p>${r>=1?'ممتاز! أتقنت هذه القاعدة.':r>=.8?'أحسنت! نجحت في هذه القاعدة.':'جيد كبداية. اقرأ الشرح مرة أخرى ثم أعد التمرين؛ النجاح من 80%.'}</p>`,
@@ -2483,10 +2572,10 @@ function settings(){
     <div class="set"><strong>الصوت الهولندي</strong><p class="d">${AUD?'أصوات هولندية مسجّلة مسبقاً (فينّا ومارتن)، فتسمع النطق نفسه على كل الأجهزة.':!canSpeak?'هذا المتصفح لا يدعم الصوت.':nlVoice?'صوت المتصفح: '+esc(nlVoice.name)+'. النطق قد يختلف من جهاز إلى آخر.':'لا يوجد صوت هولندي في هذا المتصفح. جرّب Edge أو Chrome.'}</p><button class="tbtn" id="t">${SPK}جرّب: ${nlS('Goedemorgen!')}</button></div>
     <div class="set"><strong>البدء من جديد</strong><p class="d">يمسح كل تقدّمك في الكلمات.</p><button class="btn ghost" id="reset">${ic('trash')}امسح التقدّم</button></div>`);
   app.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{const key=s.dataset.key,v=b.dataset.v;
-    st.set[key]=+v;save();document.body.classList.toggle('big',!!st.set.big);settings();toast('تم الحفظ');
+    pull();st.set[key]=+v;save();document.body.classList.toggle('big',!!st.set.big);settings();toast('تم الحفظ');
     const nb=app.querySelector(`.seg[data-key="${key}"] [data-v="${v}"]`);if(nb)nb.focus()}));
   $('t').onclick=()=>say('Goedemorgen!');
-  $('reset').onclick=()=>ask('هل تريد حقاً مسح كل تقدّمك؟ لا يمكن التراجع عن ذلك.',()=>{st.w={};st.day={d:'',fresh:0,done:0};st.streak={last:'',n:0};save();if(window.MTAuth)MTAuth.resetProgress('lang');go(home);toast('تم مسح التقدّم. يمكنك البدء من جديد.')},'نعم، امسح','إلغاء');
+  $('reset').onclick=()=>ask('هل تريد حقاً مسح كل تقدّمك؟ لا يمكن التراجع عن ذلك.',()=>{pull();dropRuns();st.w={};st.day={d:'',fresh:0,done:0};st.streak={last:'',n:0};save();if(window.MTAuth)MTAuth.resetProgress('lang');go(home);toast('تم مسح التقدّم. يمكنك البدء من جديد.')},'نعم، امسح','إلغاء');
   $('b').onclick=()=>go(home);
 }
 
