@@ -36,3 +36,5 @@
 @media (min-width:700px){.sw{flex:0 0 auto;order:0;margin-inline-end:16px}.sw a{padding-inline:18px;min-height:56px}}
 .sh :focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
 @media (prefers-reduced-motion:reduce){.sh *,.sh{transition:none!important}}
+/* Arrows are drawn for Arabic; mirror them in Turkish and Dutch */
+[dir="ltr"] :is(.ti-arrow,.ti-back){transform:scaleX(-1)}

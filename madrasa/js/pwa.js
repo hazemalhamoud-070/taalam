@@ -12,35 +12,35 @@ const APP_ID = 'madrasa-altariq';
 const STR = {
   ar: {
     card: 'التطبيق والنسخ الاحتياطي', install: 'ثبّت التطبيق', installD: 'ثبّت «مدرسة الطريق» على هاتفك أو حاسوبك: يفتح بسرعة ويعمل بدون إنترنت.',
-    installed: 'التطبيق مثبّت على هذا الجهاز ✓', offline: 'يعمل بدون إنترنت بعد أول زيارة.',
-    ios: 'على iPhone/iPad: اضغط زر المشاركة ⎋ في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».',
-    iosShort: 'لتثبيت التطبيق: زر المشاركة ⎋ ثم «إضافة إلى الشاشة الرئيسية».',
+    installed: 'التطبيق مثبّت على هذا الجهاز', offline: 'يعمل بدون إنترنت بعد أول زيارة.',
+    ios: 'على iPhone/iPad: اضغط زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».',
+    iosShort: 'لتثبيت التطبيق: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».',
     backup: 'نقل التقدّم بين الأجهزة', backupD: 'احفظ تقدّمك في ملف، ثم افتحه على جهاز آخر (مثلاً من الهاتف إلى الحاسوب).',
-    exp: 'تصدير التقدّم', imp: 'استيراد التقدّم', expOk: 'تم حفظ الملف ✓',
+    exp: 'تصدير التقدّم', imp: 'استيراد التقدّم', expOk: 'تم حفظ الملف',
     impAsk: 'سيُستبدل تقدّمك الحالي على هذا الجهاز بالتقدّم الموجود في الملف. متابعة؟', yes: 'نعم، استورد', no: 'إلغاء',
-    impBad: 'هذا الملف ليس ملف تقدّم صالحاً من «مدرسة الطريق».', impOk: 'تم الاستيراد ✓ جارٍ إعادة التحميل…',
+    impBad: 'هذا الملف ليس ملف تقدّم صالحاً من «مدرسة الطريق».', impOk: 'تم الاستيراد جارٍ إعادة التحميل…',
     upd: 'نسخة جديدة من التطبيق جاهزة.', updB: 'حدّث الآن', close: 'إغلاق', none: 'لا يوجد تقدّم محفوظ بعد.'
   },
   tr: {
     card: 'Uygulama ve yedek', install: 'Uygulamayı yükle', installD: '«Yol Okulu»nu telefonuna veya bilgisayarına yükle: hızlı açılır ve internetsiz çalışır.',
-    installed: 'Uygulama bu cihazda yüklü ✓', offline: 'İlk ziyaretten sonra internetsiz çalışır.',
-    ios: 'iPhone/iPad: Safari’de Paylaş ⎋ düğmesine dokun, sonra «Ana Ekrana Ekle»yi seç.',
-    iosShort: 'Yüklemek için: Paylaş ⎋ → «Ana Ekrana Ekle».',
+    installed: 'Uygulama bu cihazda yüklü', offline: 'İlk ziyaretten sonra internetsiz çalışır.',
+    ios: 'iPhone/iPad: Safari’de Paylaş düğmesine dokun, sonra «Ana Ekrana Ekle»yi seç.',
+    iosShort: 'Yüklemek için: Paylaş, sonra «Ana Ekrana Ekle».',
     backup: 'İlerlemeyi cihazlar arasında taşı', backupD: 'İlerlemeni bir dosyaya kaydet ve başka bir cihazda aç (ör. telefondan bilgisayara).',
-    exp: 'İlerlemeyi dışa aktar', imp: 'İlerlemeyi içe aktar', expOk: 'Dosya kaydedildi ✓',
+    exp: 'İlerlemeyi dışa aktar', imp: 'İlerlemeyi içe aktar', expOk: 'Dosya kaydedildi',
     impAsk: 'Bu cihazdaki mevcut ilerlemen dosyadaki ilerlemeyle değiştirilecek. Devam edilsin mi?', yes: 'Evet, içe aktar', no: 'İptal',
-    impBad: 'Bu dosya geçerli bir ilerleme dosyası değil.', impOk: 'İçe aktarıldı ✓ Yeniden yükleniyor…',
+    impBad: 'Bu dosya geçerli bir ilerleme dosyası değil.', impOk: 'İçe aktarıldı Yeniden yükleniyor…',
     upd: 'Uygulamanın yeni sürümü hazır.', updB: 'Şimdi güncelle', close: 'Kapat', none: 'Henüz kayıtlı ilerleme yok.'
   },
   nl: {
     card: 'App en back-up', install: 'App installeren', installD: 'Installeer de app op je telefoon of computer: opent snel en werkt zonder internet.',
-    installed: 'De app is op dit apparaat geïnstalleerd ✓', offline: 'Werkt zonder internet na het eerste bezoek.',
-    ios: 'iPhone/iPad: tik in Safari op Delen ⎋ en kies «Zet op beginscherm».',
-    iosShort: 'Installeren: Delen ⎋ → «Zet op beginscherm».',
+    installed: 'De app is op dit apparaat geïnstalleerd', offline: 'Werkt zonder internet na het eerste bezoek.',
+    ios: 'iPhone/iPad: tik in Safari op Delen en kies «Zet op beginscherm».',
+    iosShort: 'Installeren: Delen, dan «Zet op beginscherm».',
     backup: 'Voortgang naar een ander apparaat', backupD: 'Sla je voortgang op in een bestand en open het op een ander apparaat (bijv. van telefoon naar laptop).',
-    exp: 'Voortgang exporteren', imp: 'Voortgang importeren', expOk: 'Bestand opgeslagen ✓',
+    exp: 'Voortgang exporteren', imp: 'Voortgang importeren', expOk: 'Bestand opgeslagen',
     impAsk: 'Je huidige voortgang op dit apparaat wordt vervangen door die uit het bestand. Doorgaan?', yes: 'Ja, importeren', no: 'Annuleren',
-    impBad: 'Dit is geen geldig voortgangsbestand van deze app.', impOk: 'Geïmporteerd ✓ Opnieuw laden…',
+    impBad: 'Dit is geen geldig voortgangsbestand van deze app.', impOk: 'Geïmporteerd Opnieuw laden…',
     upd: 'Er is een nieuwe versie van de app.', updB: 'Nu bijwerken', close: 'Sluiten', none: 'Nog geen opgeslagen voortgang.'
   }
 };
@@ -58,36 +58,15 @@ const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' 
 let deferred = null;     // saved beforeinstallprompt event
 let waitingSW = null;    // a new service worker waiting to take over
 
-/* ---------- small styles (scoped to .pwa-*, using the app's tokens) ---------- */
-const css = document.createElement('style');
-css.textContent = `
-.pwa-card .row{margin-top:10px}
-.pwa-msg{margin:8px 0 0;font-size:.88em;color:var(--ok,#1b8a4b);min-height:1em}
-.pwa-msg.bad{color:var(--bad,#c62f2a)}
-.pwa-sub{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#e2e9f2)}
-.pwa-ios{background:var(--blue-soft,#eaf2ff);border:1px solid var(--blue-line,#c8dafb);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:.9em}
-.pwa-toast{position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:25;max-width:560px;margin:0 auto;
-  background:var(--card,#fff);color:var(--ink,#18243a);border:1px solid var(--blue-line,#c8dafb);border-radius:16px;
-  box-shadow:var(--shadow-lg,0 12px 32px rgba(24,36,58,.12));padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.pwa-toast p{margin:0;flex:1 1 180px;font-size:.92em}
-.pwa-x{background:none;border:0;color:var(--muted,#5d6b80);font:inherit;font-size:1.3em;min-width:44px;min-height:44px;cursor:pointer;border-radius:10px}
-#pwa-hdr-install svg{width:20px;height:20px}
-.pwa-card .btn{white-space:nowrap}
-.pwa-card .btn svg{width:18px;height:18px;flex:none}
-/* phones: the header is full, so install lives in Settings only */
-@media (max-width:560px){#pwa-hdr-install{display:none}}
-`;
-document.head.appendChild(css);
-
-const DL = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
-const UP = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>';
+/* styles live in css/app.css (.pwa-*) */
+const ic = n => window.TI ? window.TI.svg(n) : '';
 
 /* ---------- toast ---------- */
 function toast(msg, actionLabel, action, id = 'pwa-toast') {
   document.getElementById(id)?.remove();
   const d = document.createElement('div');
   d.className = 'pwa-toast'; d.id = id; d.setAttribute('role', 'status');
-  d.innerHTML = `<p></p>${actionLabel ? '<button class="btn sm" data-a="go"></button>' : ''}<button class="pwa-x" data-a="x">×</button>`;
+  d.innerHTML = `<p></p>${actionLabel ? '<button class="btn sm" data-a="go"></button>' : ''}<button class="ib" data-a="x">${ic('close')}</button>`;
   d.querySelector('p').textContent = msg;
   d.querySelector('[data-a="x"]').setAttribute('aria-label', t('close'));
   d.querySelector('[data-a="x"]').onclick = () => { d.remove(); if (id === 'pwa-ios') ls.set(HINT_KEY, '1'); };
@@ -138,7 +117,7 @@ function headerButton() {
   const anchor = document.getElementById('hdr-set');
   if (!anchor) return;
   b = document.createElement('button');
-  b.className = 'hbtn'; b.id = 'pwa-hdr-install'; b.innerHTML = DL;
+  b.className = 'sh-btn'; b.id = 'pwa-hdr-install'; b.innerHTML = ic('download');
   b.setAttribute('aria-label', t('install')); b.title = t('install');
   b.onclick = doInstall;
   anchor.parentNode.insertBefore(b, anchor);
@@ -152,7 +131,9 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferr
 window.addEventListener('appinstalled', () => { deferred = null; refreshInstallUI(); });
 
 /* iOS Safari: no install prompt, so show the Add-to-Home-Screen hint once (dismissible) */
-if (isIOS && !isStandalone() && !ls.get(HINT_KEY)) {
+/* only for someone who has already practised: a first visitor should see the lesson, not an install notice */
+const practised = () => { try { return Object.keys(JSON.parse(ls.get(KEY)).seen).length > 0; } catch (e) { return false; } };
+if (isIOS && !isStandalone() && !ls.get(HINT_KEY) && practised()) {
   setTimeout(() => { if (!document.getElementById('pwa-update')) toast(t('iosShort'), '', null, 'pwa-ios'); }, 4000);
 }
 
@@ -236,12 +217,12 @@ function fillCard(card) {
   const inst = isStandalone()
     ? `<p class="d">${t('installed')}</p>`
     : deferred
-      ? `<p class="d">${t('installD')}</p><div class="row"><button class="btn sm" id="pwa-install">${DL} ${t('install')}</button></div>`
+      ? `<p class="d">${t('installD')}</p><div class="row"><button class="btn sm" id="pwa-install">${ic('download')} ${t('install')}</button></div>`
       : isIOS ? `<p class="d">${t('installD')}</p><div class="pwa-ios">${t('ios')}</div>` : `<p class="d">${t('offline')}</p>`;
   card.innerHTML = `<strong>${t('card')}</strong>${inst}
     <div class="pwa-sub"><strong>${t('backup')}</strong><p class="d">${t('backupD')}</p>
-    <div class="row"><button class="btn ghost sm" id="pwa-export">${DL} ${t('exp')}</button>
-    <button class="btn ghost sm" id="pwa-import">${UP} ${t('imp')}</button>
+    <div class="row"><button class="btn ghost sm" id="pwa-export">${ic('download')} ${t('exp')}</button>
+    <button class="btn ghost sm" id="pwa-import">${ic('share')} ${t('imp')}</button>
     <input type="file" id="pwa-file" accept="application/json,.json" hidden></div>
     <p class="pwa-msg" id="pwa-msg" aria-live="polite"></p></div>`;
   const msg = card.querySelector('#pwa-msg'), file = card.querySelector('#pwa-file');

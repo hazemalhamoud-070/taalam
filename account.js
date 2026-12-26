@@ -1,5 +1,5 @@
-/* Taalam accounts: free 7-day trial, then an account (e-mail + password) and a 5 €/month subscription.
-   Shared by "تعلم الهولندي.html" and "موقع مدرسة الطريق.html". Arabic UI in فصحى مبسّطة.
+/* Taalam accounts: a free launch period (launchFree), later a 7-day trial, then an account (e-mail + password) and a 5 €/month subscription.
+   Shared by index.html (Dutch language) and rijbewijs/index.html. Arabic UI in فصحى مبسّطة.
    Backend: Supabase (free). Until TAALAM_CONFIG has a project URL and its public (anon) key, the page runs in
    "local" mode: the trial is counted in this browser and sign-up shows that accounts open soon.
    Security notes: only the PUBLIC anon key may ever be written here. Access to the database is limited by
@@ -9,12 +9,14 @@
   var TAALAM_CONFIG = {
     url: '',      // e.g. https://abcd1234.supabase.co   (filled in after Hazem creates the project)
     anonKey: '',  // the project's public "anon" / "publishable" key — never the service_role key
+    launchFree: true,  // free launch period: no countdown and no price anywhere. false = the trial and subscription below
     trialDays: 7,
     priceText: '5 يورو في الشهر'
   };
   var SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
   var TRIAL_KEY = 'taalam-trial-start', DAY = 864e5;
   var online = !!(TAALAM_CONFIG.url && TAALAM_CONFIG.anonKey);
+  var FREE = TAALAM_CONFIG.launchFree === true, FREE_TEXT = 'التطبيق مجاني خلال فترة الإطلاق';
   var sb = null, user = null, profile = null, ready = false, listeners = [];
 
   function lsGet(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
@@ -23,7 +25,7 @@
 
   /* ---------- trial (counted from the first visit in this browser) ---------- */
   var start = +lsGet(TRIAL_KEY);
-  if (!start) { start = Date.now(); lsSet(TRIAL_KEY, String(start)) }
+  if (!start) { start = Date.now(); if (!FREE) lsSet(TRIAL_KEY, String(start)) }  // the trial does not start during the free period
   function localTrialEnd() { return start + TAALAM_CONFIG.trialDays * DAY }
   function accessUntil() {
     var t = localTrialEnd();
@@ -35,50 +37,68 @@
   }
   function daysLeft() { return Math.max(0, Math.ceil((accessUntil() - Date.now()) / DAY)) }
   function isPaid() { return !!(profile && Date.parse(profile.paid_until || '') > Date.now()) }
-  function hasAccess() { return accessUntil() > Date.now() }
+  function hasAccess() { return FREE || accessUntil() > Date.now() }
   function dayWord(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : (n >= 3 && n <= 10) ? n + ' أيام' : n + ' يوماً' }
 
-  /* ---------- styles (use the page's own color tokens) ---------- */
+  /* ---------- styles: tokens from brand/shell.css, with the older page tokens (rijbewijs/) as fallback ---------- */
   var css = document.createElement('style');
   css.textContent = [
-    '.tl-bg{position:fixed;inset:0;z-index:30;background:rgba(10,20,35,.6);display:grid;place-items:center;padding:16px;padding-top:max(16px,env(safe-area-inset-top,0px));overflow:auto}',
-    '.tl-box{background:var(--card);color:var(--ink);border-radius:16px;padding:22px;max-width:420px;width:100%;box-shadow:0 12px 44px rgba(0,0,0,.35)}',
-    '.tl-box h2{font-family:var(--f-display,inherit);font-size:1.3em;margin:0 0 6px}',
-    '.tl-box p{margin:0 0 12px;color:var(--muted)}',
-    '.tl-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:10px;padding:4px;margin:10px 0 14px}',
-    '.tl-tabs button{border:0;background:none;color:var(--muted);font:inherit;padding:9px;border-radius:8px;cursor:pointer;min-height:44px}',
-    '.tl-tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}',
-    '.tl-f{display:grid;gap:4px;margin-bottom:12px}.tl-f label{font-weight:600;font-size:.92em}',
-    '.tl-in{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:46px}',
-    '.tl-in:focus-visible{outline:3px solid var(--yellow,#f5c400);outline-offset:1px}',
-    '.tl-pw{position:relative}.tl-pw .tl-in{padding-right:52px;padding-left:12px}',
-    '.tl-eye{position:absolute;right:2px;left:auto;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:transparent;color:var(--muted);border-radius:10px;display:grid;place-items:center;cursor:pointer;padding:0}',
-    '.tl-eye:hover{color:var(--ink);background:color-mix(in srgb,var(--line) 45%,transparent)}.tl-eye svg{width:22px;height:22px}',
-    '.tl-hint{font-size:.8em;color:var(--muted)}.tl-hint.bad{color:var(--bad)}.tl-hint.ok{color:var(--ok)}',
-    '.tl-chk{display:flex;gap:8px;align-items:flex-start;font-size:.88em;margin:4px 0 14px}.tl-chk input{width:20px;height:20px;margin-top:2px}',
-    '.tl-btn{width:100%;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}',
-    '.tl-btn[disabled]{opacity:.55;cursor:default}.tl-btn.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue);margin-top:8px}',
-    '.tl-link{background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;padding:8px 0;text-decoration:underline;min-height:40px}',
-    '.tl-msg{border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.92em}.tl-msg.err{background:var(--bad-soft);color:var(--ink);border-inline-start:4px solid var(--bad)}',
-    '.tl-msg.ok{background:var(--ok-soft);color:var(--ink);border-inline-start:4px solid var(--ok)}',
-    '.tl-close{float:inline-end;border:0;background:var(--bg);color:var(--ink);border-radius:999px;width:40px;height:40px;font-size:1.2em;cursor:pointer}',
-    '.tl-plan{border:2px solid var(--blue);border-radius:12px;padding:14px;margin:6px 0 14px}.tl-plan b{font-size:1.6em;font-family:var(--f-display,inherit)}',
+    '.tl-bg,.tl-bar{--t-g:var(--ground,var(--card,#fff));--t-f:var(--field,var(--bg,#f1f0ec));--t-a:var(--action,var(--blue,#0a4a9b));--t-y:var(--yellow,#fc0)}',
+    '.tl-bg{position:fixed;inset:0;z-index:40;background:rgba(10,14,20,.7);display:grid;place-items:center;padding:16px;padding-top:max(16px,env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain}',
+    '.tl-box{background:var(--t-g);color:var(--ink);border-radius:10px;padding:24px;max-width:440px;width:100%;line-height:1.65}',
+    '.tl-box h2{font-family:var(--f-display,inherit);font-weight:700;font-size:1.4em;line-height:1.4;margin:0 0 8px}',
+    '.tl-box p{margin:0 0 16px;color:var(--muted)}',
+    '.tl-tabs{display:grid;grid-template-columns:1fr 1fr;margin:8px 0 20px;border-bottom:1px solid var(--line)}',
+    '.tl-tabs button{border:0;border-bottom:4px solid transparent;background:none;color:var(--muted);font:inherit;font-weight:600;padding:8px;cursor:pointer;min-height:48px}',
+    '.tl-tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--t-a)}',
+    '.tl-f{display:grid;gap:6px;margin-bottom:16px}.tl-f label{font-weight:600}',
+    '.tl-in{width:100%;font:inherit;padding:10px 14px;border:2px solid var(--muted);border-radius:6px;background:var(--t-g);color:var(--ink);min-height:52px}',
+    '.tl-bg :focus-visible,.tl-bar :focus-visible{outline:3px solid var(--t-a);outline-offset:2px}',
+    '.tl-pw{position:relative}.tl-pw .tl-in{padding-right:56px}',
+    '.tl-eye{position:absolute;right:4px;left:auto;top:4px;width:44px;height:44px;border:0;background:none;color:var(--muted);border-radius:6px;display:grid;place-items:center;cursor:pointer;padding:0}',
+    '.tl-eye:hover{color:var(--ink);background:var(--t-f)}',
+    '.tl-hint{font-size:.88em;color:var(--muted)}.tl-hint.bad{color:var(--bad)}.tl-hint.ok{color:var(--ok)}',
+    '.tl-chk{display:flex;gap:12px;align-items:flex-start;font-size:.92em;margin:8px 0 20px}.tl-chk input{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:var(--t-a)}',
+    '.tl-btn{width:100%;background:var(--t-y);color:#15181d;border:2px solid transparent;border-radius:6px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:52px;transition:background-color .14s}',
+    '.tl-btn:hover:not([disabled]){background:#ffd940}.tl-btn:active:not([disabled]){transform:translateY(1px)}',
+    '.tl-btn[disabled]{background:var(--t-f);color:var(--muted);cursor:default}',
+    '.tl-btn.ghost{background:none;color:var(--t-a);border-color:var(--t-a);margin-top:8px}.tl-btn.ghost:hover{background:var(--t-f)}',
+    '.tl-link{background:none;border:0;color:var(--t-a);font:inherit;font-weight:600;cursor:pointer;padding:8px 0;text-decoration:underline;text-underline-offset:4px;min-height:48px}',
+    '.tl-msg{border-radius:6px;padding:12px 14px;margin-bottom:16px;color:var(--ink)}.tl-msg.err{background:var(--bad-soft)}.tl-msg.ok{background:var(--ok-soft)}',
+    '.tl-close{float:inline-end;display:grid;place-items:center;border:0;background:none;color:var(--ink);border-radius:6px;width:48px;height:48px;margin:-12px;margin-inline-start:8px;cursor:pointer;padding:0}.tl-close:hover{background:var(--t-f)}',
+    '.tl-bg svg{width:24px;height:24px;flex:none}',
+    '.tl-plan{background:var(--t-f);border-radius:10px;padding:16px;margin:8px 0 20px}.tl-plan b{font-size:1.5em;font-family:var(--f-display,inherit)}',
     '.tl-plan ul{margin:8px 0 0;padding-inline-start:20px}',
-    '.tl-bar{background:var(--blue-soft);color:var(--ink);border-radius:10px;padding:8px 12px;margin-top:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.9em}',
-    '.tl-bar button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer;min-height:40px}',
-    '.tl-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}',
-    '.tl-done{text-align:center;padding:6px 0 2px}.tl-done h2{margin-top:12px}.tl-done p{margin:0 auto 14px;max-width:32ch}',
-    '.tl-ic{width:76px;height:76px;margin:6px auto 0;border-radius:50%;display:grid;place-items:center;font-size:36px;background:var(--ok-soft);color:var(--ok);animation:tlpop .35s ease-out}',
-    '.tl-ic.wait{background:var(--blue-soft);color:var(--blue)}',
-    '.tl-list{list-style:none;padding:0;margin:0 0 16px;text-align:start;display:grid;gap:8px}.tl-list li{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:10px;padding:10px 12px}.tl-list b{color:var(--ok)}',
-    '@keyframes tlpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.tl-ic{animation:none}}'
+    /* the trial note is a plain line of text: it never competes with the main action of the page */
+    '.tl-bar{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.92em;line-height:1.6}',
+    '.tl-bar button{background:none;color:var(--t-a);border:0;padding:8px 0;font:inherit;font-weight:600;cursor:pointer;min-height:44px;text-decoration:underline;text-underline-offset:4px}',
+    '.tl-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.tl-row b{overflow-wrap:anywhere}',
+    '.tl-ic{display:block;width:44px;height:44px;margin-bottom:12px;color:var(--ok)}.tl-ic svg{width:44px;height:44px}.tl-ic.wait{color:var(--t-a)}',
+    '.tl-list{list-style:none;padding:0;margin:0 0 20px}.tl-list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.tl-list svg{margin-top:2px;color:var(--ok)}.tl-list .w svg{color:var(--t-a)}',
+    '@media (prefers-reduced-motion:reduce){.tl-btn{transition:none}}'
   ].join('\n');
   document.head.appendChild(css);
+
+  /* ---------- icons: the same drawings as brand/icons.js, copied because rijbewijs/ does not load that file ---------- */
+  function svg(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>' }
+  var IC = {
+    close: svg('<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>'),
+    check: svg('<path stroke-width="2.5" d="M4.5 12.5l5 5 10-11"/>'),
+    clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+    mail: svg('<path d="M3 5.5h18v13H3zM3.5 6.5L12 13l8.5-6.5"/>')
+  };
 
   /* ---------- dialog shell ---------- */
   var bg = null, lastFocus = null, locked = false;
   function close() { if (!bg || locked) return; bg.remove(); bg = null; document.removeEventListener('keydown', onKey); if (lastFocus && lastFocus.focus) lastFocus.focus() }
-  function onKey(e) { if (e.key === 'Escape') close() }
+  function onKey(e) {
+    if (e.key === 'Escape') return close();
+    if (e.key !== 'Tab' || !bg) return;
+    /* keep the focus inside the dialog */
+    var f = [].filter.call(bg.querySelectorAll('button,input,a[href]'), function (x) { return !x.disabled }), a = f[0], z = f[f.length - 1], c = document.activeElement;
+    if (!a) return;
+    if (!bg.contains(c) || (e.shiftKey ? c === a : c === z)) { e.preventDefault(); (e.shiftKey ? z : a).focus() }
+  }
   function open(html, opts) {
     opts = opts || {}; locked = !!opts.locked;
     if (!bg) {
@@ -87,8 +107,9 @@
       bg.addEventListener('click', function (e) { if (e.target === bg) close() });
       document.addEventListener('keydown', onKey); document.body.appendChild(bg);
     }
-    bg.innerHTML = '<div class="tl-box" dir="rtl" lang="ar">' + (locked ? '' : '<button class="tl-close" type="button" aria-label="إغلاق">×</button>') + html + '</div>';
+    bg.innerHTML = '<div class="tl-box" dir="rtl" lang="ar">' + (locked ? '' : '<button class="tl-close" type="button" aria-label="إغلاق">' + IC.close + '</button>') + html + '</div>';
     var c = bg.querySelector('.tl-close'); if (c) c.onclick = close;
+    var h = bg.querySelector('h2'); if (h) { h.id = 'tl-title'; bg.setAttribute('aria-labelledby', 'tl-title') }
     var f = bg.querySelector('input,button.tl-btn'); if (f) setTimeout(function () { f.focus() }, 30);
     return bg.querySelector('.tl-box');
   }
@@ -97,9 +118,9 @@
     b.querySelector('#tl-k').onclick = then || close; return b;
   }
   function soonScreen() {
-    var b = open('<div class="tl-body tl-done"><div class="tl-ic wait" aria-hidden="true">🕓</div><h2>الحسابات تفتح قريباً</h2>' +
+    var b = open('<div class="tl-body tl-done"><div class="tl-ic wait" aria-hidden="true">' + IC.clock + '</div><h2>الحسابات تفتح قريباً</h2>' +
       '<p>نجهّز الآن الحسابات. لم يُنشأ أي حساب بعد، ولا نحتاج بريدك الآن.</p>' +
-      '<ul class="tl-list"><li><b>✓</b><span>يمكنك التعلّم الآن كما تريد.</span></li><li><b>✓</b><span>تقدّمك محفوظ في هذا الجهاز وهذا المتصفح.</span></li><li><b>⏳</b><span>عند افتتاح الحسابات تنقل تقدّمك إلى حسابك بضغطة واحدة.</span></li></ul>' +
+      '<ul class="tl-list"><li>' + IC.check + '<span>يمكنك التعلّم الآن كما تريد.</span></li><li>' + IC.check + '<span>تقدّمك محفوظ في هذا الجهاز وهذا المتصفح.</span></li><li class="w">' + IC.clock + '<span>عند افتتاح الحسابات تنقل تقدّمك إلى حسابك بضغطة واحدة.</span></li></ul>' +
       '<button class="tl-btn" type="button" id="tl-k">متابعة التعلّم</button></div>');
     b.querySelector('#tl-k').onclick = close;
   }
@@ -117,7 +138,7 @@
   function strength(pw) {
     if (pw.length < 8) return ['قصيرة: 8 أحرف على الأقل', 'bad'];
     var k = 0; if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) k++; if (/\d/.test(pw)) k++; if (/[^A-Za-z0-9]/.test(pw)) k++; if (pw.length >= 12) k++;
-    return k >= 3 ? ['قوية ✓', 'ok'] : k >= 1 ? ['مقبولة. أضف رقماً أو رمزاً لتصبح أقوى.', ''] : ['ضعيفة: أضف أرقاماً وحروفاً كبيرة.', 'bad'];
+    return k >= 3 ? ['قوية', 'ok'] : k >= 1 ? ['مقبولة. أضف رقماً أو رمزاً لتصبح أقوى.', ''] : ['ضعيفة: أضف أرقاماً وحروفاً كبيرة.', 'bad'];
   }
   function trErr(e) {
     var m = (e && (e.message || e.error_description || '')) + '';
@@ -137,7 +158,7 @@
     var head = note ? '<div class="tl-msg ' + (note.kind || 'ok') + '" role="status">' + esc(note.text) + '</div>' : '';
     var box = open(
       '<h2>' + (tab === 'up' ? 'أنشئ حسابك' : 'سجّل الدخول') + '</h2>' +
-      '<p>' + (tab === 'up' ? 'حسابك يحفظ تقدّمك على كل أجهزتك، ويفعّل اشتراكك.' : 'أهلاً بعودتك! تابع من حيث توقّفت.') + '</p>' +
+      '<p>' + (tab === 'up' ? 'حسابك يحفظ تقدّمك على كل أجهزتك' + (FREE ? '.' : '، ويفعّل اشتراكك.') : 'أهلاً بعودتك! تابع من حيث توقّفت.') + '</p>' +
       '<div class="tl-tabs" role="tablist"><button type="button" role="tab" data-t="up" aria-selected="' + (tab === 'up') + '">حساب جديد</button><button type="button" role="tab" data-t="in" aria-selected="' + (tab === 'in') + '">تسجيل الدخول</button></div>' +
       '<form novalidate>' + head +
       '<div class="tl-f"><label for="tl-mail">البريد الإلكتروني</label><input class="tl-in" id="tl-mail" type="email" autocomplete="email" inputmode="email" required dir="ltr" placeholder="name@example.com"></div>' +
@@ -165,8 +186,8 @@
       p.then(function (r) {
         btn.disabled = false; btn.textContent = tab === 'up' ? 'أنشئ الحساب' : 'دخول';
         if (r.error) return msg(box, trErr(r.error));
-        if (tab === 'up' && !r.data.session) return done('📬', 'تحقّق من بريدك', 'أرسلنا رسالة إلى <b dir="ltr">' + esc(mail) + '</b>. افتحها واضغط «تأكيد البريد»، ثم ارجع وسجّل الدخول. لم تصلك؟ انظر في مجلد Spam.', 'حسناً، إلى تسجيل الدخول', function () { authScreen('in') }, true);
-        done('✓', tab === 'up' ? 'أُنشئ حسابك' : 'أهلاً بعودتك', tab === 'up' ? 'تقدّمك سيُحفظ في حسابك من الآن.' : 'سجّلت الدخول، وتقدّمك محفوظ في حسابك.', 'متابعة التعلّم');
+        if (tab === 'up' && !r.data.session) return done(IC.mail, 'تحقّق من بريدك', 'أرسلنا رسالة إلى <b dir="ltr">' + esc(mail) + '</b>. افتحها واضغط «تأكيد البريد»، ثم ارجع وسجّل الدخول. لم تصلك؟ انظر في مجلد Spam.', 'حسناً، إلى تسجيل الدخول', function () { authScreen('in') }, true);
+        done(IC.check, tab === 'up' ? 'أُنشئ حسابك' : 'أهلاً بعودتك', tab === 'up' ? 'تقدّمك سيُحفظ في حسابك من الآن.' : 'سجّلت الدخول، وتقدّمك محفوظ في حسابك.', 'متابعة التعلّم');
       });
     };
   }
@@ -180,7 +201,7 @@
       sb.auth.resetPasswordForEmail(m, { redirectTo: location.origin + location.pathname }).then(function (r) {
         /* same answer whether the address exists or not, so nobody can test which e-mails have accounts */
         if (r.error && /rate|network|fetch/i.test(r.error.message || '')) return msg(box, trErr(r.error));
-        done('📬', 'افتح بريدك', 'إن كان لهذا البريد حساب، فستصلك رسالة خلال دقائق. اضغط الرابط فيها لتختار كلمة سر جديدة.', 'حسناً', null, true);
+        done(IC.mail, 'افتح بريدك', 'إن كان لهذا البريد حساب، فستصلك رسالة خلال دقائق. اضغط الرابط فيها لتختار كلمة سر جديدة.', 'حسناً', null, true);
       });
     };
   }
@@ -192,11 +213,12 @@
       e.preventDefault(); if (i.value.length < 8) return msg(box, 'كلمة السر قصيرة: 8 أحرف على الأقل.');
       sb.auth.updateUser({ password: i.value }).then(function (r) {
         if (r.error) return msg(box, trErr(r.error)); locked = false;
-        done('✓', 'غيّرنا كلمة السر', 'أنت الآن مسجّل الدخول.', 'متابعة التعلّم');
+        done(IC.check, 'غيّرنا كلمة السر', 'أنت الآن مسجّل الدخول.', 'متابعة التعلّم');
       });
     };
   }
   function planScreen(lockedNow) {
+    if (FREE) return done(IC.check, FREE_TEXT, 'كل الدروس والتمارين مفتوحة لك.', 'متابعة التعلّم');
     var box = open(
       '<div class="tl-body"><h2>' + (lockedNow ? 'انتهت التجربة المجانية' : 'الاشتراك') + '</h2>' +
       '<p>' + (lockedNow ? 'نتمنّى أن الأسبوع أفادك! لتتابع التعلّم، اشترك بمبلغ رمزي يساعدنا على الاستمرار.' : 'جرّبت الموقع، والآن تابع بلا انقطاع.') + '</p>' +
@@ -206,15 +228,15 @@
     var u = box.querySelector('#tl-up'), i = box.querySelector('#tl-in'), p = box.querySelector('#tl-pay');
     if (u) u.onclick = function () { locked = false; authScreen('up') };
     if (i) i.onclick = function () { locked = false; authScreen('in') };
-    if (p) p.onclick = function () { locked = false; done('🕓', 'الدفع يفتح قريباً', 'الدفع عبر iDEAL غير جاهز بعد. يمكنك متابعة التعلّم الآن.', 'متابعة التعلّم', null, true) };
+    if (p) p.onclick = function () { locked = false; done(IC.clock, 'الدفع يفتح قريباً', 'الدفع عبر iDEAL غير جاهز بعد. يمكنك متابعة التعلّم الآن.', 'متابعة التعلّم', null, true) };
   }
   function accountScreen() {
     if (!user) return authScreen('in');
     var box = open('<div class="tl-body"><h2>حسابي</h2>' +
       '<div class="tl-row"><span>البريد</span><b dir="ltr">' + esc(user.email) + '</b></div>' +
-      '<div class="tl-row"><span>الحالة</span><b>' + (isPaid() ? 'مشترك حتى ' + new Date(Date.parse(profile.paid_until)).toLocaleDateString('ar') : hasAccess() ? 'تجربة مجانية: بقي ' + dayWord(daysLeft()) : 'انتهت التجربة') + '</b></div>' +
-      '<div class="tl-row"><span>تقدّمك</span><b>محفوظ في حسابك ✓</b></div>' +
-      (isPaid() ? '' : '<button class="tl-btn" type="button" id="tl-sub" style="margin-top:14px">الاشتراك (' + esc(TAALAM_CONFIG.priceText) + ')</button>') +
+      '<div class="tl-row"><span>الحالة</span><b>' + (isPaid() ? 'مشترك حتى ' + new Date(Date.parse(profile.paid_until)).toLocaleDateString('ar') : FREE ? FREE_TEXT : hasAccess() ? 'تجربة مجانية: بقي ' + dayWord(daysLeft()) : 'انتهت التجربة') + '</b></div>' +
+      '<div class="tl-row"><span>تقدّمك</span><b>محفوظ في حسابك</b></div>' +
+      (isPaid() || FREE ? '' : '<button class="tl-btn" type="button" id="tl-sub" style="margin-top:14px">الاشتراك (' + esc(TAALAM_CONFIG.priceText) + ')</button>') +
       '<button class="tl-btn ghost" type="button" id="tl-out">تسجيل الخروج</button></div>');
     var s = box.querySelector('#tl-sub'); if (s) s.onclick = function () { planScreen(false) };
     box.querySelector('#tl-out').onclick = function () { sb.auth.signOut().then(function () { user = null; profile = null; close(); emit() }) };
@@ -223,10 +245,11 @@
   /* ---------- trial banner + lock ---------- */
   function banner() {
     if (isPaid()) return '';
+    if (FREE) return '<div class="tl-bar"><span>' + FREE_TEXT + '.</span></div>';
     var n = daysLeft();
-    if (!hasAccess()) return online ? '' : '<div class="tl-bar" role="status"><span>انتهت التجربة المجانية. الاشتراك يفتح قريباً، ويمكنك المتابعة مجاناً حتى ذلك الوقت.</span></div>';
-    if (!online) return '<div class="tl-bar" role="status"><span>🎁 تجربة مجانية: بقي ' + dayWord(n) + '</span></div>';
-    return '<div class="tl-bar" role="status"><span>🎁 تجربة مجانية: بقي ' + dayWord(n) + (user ? '' : '. أنشئ حساباً ليُحفظ تقدّمك') + '</span><button type="button" data-tl="' + (user ? 'plans' : 'signup') + '">' + (user ? 'اشترك' : 'أنشئ حساباً') + '</button></div>';
+    if (!hasAccess()) return online ? '' : '<div class="tl-bar"><span>انتهت أيام التجربة. الاشتراك لم يُفتح بعد، ويمكنك المتابعة مجاناً حتى ذلك الوقت.</span></div>';
+    if (!online) return '<div class="tl-bar"><span>تجربة مجانية: بقي ' + dayWord(n) + '. الاشتراك لم يُفتح بعد، ويمكنك المتابعة مجاناً حتى ذلك الوقت.</span></div>';
+    return '<div class="tl-bar"><span>تجربة مجانية: بقي ' + dayWord(n) + (user ? '' : '. مع الحساب يُحفظ تقدّمك على كل أجهزتك') + '.</span><button type="button" data-tl="' + (user ? 'plans' : 'signup') + '">' + (user ? 'اشترك' : 'أنشئ حساباً') + '</button></div>';
   }
   /* lock only when accounts and payment really work; before that nobody may be locked out */
   function enforce() { if (online && ready && !hasAccess()) planScreen(true) }

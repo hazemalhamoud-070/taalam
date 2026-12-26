@@ -1,5 +1,6 @@
 /* Road School (مدرسة الطريق) — progress state in localStorage (key rijbewijs-study-v1) and spaced repetition; owner: architect/app. See docs/ARCHITECTURE.md for ownership. */
-import { Q, TOPICS } from './data/index.js';
+import { TOPICS } from './data/topics.js';
+import { IDX } from './data/lazy.js';
 
 /* ---------- State (same storage key, so old progress is kept) ---------- */
 const KEY='rijbewijs-study-v1', DAY=864e5;
@@ -20,7 +21,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='obje
   for(const k of ['len','goal'])if(num(s0[k])&&s0[k]>=1&&s0[k]<=1000)out[k]=Math.round(s0[k]);
   st.set=out;}
 if(!st.v){/* old saves used the list position; move them to the stable id */
-  ['box','seen','wrong','due'].forEach(f=>{const o=st[f]||{},n={};for(const k in o){const q=Q[+k];if(q)n[q.id]=o[k]}st[f]=n});
+  ['box','seen','wrong','due'].forEach(f=>{const o=st[f]||{},n={};for(const k in o){const q=IDX[+k];if(q)n[q.id]=o[k]}st[f]=n});
   st.v=2;}
 st.set=Object.assign({lang:'ar',help:'',size:1,ease:0,tts:0,learn:1,retry:1,calm:0,len:15,goal:20},st.set||{});
 save();
@@ -45,6 +46,6 @@ function smartPick(pool,n){
   return sc.sort((a,b)=>a.s-b.s).slice(0,n).map(x=>x.q);
 }
 const topicOf=id=>TOPICS.find(t=>t.id===id);
-function mastery(tid){const qs=Q.filter(q=>q.t===tid);const m=qs.filter(q=>(st.box[q.id]||0)>=2).length;return{m,n:qs.length}}
+function mastery(tid){const qs=IDX.filter(q=>q.t===tid);const m=qs.filter(q=>(st.box[q.id]||0)>=2).length;return{m,n:qs.length}}
 
 export { KEY, DAY, GAP, st, save, today, tick, mark, shuffle, smartPick, topicOf, mastery };

@@ -40,10 +40,10 @@ AddDefaultCharset utf-8
 <IfModule mod_headers.c>
   # ---------- security headers ----------
   # script-src has no 'unsafe-inline' and no 'unsafe-eval': only our own files run.
-  # style-src needs 'unsafe-inline' for style="" attributes (progress-bar widths etc.) the views render.
+  # The same policy (without the header-only parts) is a <meta> in index.html, for hosts that ignore this file.
   # img-src needs data: for the small SVG icons inside css/app.css.
-  # connect-src lists the font hosts because the service worker fetches and caches them.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; child-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  # 'self' is the whole origin, so the shared ../brand files (styles, fonts, icons, art) are covered.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; child-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
