@@ -89,11 +89,11 @@ A('users',{k:'r',v:[['truck','A','A',0,{x:167,y:40,c:'#4b6b2f'}],['truck','A',''
  ['Hoe herken je het begin en het einde van een militaire colonne?',['Blauw licht op alle voertuigen','Blauwe vlag op het eerste, groene vlag op het laatste voertuig','Een bord ‘colonne’ op het laatste voertuig'],'Het eerste voertuig heeft een blauwe vlag, het laatste een groene. Daartussen onderbreek je de colonne niet.']);
 A('users',{k:'r',bike:1,v:[['car','A','me',0,{x:167,y:150}],['bike','A','A',0,{x:192,y:70,c:'#e08a1e'}]]},1,
  ['ما السرعة القصوى التي تصل إليها الدراجة الكهربائية السريعة (speed pedelec)؟',['25 كم/س','45 كم/س','60 كم/س'],'الـspeed pedelec تصل إلى 45 كم/س وتُعامل كدراجة نارية صغيرة (bromfiets). لا تستهن بسرعتها.'],
- ['Speed pedelec en fazla kaç km/s gidebilir?',['25 km/s','45 km/s','60 km/s'],'Speed pedelec 45 km/s’e kadar gider ve bromfiets sayılır. Hızını küçümsemeyin.'],
+ ['Speed pedelec en fazla kaç km/sa gidebilir?',['25 km/sa','45 km/sa','60 km/sa'],'Speed pedelec 45 km/sa’e kadar gider ve bromfiets sayılır. Hızını küçümsemeyin.'],
  ['Hoe hard kan een speed pedelec maximaal rijden?',['25 km/u','45 km/u','60 km/u'],'Een speed pedelec haalt 45 km/u en telt als bromfiets. Schat zijn snelheid niet te laag in.']);
 A('users','SNOR',0,
  ['ما السرعة القصوى للدراجة ذات اللوحة الزرقاء (snorfiets)؟',['25 كم/س','45 كم/س','30 كم/س'],'الـsnorfiets (لوحة زرقاء) سرعتها القصوى 25 كم/س.'],
- ['Mavi plakalı snorfiets’in azami hızı nedir?',['25 km/s','45 km/s','30 km/s'],'Snorfiets (mavi plaka) en fazla 25 km/s gidebilir.'],
+ ['Mavi plakalı snorfiets’in azami hızı nedir?',['25 km/sa','45 km/sa','30 km/sa'],'Snorfiets (mavi plaka) en fazla 25 km/sa gidebilir.'],
  ['Hoe hard mag een snorfiets (blauw kenteken) maximaal?',['25 km/u','45 km/u','30 km/u'],'Een snorfiets met een blauw kenteken mag maximaal 25 km/u.']);
 
 /* ---------- Alcohol, drugs en vermoeidheid ---------- */
@@ -262,9 +262,9 @@ A('speed','H2',1,
 
 /* ---------- Inhalen ---------- */
 A('overtake','F1',0,
- ['عند هذه اللافتة، هل يجوز لك تجاوز دراجة نارية صغيرة (bromfiets)؟',YN.ar,'F1 تمنع تجاوز المركبات الآلية، لكن يجوز تجاوز المركبات ذات العجلتين مثل الدراجة النارية الصغيرة.'],
- ['Bu levhada bir bromfiets’i sollayabilir misiniz?',YN.tr,'F1 motorlu taşıtları sollamayı yasaklar; ama bromfiets gibi iki tekerlekli araçları sollayabilirsiniz.'],
- ['Mag je bij dit bord een bromfiets inhalen?',YN.nl,'F1 verbiedt motorvoertuigen in te halen, maar tweewielers zoals een bromfiets mag je wel inhalen.']);
+ ['عند هذه اللافتة، هل يجوز لك تجاوز دراجة نارية صغيرة (bromfiets)؟',YN.ar,'F1 تمنع تجاوز المركبات الآلية، لكن الـ bromfiets ليست مركبة آلية في القانون، فيجوز تجاوزها. أما الدراجة النارية الكبيرة (motor) فلا.'],
+ ['Bu levhada bir bromfiets’i sollayabilir misiniz?',YN.tr,'F1 motorlu taşıtları sollamayı yasaklar; ama bromfiets yasaya göre motorlu taşıt değildir ve sollanabilir. Motosiklet ise sollanamaz.'],
+ ['Mag je bij dit bord een bromfiets inhalen?',YN.nl,'F1 verbiedt motorvoertuigen in te halen, maar een bromfiets is geen motorvoertuig en mag je wel inhalen. Een motor niet.']);
 A('overtake',{k:'r',v:[['car','A','me',0,{x:167,y:160}],['car','A','A',0,{x:167,y:95}]],a:[['M160 140 C150 120 135 110 133 80',1]]},2,
  ['ماذا تفحص قبل أن تبدأ التجاوز؟',['الإشارة فقط','المرآة الأمامية فقط','المرايا والنقطة العمياء، والمساحة أمامك ومن الاتجاه المقابل، ثم تعطي الإشارة'],'قبل التجاوز: المرايا، النظر فوق الكتف، مساحة كافية أمامك، ثم الإشارة.'],
  ['Sollamaya başlamadan önce neyi kontrol edersiniz?',['Sadece sinyali','Sadece iç dikiz aynasını','Aynalar ve kör nokta, önünüzdeki ve karşıdan gelen alan, sonra sinyal'],'Sollamadan önce: aynalar, omuz üstü bakış, önde yeterli alan, sonra sinyal.'],
