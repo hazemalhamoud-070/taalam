@@ -510,8 +510,52 @@ const N2={
  speech(x,y,t,o={}){return G(x,y,o,D('M-22 -14H22Q28 -14 28 -8V8Q28 14 22 14H-2L-12 24L-10 14H-22Q-28 14 -28 8V-8Q-28 -14 -22 -14Z','#fff',LINE)+X(0,6,t,16))},
  fire(x,y,o={}){return G(x,y,o,[[-14,-44,16],[6,-60,20],[-4,-84,22]].map(([a,b,r])=>C(a,b,r,'#3b434e','opacity=".55"')).join('')+D('M-24 0Q-34 -22 -18 -36Q-16 -24 -10 -24Q-14 -48 6 -58Q2 -40 12 -34Q16 -40 15 -46Q32 -28 24 0Z','#ff7a1a')+D('M-14 0Q-18 -14 -8 -22Q-6 -14 -2 -14Q-2 -28 6 -34Q6 -22 14 -16Q18 -8 12 0Z','#ffd23f'))}
 };
+const pv=(xb,y)=>`${(140+(xb-140)*(y-76)/124).toFixed(1)} ${y}`,quad=(a,b,y1,y2,f,e='')=>D(`M${pv(a,y1)}L${pv(b,y1)}L${pv(b,y2)}L${pv(a,y2)}Z`,f,e);
+const TEA2='#3f8f7a',N3={
+ /* road that narrows to one lane, over the driver view */
+ narrow(){const w='#eef1f4';return quad(-190,-70,102,130,SW)+quad(156,276,102,130,SW)+quad(-74,-66,102,130,w,LINE)+quad(152,160,102,130,w,LINE)+quad(-190,-66,130,133,'#aab4bf')+quad(152,276,130,133,'#aab4bf')+
+  [[-70,130],[156,130]].map(([a,y])=>{const [x]=pv(a,y).split(' ');return `<g transform="translate(${x} ${y})">${R(-3,-26,6,26,'#fff',1,LINE)}${R(-3,-20,6,6,RED)}${R(-3,-9,6,6,RED)}</g>`}).join('')},
+ /* separate path in the driver view: c 'bike' (red) or 'foot' (tiles) */
+ path(o={}){const f=o.c==='foot';let s=quad(-190,276,76,200,GR)+quad(-36,316,76,200,'#fff','opacity=".55"')+quad(-30,310,76,200,f?'#c3cad2':'#b5695a');
+  if(f)for(let i=0;i<9;i++){const y=82+i*i*1.5+i*2;s+=L(`M${pv(-30,y)}L${pv(310,y)}`,'#9aa4af',1)}
+  if(f)s+=[55,140,225].map(a=>L(`M140 76L${a} 200`,'#9aa4af',1)).join('');
+  return s},
+ /* cycle path beside the road, over the rural driver view */
+ bpath(o={}){return quad(300,420,76,200,'#b5695a')+quad(296,300,76,200,'#fff')+(o.zeb?'':'')},
+ /* stripes of a pedestrian crossing in the driver view */
+ zeb(o={}){let s='';for(let a=-170;a<262;a+=48)s+=quad(a,a+25,o.y||112,o.y2||126,'#fff');return s},
+ stopl(o={}){return quad(50,262,o.y||130,(o.y||130)+5,'#fff')},
+ /* microcar (brommobiel) from the side */
+ micro(x,y,o={}){return G(x,y,o,E(36,0,38,3.4,'#1b2430','opacity=".22"')+D('M3 -9V-26Q4 -30 10 -31L18 -47Q20 -50 25 -50H47Q51 -50 53 -47L62 -31Q71 -29 72 -22V-9Z',o.c||'#e8b23a',LINE)+D('M22 -31L27 -45H36V-31ZM39 -31V-45H47L55 -31Z',GL,LINE)+C(46,-34,4.6,SKIN)+D('M41 -35Q41 -40 46 -40Q50 -40 51 -36Z','#5b3a24')+L('M37 -30V-11','#0004',1)+R(66,-26,6,6,'#fff6c9',2)+R(3,-26,4,7,'#e5383b',1)+C(16,-8,8,DK)+C(16,-8,4,MET)+C(58,-8,8,DK)+C(58,-8,4,MET))},
+ /* tram from the side */
+ tram(x,y,o={}){return G(x,y,o,R(0,-46,176,40,'#f4f1ea',7,LINE)+R(0,-20,176,8,'#2f9e44')+R(8,-40,22,18,GL,2,LINE)+[40,66,92,118].map(a=>R(a,-40,20,18,GL,2,LINE)).join('')+R(144,-40,26,18,GL,2,LINE)+R(84,-40,6,32,'#c3cad2',1)+L('M0 -4H176',DK,3)+[24,44,130,150].map(a=>C(a,-4,5,DK)).join('')+L('M80 -46L96 -58L80 -68M70 -68H112','#4a525d',2)+L('M-400 -68H600','#4a525d',1,'opacity=".6"'))},
+ rails(o={}){return D('M-10 100H310V126H-10Z','#8b949f')+L('M-10 105H310M-10 119H310','#4a525d',2.2)+D('M112.5 104H168L184 124H77Z',RD,'opacity=".35"')},
+ /* road works: board, cones, worker, digger */
+ cone(x,y,o={}){return G(x,y,o,E(0,0,9,2.4,'#1b2430','opacity=".25"')+D('M-8 0L-7 -3H7L8 0ZM-5.4 -3L-1.6 -22H1.6L5.4 -3Z','#ff6b1a',LINE)+D('M-4.2 -9L-3.2 -14H3.2L4.2 -9Z','#fff'))},
+ bar2(x,y,o={}){return G(x,y,o,R(-28,-34,4,34,'#5a6675')+R(24,-34,4,34,'#5a6675')+R(-34,-36,68,13,'#fff',1.5,LINE)+[-30,-14,2,18].map(a=>D(`M${a} -23L${a+6} -36H${a+13}L${a+7} -23Z`,RED)).join(''))},
+ digger(x,y,o={}){return G(x,y,o,E(24,0,34,4,'#1b2430','opacity=".22"')+R(0,-13,50,13,DK,6)+C(8,-6.5,4,MET)+C(42,-6.5,4,MET)+R(2,-34,34,21,'#f0a81e',4,LINE)+D('M20 -56H40V-20H20Z','#f0a81e',LINE)+R(23,-52,14,16,GL,2,LINE)+L('M40 -26L62 -58L84 -34','#d98f10',7)+D('M78 -36H92L90 -20Q82 -16 76 -24Z','#5a6675',LINE))},
+ shovel(x,y,o={}){return G(x,y,o,L('M0 0L12 -34','#8a6a48',3)+D('M-5 -2L4 1L1 12Q-6 12 -7 5Z','#6b7480',LINE)+D('M-24 12Q-14 0 -2 12Z','#8a6a48',LINE))},
+ /* road board over the motorway */
+ eboard(x,y,o={}){return G(x,y,o,R(-70,-26,140,54,'#0b4ea2',5,'stroke="#fff" stroke-width="2.4"')+R(-60,-19,32,18,'#c8102e',2.5,'stroke="#fff" stroke-width="1.2"')+X(-44,-5,'A2',14,'#fff')+R(-22,-19,38,18,'#0a7a3f',2.5,'stroke="#fff" stroke-width="1.2"')+X(-3,-5,'E25',14,'#fff')+X(-14,19,'Eindhoven',14,'#fff')+D('M52 20V-4H46L56 -16L66 -4H60V20Z','#fff'))},
+ bus(x,y,o={}){return G(x,y,o,E(66,0,68,4,'#1b2430','opacity=".22"')+R(0,-62,134,56,o.c||'#3f9b8a',7,LINE)+R(6,-54,122,22,GL,3,LINE)+[28,52,76,100].map(a=>L(`M${a} -54V-32`,'#1f262f',2)).join('')+R(108,-54,16,42,'#cfe6f7',2,LINE)+R(98,-60,28,5,'#1f262f',1)+R(0,-20,134,4,'#fff')+C(28,-8,9,DK)+C(28,-8,4,MET)+C(96,-8,9,DK)+C(96,-8,4,MET)+R(129,-20,5,6,'#fff6c9',1))},
+ /* people on wheels or on a horse, from the side */
+ biker(x,y,o={}){const t=o.top||'#8a5ab0';return G(x,y,o,shadow(23,24)+L('M16 -28L27 -23L20 -9','#1f2b3d',4.6)+bikeS(o.c)+(o.bat?R(18,-19,11,5,DK,1.5,'transform="rotate(62 23 -16)"'):'')+(o.p?R(-3,-24,7,6,YEL,.8,LINE):'')+L('M16 -28L28 -21L24 -7','#33415a',5)+L('M17 -29L22 -45',t,9)+L('M22 -44L27 -35L34 -29',t,3.8)+C(24,-55,6,SKIN)+(o.helm?D('M17 -55Q16 -63 24.6 -63Q32 -62 31.4 -56Z',o.helm===1?'#f4f6f8':o.helm,LINE):D('M17.6 -53Q16 -62 25 -61.6Q30 -61 30 -57Q24 -58 21 -52Z',o.hair||'#5b3a24')))},
+ skeel(x,y,o={}){return G(x,y,o,man(0,-5,{p:'walk',top:BLU,...o,s:0,f:0}).replace(/ scale\([^)]*\)/,'')+[[-17,-3],[15,0]].map(([a,b])=>R(a-5,b-10,14,7,'#e8edf2',2,LINE)+[-4,0,4,8].map(k=>C(a+k,b-1.6,1.9,DK)).join('')).join(''))},
+ horse(x,y,o={}){const c='#8a5a3c';return G(x,y,o,E(38,0,40,3.4,'#1b2430','opacity=".22"')+L('M18 -32L14 -16L18 -2M56 -30L60 -16L56 -2','#6e452c',6)+D('M9 -46Q30 -52 54 -47L64 -68Q68 -76 76 -76L90 -63Q91 -57 85 -56L76 -59L70 -38Q66 -26 56 -26H20Q6 -28 9 -46Z',c,LINE)+D('M10 -46Q0 -42 2 -20Q8 -26 14 -40ZM70 -76Q58 -68 54 -48L58 -47Q64 -64 74 -75Z','#3d2a1c')+C(78,-68,1.2,DK)+L('M24 -32L26 -16L22 -2M62 -32L68 -18L66 -2',c,6.4)+L('M86 -60Q70 -52 56 -58','#2b2f36',1.4)+R(26,-52,20,6,'#3d2a1c',3)+L('M36 -52L46 -40L40 -26','#e9e6dc',6)+L('M40 -26H46',DK,5)+L('M36 -54L38 -72','#2f6fc4',9.6)+L('M38 -70L46 -60L56 -59','#2f6fc4',4)+C(39,-83,6.4,SKIN)+D('M31.6 -83Q31 -92 39.6 -92Q47 -92 46.6 -84H50Z','#20272f',LINE))},
+ scoot(x,y,o={}){return G(x,y,o,E(29,0,34,3.4,'#1b2430','opacity=".22"')+L('M12 -34V-12',DK,4)+R(-2,-62,6,28,DK,3)+R(0,-38,22,6,DK,3)+man(13,-9,{p:'sit',top:o.top||TEA2,hair:'#d5dae0',sh:0})+R(2,-14,52,6,o.c||'#c8332f',3,LINE)+D('M46 -10L42 -34H48L58 -10Z',o.c||'#c8332f',LINE)+L('M46 -30L40 -45M34 -46L45 -43',DK,3)+R(47,-34,6,5,'#fff6c9',1)+C(10,-7,7,DK)+C(10,-7,3.4,MET)+C(50,-7,7,DK)+C(50,-7,3.4,MET)+R(-4,-16,4,5,'#e5383b',1))},
+ segw(x,y,o={}){return G(x,y,o,E(0,0,18,3,'#1b2430','opacity=".22"')+C(-4,-10,10,'#3b4552')+man(-2,-13,{top:o.top,sh:0,helm:o.helm,j:{eR:[9,-64],hR:[18,-62],eL:[4,-66],hL:[16,-62]}})+R(-12,-15,26,5,'#5a6675',2,LINE)+L('M10 -12L18 -76M12 -76H24',DK,2.6)+C(1,-10,10,DK)+C(1,-10,5,MET))},
+ euflag(x,y,o={}){return G(x,y,o,R(-24,-16,48,32,'#1f4fb4',3,LINE)+[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return D('M0 -2.8L.8 -.9L2.8 -.9L1.2 .4L1.8 2.4L0 1.2L-1.8 2.4L-1.2 .4L-2.8 -.9L-.8 -.9Z','#ffd23f',`transform="translate(${(Math.sin(a)*10.5).toFixed(1)} ${(-Math.cos(a)*10.5).toFixed(1)})"`)}).join(''))},
+ post(x,y,h=60){return R(x-2.4,y-h,4.8,h,'#8b949f')+E(x,y,9,2.4,'#1b2430','opacity=".25"')},
+ /* street map with a dead end */
+ dead(o={}){const h=(x,y,w=34,z=26)=>R(x,y,w,z,'#e3d2b8',2,'stroke="#0003"');return R(0,0,300,200,'#cfe6bd')+L('M-10 160H310','#fff',36)+L('M96 160V44','#fff',32)+(o.b?L('M230 160V-10','#fff',32):'')+L('M-10 160H310',RD,32)+L('M96 160V44',RD,28)+(o.b?L('M230 160V-10',RD,28):'')+L('M-10 160H310','#fff',1.8,'stroke-dasharray="10 8"')+(o.b?L('M230 142V-10','#fff',1.8,'stroke-dasharray="10 8"'):'')+
+  h(32,40)+h(32,76)+h(32,112)+h(124,40)+h(124,76)+h(124,112)+R(64,10,64,14,'#7fb069',6)+(o.b?h(264,40)+h(264,90)+h(174,40)+h(174,90):h(200,60,60,40))},
+ /* skyline with a bus and a train, for travelling on */
+ city(x,y,o={}){return G(x,y,o,[[0,40,18],[16,62,16],[31,50,20],[50,84,14],[64,56,22],[85,70,16],[100,44,22]].map(([a,b,w],i)=>R(a,-b,w,b,['#8aa2b8','#9db2c5','#7f98ae'][i%3])+[...Array(Math.floor(b/14))].map((_,j)=>R(a+4,-b+6+j*13,w-8,5,'#dfe9f2')).join('')).join(''))},
+ pboard(x,y,o={}){return G(x,y,o,R(-24,-12,48,24,'#0d1014',3,LINE)+X(0,5,'VOLGEN',10.5,'#ff4438'))},
+ pcar(x,y,o={}){return G(x,y,o,F.rear(0,0,{c:'#f6f7f9',tail:o.tail,ir:o.ir})+D('M-40 -26L-28 -40H-20L-32 -26ZM40 -26L28 -40H20L32 -26Z','#e5383b')+R(-26,-79,52,5,'#1f6fd6',2)+`<g transform="translate(0 -89)">${N3.pboard(0,0)}</g>`)}
+};
 const H2={sign:(x,y,k,z,h,o)=>G(x,y,o,E(0,0,10,2.6,'#1b2430','opacity=".25"')+R(-2.2,-h,4.4,h,'#8b949f')+R(-2.2,-h,1.6,h,'#c3cad3')+sign(k,0,-h,z))};
-const PART={...B,...V,...F,...H,...O,...M,...N,...N2};
+const PART={...B,...V,...F,...H,...O,...M,...N,...N2,...N3};
 
 /* key of the spoken label in js/i18n.js (UI): says only that there is a picture, never what the answer is */
 export const PIC_LABEL='aPic';
