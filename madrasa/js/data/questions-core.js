@@ -305,7 +305,7 @@ RAW.push(
  ['ما أقل عمق قانوني لنقشة إطار السيارة؟',["1.6 مم","2.5 مم","4.0 مم"],'1.6 مم قانونياً. للإطار الشتوي يُنصح بـ4 مم.'],
  ['Otomobil lastiğinde yasal en az diş derinliği nedir?',["1,6 mm","2,5 mm","4,0 mm"],'Yasal olarak 1,6 mm. Kış lastiği için 4 mm önerilir.'],
  ['Wat is de wettelijke minimale profieldiepte van een autoband?',["1,6 mm","2,5 mm","4,0 mm"],'Wettelijk 1,6 mm. Voor winterbanden wordt 4 mm aangeraden.']],
-['car','RUTS',1,
+['car','>RUTS',1,
  ['أين تصبح مسافة الفرملة أطول؟',['على طريق مستوٍ','في الـspoorvorming (أخاديد في الطريق فيها ماء)'],'الماء في الأخاديد يجعل الإطار ينزلق.'],
  ['Fren mesafesi nerede daha uzun olur?',['Düz yolda','Spoorvorming’de (içinde su olan tekerlek izleri)'],'İzlerdeki su lastiğin kaymasına neden olur.'],
  ['Waar wordt je remweg langer?',['Op een vlakke weg','Bij spoorvorming met water erin'],'Water in de sporen laat de band glijden.']],

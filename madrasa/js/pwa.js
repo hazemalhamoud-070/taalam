@@ -181,6 +181,8 @@ function cleanState(j) {
   if (out.exams) out.hist = cleanHist(s.hist, out.exams);
   if (Array.isArray(s.log)) out.log = s.log.filter(x => typeof x === 'string' && /^\w{1,63}:[01]$/.test(x)).slice(-60);  // SECURITY: 'id:0' or 'id:1' only
   if (Array.isArray(s.les)) out.les = s.les.filter(x => typeof x === 'string' && /^[a-z]{1,12}$/.test(x)).slice(0, 50);  // js/store.js keeps only real lessons
+  if (Array.isArray(s.rec)) out.rec = s.rec.filter(x => typeof x === 'string' && /^\w{1,63}:\d{1,15}$/.test(x)).slice(-120);  // SECURITY: 'id:time' only
+  if (s.lv === 0 || s.lv === 1) out.lv = s.lv;  // unfinished rounds (s.run) belong to the device they run on and are not imported
   if (s.z === 1) out.z = 1;                    // days in the file are local days (js/store.js)
   if (isObj(s.day) && typeof s.day.d === 'string') out.day = { d: s.day.d.slice(0, 10), n: +s.day.n || 0 };
   if (isObj(s.streak) && typeof s.streak.last === 'string') out.streak = { last: s.streak.last.slice(0, 10), n: +s.streak.n || 0 };
