@@ -1,10 +1,11 @@
 /* Road School (مدرسة الطريق) — views and router; owner: architect (shared with UI/A11Y for small fixes). See docs/ARCHITECTURE.md for ownership. */
 import { SIGNS as SIGNS0, SIGN_INFO } from './signs.js';
 import { SCN } from './scenes.js';
-import { LANGS, UI, countQ, countR } from './i18n.js';
+import { LANGS, UI, LOOK, countQ, countR } from './i18n.js';
 import { TOPICS, MISTAKES } from './data/topics.js';
 import { IDX, DB, load } from './data/lazy.js';
-import { st, change, today, shuffle, smartPick, topicOf, mastery, mark, addExam, onOther, readExam, writeExam, dropExam, EXMS } from './store.js';
+import { ruleKey, ruleOf } from './rules.js';
+import { st, change, dayOf, today, shuffle, smartPick, spread, topicOf, mastery, mark, guessed, logOpen, isDue, isReview, readiness, NEED, addExam, onOther, readExam, writeExam, dropExam, EXMS } from './store.js';
 
 /* ---------- Language helpers ---------- */
 let L=st.set.lang in LANGS?st.set.lang:'ar';
@@ -75,8 +76,9 @@ function applyShell(){
   document.getElementById('tabbar').setAttribute('aria-label',T('aNav'));
   const sk=document.querySelector('.skip');if(sk)sk.textContent=T('aSkip');
   document.getElementById('sw').setAttribute('aria-label',T('swA'));document.getElementById('sw-lang').textContent=T('swLang');document.getElementById('sw-drive').textContent=T('swDrive');
-  document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{L=b.dataset.l;change(s=>{s.set.lang=L});applyShell();stopSpeak();rerender()});
+  document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 }
+const setLang=l=>{L=l;change(s=>{s.set.lang=L;if(s.set.help===L)s.set.help=''});applyShell();stopSpeak();rerender()};
 const go=(fn)=>{nav++;fresh();rerender=fn;stopSpeak();fn();window.scrollTo(0,0)};
 /* A11Y: views replace #app/#tabbar with innerHTML. When that drops keyboard focus, put it back on the
    same control in the new markup (same id / data-k / data-tab / data-i), else on <main> so screen
@@ -122,7 +124,8 @@ function to(k,fn){settle(over=>{
   if(rerender)views.set(cur,rerender);scrolls.set(cur,window.scrollY);
   const prev=curKey,n=newN();
   cur=n;curKey=k;history[over?'replaceState':'pushState']({n,prev},'',urlOf(k));go(fn)})}
-const open=k=>k==='exam'?exam():k===curKey&&!inExam&&!document.body.classList.contains('focus')&&k!=='smart'&&k!=='flash'&&k!=='wrong'?go(viewOf(k)):to(k,viewOf(k));
+const open=k=>{if(k.startsWith('topic-'))tried.delete(k.slice(6)); /* a lesson opened anew starts with questions again */
+  return k==='exam'?exam():k===curKey&&!inExam&&!document.body.classList.contains('focus')&&k!=='smart'&&k!=='flash'&&k!=='wrong'?go(viewOf(k)):to(k,viewOf(k))};
 /* close button of a run, a lesson or Settings: one step back; home when there is nothing below */
 const leave=()=>settle(()=>{const p=history.state&&history.state.prev;if(typeof p==='string')history.back();else{setKey('');go(home)}});
 const leaveHome=()=>settle(()=>{if(history.state&&history.state.prev==='')history.back();else{setKey('');go(home)}});
@@ -163,10 +166,19 @@ function withQ(fn){
 }
 const runWrong=()=>withQ(()=>quiz(shuffle(DB.Q.filter(isWrong)),()=>T('wrong')));
 const runFlash=()=>withQ(()=>flash(smartPick(DB.Q,DB.Q.length)));
-const runSmart=()=>withQ(()=>quiz(smartPick(DB.Q,st.set.len),()=>T('smart')));
+const runSmart=()=>withQ(()=>quiz(spread(smartPick(DB.Q,st.set.len)),()=>T('smart')));
 const runExamQ=()=>withQ(()=>quiz(smartPick(DB.Q.filter(q=>q.src),Math.max(st.set.len,20)),()=>topicOf('exam').n[L]));
-const runTopic=tid=>withQ(()=>quiz(smartPick(DB.Q.filter(q=>q.t===tid),Math.max(st.set.len,8)),()=>topicOf(tid).n[L]));
-const isDue=q=>st.seen[q.id]&&(st.due[q.id]||0)<=Date.now();
+/* practice after a lesson: two thirds this topic, the rest from topics practised before, mixed, so the rule has to be recognised */
+const runTopic=tid=>withQ(()=>{const n=Math.max(st.set.len,8),old=smartPick(DB.Q.filter(q=>q.t!==tid&&st.seen[q.id]),Math.floor(n/3));
+  quiz(spread(shuffle([...smartPick(DB.Q.filter(q=>q.t===tid),n-old.length),...old])),()=>T('mixT',{t:topicOf(tid).n[L]}))});
+/* before the rules: a few questions about different rules of the topic */
+const TRY=3,tried=new Map();
+const runTry=tid=>withQ(()=>{const l=smartPick(DB.Q.filter(q=>q.t===tid),999),o=[],ks=new Set();
+  for(const q of l){const k=ruleKey(q);if(o.length<TRY&&k&&!ks.has(k)){ks.add(k);o.push(q)}}for(const q of l)if(o.length<TRY&&!o.includes(q))o.push(q);
+  quiz(o,()=>T('tryT'),{kind:'try',end:(m,n)=>{tried.set(tid,{m,n});leave()}})});
+/* the first five: well-known basics, each from another topic */
+const LEVEL=['q13pnz4c','q1n38gvc','qdg3zjn','qxvdi5h','q13m4003'];
+const runLevel=()=>withQ(()=>{const by=new Map(DB.Q.map(q=>[q.id,q]));quiz(LEVEL.map(id=>by.get(id)).filter(Boolean),()=>T('lvT'),{kind:'level'})});
 const isWrong=q=>st.wrong[q.id]&&(st.box[q.id]||0)<2;
 const hasProgress=()=>st.exams.length>0||Object.keys(st.seen).length>0;
 const road=(p,cls)=>`<div class="road ${cls||''}"><i data-w="${Math.max(0,Math.min(100,Math.round(p*100)))||0}"></i></div>`;
@@ -178,22 +190,30 @@ const HERO='<picture class="art"><source media="(max-width:699px)" srcset="../br
 function home(){
   clearTimer();inExam=false;rerender=home;setTab('home');
   const total=IDX.length,any=hasProgress(),mastered=IDX.filter(q=>(st.box[q.id]||0)>=2).length;
-  const wrongN=IDX.filter(isWrong).length,due=any?IDX.filter(isDue).length:0;
+  const wrongN=IDX.filter(isWrong).length,due=any?IDX.filter(isReview).length:0;
   const last=st.exams[st.exams.length-1];
   const dn=st.day.d===today()?st.day.n:0, g=st.set.goal;
   /* the weakest topic: the largest share of answers that are wrong now, only where enough was answered to say so */
   const T1=TOPICS.filter(t=>t.id!=='exam').map(t=>{const qs=IDX.filter(q=>q.t===t.id),a=qs.filter(q=>st.seen[q.id]).length,m=mastery(t.id);return{t,a,w:a>=5?qs.filter(isWrong).length/a:0,p:m.m/m.n}});
-  const weak=T1.filter(x=>x.w>0).sort((a,b)=>b.w-a.w)[0],next=weak||T1.find(x=>!x.a)||T1.slice().sort((a,b)=>a.p-b.p)[0];
+  const weak=T1.filter(x=>x.w>=.4).sort((a,b)=>b.w-a.w)[0],fresh1=T1.find(x=>x.a<TRY),next=weak||fresh1||T1.slice().sort((a,b)=>a.p-b.p)[0];
   const sv=readExam(),over=sv&&sv.end&&sv.end<=Date.now(),cont=()=>to('exam',()=>withQ(()=>startExam(readExam())));
+  const R=readiness(),goEx=(R.k==='near'||R.k==='ok')&&!(last&&dayOf(last.d)===today());
   const H=sv?over?{h:T('exOverH'),l:T('exOverL'),b:T('exOverB'),f:cont}
       :{h:T('exH'),l:T('exA',{a:sv.a.filter(x=>x!==null).length,n:sv.ids.length})+' '+exEnd(sv),b:T('exB'),f:cont,drop:1}
-    :!any?{h:T('heroT'),l:T('heroL',{c:cq(total)}),b:T('first'),f:()=>open('topic-'+TOPICS[0].id)}
-    :due?{h:T('dueH',{c:cq(due)}),l:T('dueL'),b:T('dueB'),f:()=>to('',()=>withQ(()=>quiz(smartPick(DB.Q.filter(isDue),st.set.len),()=>T('dueT'))))}
-    :{h:T('nextH',{t:next.t.n[L]}),l:T(weak?'nextL':next.a?'nextM':'nextN'),b:T('start'),f:()=>open('topic-'+next.t.id)};
+    :!any?{h:T('heroT'),l:T('heroL',{c:cq(total)}),b:T('first'),f:()=>to('',runLevel),alt:1}
+    :due?{h:T('dueH',{c:cq(due)}),l:T('dueL'),b:T('dueB'),f:()=>to('',()=>withQ(()=>quiz(spread(smartPick(DB.Q.filter(isReview),st.set.len)),()=>T('dueT'))))}
+    :goEx?{h:T('exNowH'),l:T(R.k==='ok'?'exNowOk':'exNowNear'),b:T('exNowB'),f:()=>exam()}
+    :{h:T('nextH',{t:next.t.n[L]}),l:T(weak?'nextL':next.a>=TRY?'nextM':'nextN'),b:T('start'),f:()=>open('topic-'+next.t.id)};
   const facts=any?[dn>g?T('today')+' '+cq(dn):T('sDay',{m:dn,n:g}),mastered?T('sMast',{m:mastered,n:total}):'',st.streak.n>1&&st.streak.last===today()?st.streak.n+' '+T('streak'):'',last?T('sLast',{m:last.s,n:last.n}):''].filter(Boolean):[];
+  /* from zero to the exam, until the first mock exam; after that only the advice. #mt-start: place for the account card (brand/start.js) */
+  const pathBox=()=>{const on=T1.filter(x=>x.a>=TRY).length,adv=T(last&&dayOf(last.d)===today()?'rd_done':'rd_'+R.k,{c:cq(R.left),n:R.n,m:R.m,t:next.t.n[L]});
+    const S=[[any,T('p1'),T(any?'pDone':'p1D')],[on>=T1.length,T('p2'),T('p2D',{m:on,n:T1.length})],[R.k!=='few'&&R.k!=='wide',T('p3'),T('p3D',{m:Math.min(R.n,NEED),n:NEED})],[false,T('p4'),T('examD')]];
+    const now=goEx?3:S.findIndex(x=>!x[0]);
+    return `<section class="w way"><h2>${T(last?'rdT':'pathT')}</h2>${last?'':`<ol class="path">${S.map(([ok,t,d],k)=>`<li class="${ok?'ok':k===now?'now':''}"${k===now?' aria-current="step"':''}><span class="n" aria-hidden="true">${ok?ic('check'):k+1}</span><span class="tx"><strong>${t}</strong><small>${d}</small></span></li>`).join('')}</ol>`}${any?`<p class="adv">${adv}</p>`:''}<div id="mt-start"></div></section>`};
   const li=(id,icon,t,d)=>`<button class="mode" id="${id}">${ic(icon)}<span class="tx"><strong>${t}</strong><small>${d}</small></span></button>`;
-  app.innerHTML=`<section class="hero"><div class="hero-in"><div class="hero-tx"><h1>${H.h}</h1><p>${H.l}</p><button class="btn main" id="m-next">${H.b}</button>${H.drop?`<button class="btn ghost" id="m-drop">${T('exDrop')}</button>`:''}
+  app.innerHTML=`<section class="hero"><div class="hero-in"><div class="hero-tx">${any||sv?'':`<div class="lng" id="hero-l" role="group" aria-label="${T('lang')}">${Object.keys(LANGS).map(k=>`<button data-l="${k}" lang="${k}" aria-pressed="${k===L}">${LANGS[k].n}</button>`).join('')}</div>`}<h1>${H.h}</h1><p>${H.l}</p><button class="btn main" id="m-next">${H.b}</button>${H.alt?`<button class="btn ghost" id="m-alt">${T('firstAlt')}</button>`:''}${H.drop?`<button class="btn ghost" id="m-drop">${T('exDrop')}</button>`:''}
     ${any?`<div class="facts">${road(dn/g)}<p>${facts.map(f=>`<span>${f}</span>`).join('')}</p></div>`:''}</div>${HERO}</div></section>
+  ${pathBox()}
   <section class="w"><h2>${T('howStudy')}</h2>
     <div class="rows modes">
       ${li('m-smart','target',T('smart'),T('smartD',{c:cq(st.set.len)}))}
@@ -208,6 +228,8 @@ function home(){
   <p class="note w">${T('note')}</p>`;
   const $=id=>document.getElementById(id);
   $('m-next').onclick=H.f;
+  if(H.alt)$('m-alt').onclick=()=>open('topic-'+TOPICS[0].id);
+  app.querySelectorAll('#hero-l button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
   if(H.drop)$('m-drop').onclick=()=>ask(T('cfDrop'),()=>{dropExam();home();app.focus({preventScroll:true})},'','',null,true);
   if(last)$('m-hist').onclick=()=>open('exams');
   $('m-smart').onclick=()=>open('smart');
@@ -251,13 +273,21 @@ function setTab(k){if(k)curTab=k;setMode('');const el=document.getElementById('t
 const xBtn=(id,label,icon)=>`<button class="ib" id="${id}" aria-label="${label}" title="${label}">${ic(icon||'close')}</button>`;
 function topic(tid){
   const t=topicOf(tid);rerender=()=>topic(tid);const hl=helpL();setMode('sub');
-  const li={ar:0,tr:1,nl:2};
+  const li={ar:0,tr:1,nl:2},head=`<div class="l-head">${SIGNS[t.sign]}<div><h1>${t.n[L]}</h1>`;
+  if(!tried.has(tid)){ /* questions first, the rules after */
+    app.innerHTML=`<section class="w lesson"><div class="q-top">${xBtn('back',T('back'),'back')}</div>${head}<p class="lead">${T('tryL',{c:cq(TRY)})}</p></div></div>
+    <ol class="path"><li class="now" aria-current="step"><span class="n" aria-hidden="true">1</span><span class="tx"><strong>${T('tryT')}</strong><small>${cq(TRY)}</small></span></li><li><span class="n" aria-hidden="true">2</span><span class="tx"><strong>${T('rulesT')}</strong><small>${cr(t.rules.length)}</small></span></li><li><span class="n" aria-hidden="true">3</span><span class="tx"><strong>${T('mix')}</strong><small>${T('mixD')}</small></span></li></ol>
+    </section><div class="bar"><div class="w"><button class="btn main" id="try">${T('tryB')}</button><button class="btn ghost" id="skip">${T('trySkip')}</button></div></div>`;
+    document.getElementById('try').onclick=()=>to(curKey,()=>runTry(tid));
+    document.getElementById('skip').onclick=()=>{tried.set(tid,null);go(()=>topic(tid))};
+    document.getElementById('back').onclick=()=>leave();return}
+  const tr=tried.get(tid);
   app.innerHTML=`<section class="w lesson">
   <div class="q-top">${xBtn('back',T('back'),'back')}<span class="spacer"></span><button class="tbtn" id="all">${IC.spk}<span>${T('listenAll')}</span></button></div>
-  <div class="l-head">${SIGNS[t.sign]}<div><h1>${t.n[L]}</h1><p class="lead">${T('readRules')}</p></div></div>
+  ${head}<p class="lead">${tr?T('tryR',{m:tr.m,n:tr.n})+' ':''}${T('readRules')}</p></div></div>
   <div class="tip">${IC.bulb}<div><b>${T('tip')}</b><br>${esc(t.tip[L])}${hl?hspan(t.tip[hl],hl):''}</div></div>
   <ol class="rules">${t.rules.map((r,i)=>`<li class="rule"><div class="r-tx"><span class="k" aria-hidden="true">${i+1}</span><div><p>${esc(r[li[L]])}</p>${hl?hspan(r[li[hl]],hl):''}<p class="nl" lang="nl" dir="ltr">${esc(r[3])}</p><button class="tbtn" data-r="${i}">${IC.spk}<span>${T('listen')}</span></button></div></div>${pic(r[4],tid,'pic')}</li>`).join('')}</ol>
-  </section><div class="bar"><div class="w"><button class="btn main" id="go">${T('practiceTopic',{t:t.n[L]})}</button></div></div>`;
+  </section><div class="bar"><div class="w"><button class="btn main" id="go">${T('mixB')}</button></div></div>`;
   document.getElementById('all').onclick=()=>speak(t.rules.map(r=>r[li[L]]).join('. '));
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>speak(t.rules[+b.dataset.r][li[L]]));
   document.getElementById('go').onclick=()=>to(curKey,()=>runTopic(tid));
@@ -287,54 +317,71 @@ function markOpt(el,ok){el.classList.add(ok?'ok':'bad');const d=el.querySelector
 function reveal(el){const b=document.getElementById('bar');if(!el)return;const over=el.getBoundingClientRect().bottom-(innerHeight-(b?b.offsetHeight:0));
   if(over>0)window.scrollBy({top:Math.min(over+16,el.getBoundingClientRect().top-70),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 
-/* ---------- Practice quiz (adaptive) ---------- */
-function quiz(list0,label){
+/* yes/no keeps its order, everything else is mixed */
+const orderOf=q=>{const k=[...q.L.ar[1].keys()];return q.L.ar[1]===DB.YN.ar?k:shuffle(k)};
+/* the first hint says where to look, never what the answer is: by topic, for a mixed situation by the kind of picture */
+const lookAt=q=>{const o=q.img&&typeof q.img==='object'?q.img.k:'';return LOOK[L][q.t==='exam'?({x:'prio',t:'prio',o:'prio',h:'highway'})[o]||(q.img&&!o?'signs':'exam'):q.t==='prio'&&q.img&&!o?'signs':q.t]};
+/* after the answer: right or wrong, what was chosen, why, the golden rule and its Dutch exam word */
+const LI={ar:0,tr:1,nl:2};
+function whyBox(q,k,ok,help){
+  const r=tx(q),hl=helpL(),g=ruleOf(q);
+  return `<div class="why ${ok?'good':'miss'}"><b>${ok?T(help?'okHint':'correct'):T('wrongA')}</b>${ok?'':`<p class="yours">${T('youSaid')} <s>${esc(r.o[k])}</s><br>${T('itIs')} <strong>${esc(r.o[q.a])}</strong></p>`}<p>${esc(r.e)}</p>${hl?hspan(tx(q,hl).e,hl):''}</div>
+  ${g?`<div class="rl"><b>${T('ruleT')}</b><p>${esc(g[LI[L]])}</p>${hl?hspan(g[LI[hl]],hl):''}<p class="nlw">${T('nlWord')} <span lang="nl" dir="ltr">${esc(g[3])}</span></p></div>`:''}`}
+/* wrong answers per topic since the last offer of "another question about this rule" */
+const fails={};
+
+/* ---------- Practice quiz (adaptive) ----------
+   The question comes first, always; explanation, rule and tips only after the answer.
+   opt.kind: 'try' (before a lesson; opt.end(right, answered) leads to the rules), 'level' (the first five), else a normal round */
+function quiz(list0,label,opt={}){
   clearTimer();
-  const lab=()=>typeof label==='function'?label():label;const list=list0.slice();let i=0,score=0,answered=0;const retried={},wrongT={},got={};
-  const st0={};
+  const lab=()=>typeof label==='function'?label():label;const list=list0.slice();const plain=!opt.kind;let i=0,score=0,answered=0,hinted=0;const retried={},wrongT={},got={};
+  const st0={},endL=()=>i+1<list.length?T('nextQ'):T(opt.kind==='try'?'toRules':'result');
   const render=()=>{
     rerender=render;stopSpeak();
     if(i>=list.length)return done();
     const q=list[i];
-    const order=st0[i]||(st0[i]=q.L.ar[1].length>2?shuffle([...q.L.ar[1].keys()]):[...q.L.ar[1].keys()]);
-    if(st.set.learn&&!st.seen[q.id]&&!st0['L'+i])return learnCard(q);
+    const order=st0[i]||(st0[i]=orderOf(q)),h=st0['H'+i]||(st0['H'+i]={n:0});
     setMode('focus');
     app.innerHTML=qView(q,{idx:i,n:list.length,label:lab(),cat:srcLabel(q)===lab()?lab():lab()+' · '+srcLabel(q),count:T('ofN',{i:i+1,n:list.length}),
-      tools:tool('say','speaker',T('listen'))+tool('hint','bulb',T('hint')),
+      tools:tool('say','speaker',T('listen'))+(opt.kind==='level'?'':tool('hint','bulb',T('hint'))),
       body:`${qText(q)}<div class="opts">${optBtns(q,order)}</div><div id="fb" aria-live="polite"></div>`});
     document.getElementById('say').onclick=()=>speak(qSpeech(q));
-    document.getElementById('hint').onclick=e=>{
-      const wrong=order.filter(k=>k!==q.a);const btn=[...app.querySelectorAll('.opt')].find(b=>+b.dataset.k===wrong[Math.floor(Math.random()*wrong.length)]);
-      if(q.L.ar[1].length>2&&btn){btn.disabled=true;btn.classList.add('gone')}
-      e.currentTarget.disabled=true;
-      document.getElementById('fb').innerHTML=`<div class="tip">${IC.bulb}<div><b>${T('tip')}</b><br>${esc(topicOf(q.t==='exam'?'prio':q.t).tip[L])}</div></div>`;reveal(document.getElementById('fb'));
-    };
+    /* hint 1: what to look at; hint 2 (three options or more): one wrong option goes */
+    const showHint=()=>{if(!h.n)return;const hb=document.getElementById('hint');if(hb)hb.disabled=true;
+      const g=h.n>1&&[...app.querySelectorAll('.opt')].find(b=>+b.dataset.k===h.gone);if(g){g.disabled=true;g.classList.add('gone')}
+      document.getElementById('fb').innerHTML=`<div class="tip">${IC.bulb}<div><b>${T('look')}</b><br>${esc(lookAt(q))}${order.length>2&&h.n<2?`<br><button class="tbtn" id="hint2">${ic('cross')}<span>${T('hint2')}</span></button>`:''}<p class="small">${T('hintNote')}</p></div></div>`;
+      const b2=document.getElementById('hint2');if(b2)b2.onclick=()=>{h.n=2;h.gone=shuffle(order.filter(k=>k!==q.a))[0];showHint();app.querySelector('.opt:not(.gone)').focus({preventScroll:true})}};
+    const hb0=document.getElementById('hint');if(hb0)hb0.onclick=()=>{h.n=1;showHint();reveal(document.getElementById('fb'))};
     const pick=(k,replay)=>{
-      const ok=k===q.a;let prev,extra='';
-      if(replay){prev=got[i].prev;extra=got[i].extra}
-      else{if(ok)score++; answered++;
-        prev=mark(q,ok);
-        if(!ok)wrongT[q.t]=(wrongT[q.t]||0)+1;
-        if(!ok&&st.set.retry&&(retried[q.id]||0)<2){retried[q.id]=(retried[q.id]||0)+1;list.splice(Math.min(i+4,list.length),0,q);extra=1}
-        got[i]={k,prev,extra,box:st.box[q.id],due:st.due[q.id]};}
+      const ok=k===q.a,help=h.n>0;let extra='';
+      if(replay)extra=got[i].extra;
+      else{if(ok)score++;answered++;if(help)hinted++;
+        mark(q,ok,{help});const g=got[i]={k,box:st.box[q.id],due:st.due[q.id]};
+        if(!ok){wrongT[q.t]=(wrongT[q.t]||0)+1;fails[q.t]=(fails[q.t]||0)+1}
+        if(plain&&(!ok||help)&&st.set.retry&&(retried[q.id]||0)<2){retried[q.id]=(retried[q.id]||0)+1;list.splice(Math.min(i+4,list.length),0,q);extra=g.extra=1}
+        if(plain&&!ok&&fails[q.t]>1){ /* the second miss in this topic: another question about the same rule, or else the same topic */
+          const key=ruleKey(q),pool=DB.Q.filter(x=>x.t===q.t&&x.id!==q.id&&!list.includes(x)),same=key?pool.filter(x=>ruleKey(x)===key):[];
+          g.nq=smartPick(same.length?same:pool,1)[0];g.same=same.length>0;fails[q.t]=0}}
       if(extra)extra=`<p class="small">${T('retryNote')}</p>`;
       app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;const kk=+x.dataset.k;if(kk===q.a)markOpt(x,true);else if(kk===k)markOpt(x,false)});
       const hb=document.getElementById('hint');if(hb)hb.disabled=true;
-      const r=tx(q),hl=helpL();
-      document.getElementById('fb').innerHTML=`<div class="why ${ok?'good':'miss'}"><b>${ok?T('correct'):T('wrongA')}</b><p>${esc(r.e)}</p>${hl?hspan(tx(q,hl).e,hl):''}${extra}</div>
-        ${ok?`<div class="seg" id="conf" role="group" aria-label="${T('answer')}"><button data-c="1">${T('sure')}</button><button data-c="0">${T('guess')}</button></div>`:''}`;
-      document.getElementById('bar').innerHTML=`<button class="btn main" id="nx">${i+1<list.length?T('nextQ'):T('result')}</button><button class="ib" id="saye" aria-label="${T('listen')}" title="${T('listen')}">${IC.spk}</button>`;
-      /* "I guessed" can be taken back: got[i] keeps the strength from before and the place of the extra round */
+      const r=tx(q),G=got[i],tn=topicOf(q.t);
+      document.getElementById('fb').innerHTML=`${whyBox(q,k,ok,help)}${extra}${G.nq?`<div class="tip">${IC.bulb}<div><b>${T('twice',{t:tn.n[L]})}</b><br>${ruleOf(q)?T('twiceR'):esc(tn.tip[L])}<br><button class="btn ghost" id="same">${T(G.same?'sameR':'sameT')}</button></div></div>`:''}
+        ${ok&&!help&&plain?`<div class="seg" id="conf" role="group" aria-label="${T('answer')}"><button data-c="1">${T('sure')}</button><button data-c="0">${T('guess')}</button></div>`:''}`;
+      document.getElementById('bar').innerHTML=`<button class="btn main" id="nx">${endL()}</button><button class="ib" id="saye" aria-label="${T('listen')}" title="${T('listen')}">${IC.spk}</button>`;
+      /* "I guessed" can be taken back: got[i] keeps the strength of the right answer and the place of the extra round */
       const g=got[i],seg=()=>{document.querySelectorAll('#conf button').forEach(x=>{const on=(x.dataset.c==='0')===!!g.guess;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
         const n=document.getElementById('gn');if(!g.guess)n?.remove();else if(!n)document.getElementById('conf').insertAdjacentHTML('afterend',`<p class="small" id="gn">${T('guessNote')}</p>`);
-        document.getElementById('nx').textContent=i+1<list.length?T('nextQ'):T('result')};
-      if(ok){seg();document.querySelectorAll('#conf button').forEach(c=>c.onclick=()=>{
+        document.getElementById('nx').textContent=endL()};
+      if(document.getElementById('conf')){seg();document.querySelectorAll('#conf button').forEach(c=>c.onclick=()=>{
         const guess=c.dataset.c==='0';if(guess===!!g.guess)return;g.guess=guess;
-        change(s=>{s.box[q.id]=guess?Math.max(0,prev-1):g.box;s.due[q.id]=guess?Date.now():g.due});
+        guessed(q,guess,g);
         if(guess){if(!retried[q.id]){retried[q.id]=1;g.at=Math.min(i+5,list.length);list.splice(g.at,0,q)}}
         else if(g.at){list.splice(g.at,1);g.at=0;delete retried[q.id]}
         seg()})}
       document.getElementById('saye').onclick=()=>speak((ok?T('correct'):T('wrongA'))+'. '+r.o[q.a]+'. '+r.e);
+      const same=document.getElementById('same');if(same)same.onclick=()=>{list.splice(i+1,0,G.nq);i++;render();window.scrollTo(0,0)};
       document.getElementById('nx').onclick=()=>{i++;render();window.scrollTo(0,0)};
       document.getElementById('nx').focus({preventScroll:true});reveal(document.getElementById('fb'));
       if(st.set.tts&&!replay)speak((ok?T('correct'):T('wrongA'))+'. '+r.e);
@@ -342,27 +389,20 @@ function quiz(list0,label){
     app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
     document.getElementById('quit').onclick=()=>leave();
     if(got[i])return pick(got[i].k,true);
+    showHint();
     if(st.set.tts)setTimeout(()=>speak(qSpeech(q)),150);
   };
-  const learnCard=q=>{
-    const r=tx(q),hl=helpL();
-    setMode('focus');
-    app.innerHTML=qView(q,{idx:i,n:list.length,label:lab(),cat:T('learnFirst')+' · '+srcLabel(q),count:T('ofN',{i:i+1,n:list.length}),cls:'learn',
-      tools:tool('say','speaker',T('listen')),
-      body:`${qText(q)}<div class="opt ok"><span class="ltr">${ic('check')}</span><span><span class="sr-only">${T('answer')}: </span>${esc(r.o[q.a])}${hl?hspan(tx(q,hl).o[q.a],hl):''}</span></div>
-        <div class="why"><p>${esc(r.e)}</p>${hl?hspan(tx(q,hl).e,hl):''}</div><p class="small">${T('learnD')}</p>`,
-      bar:`<button class="btn main" id="got">${T('gotIt')}</button>`});
-    const sayIt=()=>speak(r.q+'. '+T('answer')+': '+r.o[q.a]+'. '+r.e);
-    document.getElementById('say').onclick=sayIt;
-    document.getElementById('got').onclick=()=>{st0['L'+i]=1;render();window.scrollTo(0,0)};
-    document.getElementById('quit').onclick=()=>leave();
-    if(st.set.tts)setTimeout(sayIt,150);
-  };
   const done=()=>{
+    if(opt.end)return opt.end(score,answered);
     rerender=done;
+    if(opt.kind==='level'){ /* the level is known: straight on to the first lesson, where it went wrong first */
+      const t=topicOf(Object.keys(wrongT)[0]||TOPICS[0].id);setTab('home');
+      app.innerHTML=`<section class="result" id="res" tabindex="-1"><div class="w"><h1>${T('lvH')}</h1><div class="big">${T('ofN',{i:score,n:answered})}</div>${road(answered?score/answered:0)}<p>${T(score>4?'lv5':score>2?'lv3':'lv0')} ${T('lvNext',{t:t.n[L]})}</p>
+      <div class="row"><button class="btn main" id="go">${T('start')}</button><button class="btn ghost" id="h">${T('toHome')}</button></div></div></section>`;
+      document.getElementById('go').onclick=()=>open('topic-'+t.id);document.getElementById('h').onclick=()=>leaveHome();return}
     const weakT=Object.entries(wrongT).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([t])=>topicOf(t));
     setTab();
-    app.innerHTML=`<section class="result" role="status"><div class="w"><h1>${T('result')}</h1><div class="big">${T('ofN',{i:score,n:answered})}</div>${road(answered?score/answered:0)}<p>${score===answered?T('allRight'):T('someWrong')}</p>
+    app.innerHTML=`<section class="result" role="status"><div class="w"><h1>${T('result')}</h1><div class="big">${T('ofN',{i:score,n:answered})}</div>${road(answered?score/answered:0)}<p>${score===answered&&!hinted?T('allRight'):T('someWrong')}${hinted?' '+T('hintedN',{c:cq(hinted)}):''}</p>
     <div class="row"><button class="btn main" id="again">${T('newRound')}</button><button class="btn ghost" id="h">${T('toHome')}</button></div></div></section>
     ${weakT.length?`<section class="w"><h2>${T('focusOn')}</h2><div class="rows">${weakT.map(t=>`<button class="topic" data-t="${t.id}">${SIGNS[t.sign]}<span class="tx"><span class="nm">${t.n[L]}</span><span class="meta">${cr(t.rules.length)}</span></span></button>`).join('')}</div></section>`:''}`;
     document.getElementById('again').onclick=runSmart;
@@ -398,12 +438,12 @@ const tell=(kind,title,body)=>{const N=window.MTNotify;try{if(N&&N[kind])kind===
 /* sv = a saved exam to go on with (js/store.js readExam) */
 function startExam(sv){
   clearTimer();setTab('exam');
-  const {EXAM_Q,YN}=DB;
+  const {EXAM_Q}=DB;
   if(sv){const by=new Map(EXAM_Q.map(q=>[q.id,q]));sv.list=sv.ids.map(id=>by.get(id));
     if(!sv.list.every((q,k)=>q&&q.L.ar[1].length===sv.ord[k].length)){dropExam();sv=null}}
   if(!sv&&arguments.length){setKey('');return go(home)} /* the saved exam is gone or damaged */
   const list=sv?sv.list:shuffle(EXAM_Q).slice(0,EX.n),N=list.length,PASS=passOf(N),ans=sv?sv.a:new Array(N).fill(null);
-  const orders=sv?sv.ord.map(o=>[...o].map(Number)):list.map(q=>q.L.ar[1]===YN.ar?[...q.L.ar[1].keys()]:shuffle([...q.L.ar[1].keys()]));inExam=true;examN=cur;
+  const orders=sv?sv.ord.map(o=>[...o].map(Number)):list.map(orderOf);inExam=true;examN=cur;
   const t0=sv?sv.t:Date.now(),calm=sv?!sv.end:!!st.set.calm,endAt=t0+EXMS,secs=()=>Math.max(0,Math.min(EX.min*60,Math.ceil((endAt-Date.now())/1000)));
   let i=sv?sv.i:0,left=secs(),warned=!calm&&left<=EX.warn*60,gOpen=false;
   const keep=()=>{exSaved=writeExam({t:t0,end:calm?0:endAt,ids:list.map(q=>q.id),ord:orders.map(o=>o.join('')),a:ans,i,w:ME})};keep();
@@ -430,7 +470,7 @@ function startExam(sv){
   let res=null;
   const score=()=>{ /* an open question counts as wrong for the score only, not as practised */
     const d=calm?Date.now():Math.min(Date.now(),endAt);dropExam();inExam=false;res=0;
-    list.forEach((q,k)=>{const ok=ans[k]===q.a;if(ok)res++;if(ans[k]!==null)mark(q,ok,d)});addExam(res,list.map(q=>q.id),ans,d)};
+    list.forEach((q,k)=>{const ok=ans[k]===q.a;if(ok)res++;if(ans[k]!==null)mark(q,ok,{when:d});else logOpen(q)});addExam(res,list.map(q=>q.id),ans,d)};
   const finish=()=>{
     if(res===null&&!examMine())return examGone();
     clearTimer();if(shutAsk)shutAsk();
@@ -441,7 +481,7 @@ function startExam(sv){
   };
   let rv=null; /* made at the first showing, which also starts at the score */
   const showRes=()=>{
-    rerender=showRes;setTab('exam');const first=!rv;rv=rv||review(list,ans);
+    rerender=showRes;setTab('exam');const first=!rv;rv=rv||review(list,ans,orders);
     app.innerHTML=resHead(res,N,`<button class="btn main" id="h">${T('toHome')}</button><button class="btn ghost" id="ex2">${T('newExam')}</button>`)+rv.html();
     rv.bind();
     if(first)document.getElementById('res').focus({preventScroll:true});
@@ -459,10 +499,10 @@ function startExam(sv){
 }
 const resHead=(s,n,btns)=>{const ok=s>=passOf(n);return `<section class="result ${ok?'pass':'fail'}" id="res" tabindex="-1"><div class="w"><h1>${T('result')}</h1><div class="big">${T('ofN',{i:s,n})}</div>${road(s/n)}<p>${ic(ok?'check':'cross')}${ok?T('pass'):T('fail',{p:passOf(n)})}</p>${btns?`<div class="row">${btns}</div>`:''}</div></section>`};
 /* every question of an exam with the given and the right answer; opens on the ones that need another look */
-function review(list,ans){
+function review(list,ans,orders){
   const bad=list.map((q,k)=>k).filter(k=>ans[k]!==list[k].a);let all=!bad.length;
   const card=k=>{const q=list[k],r=tx(q),p=pic(q.img,q.t),open=ans[k]===null;
-    return `<article class="rev">${p?`<div class="q-pic">${p}</div>`:''}<div><p class="q-cat">${T('q')} ${k+1} · ${esc(srcLabel(q))}</p><div class="qtext">${esc(r.q)}</div>${open?`<p class="na">${T('noAns')}</p>`:''}<div class="opts">${r.o.map((o,j)=>{const c=j===q.a?'ok':j===ans[k]?'bad':'';return `<div class="opt ${c}"><span class="ltr">${c?ic(c==='ok'?'check':'cross')+`<span class="sr-only">${T(c==='ok'?(open?'answer':'correct'):'wrongA')}: </span>`:LET[j]}</span><span>${esc(o)}</span></div>`}).join('')}</div><div class="why"><p>${esc(r.e)}</p></div></div></article>`};
+    return `<article class="rev">${p?`<div class="q-pic">${p}</div>`:''}<div><p class="q-cat">${T('q')} ${k+1} · ${esc(srcLabel(q))}</p><div class="qtext">${esc(r.q)}</div>${open?`<p class="na">${T('noAns')}</p>`:''}<div class="opts">${(orders?orders[k]:[...r.o.keys()]).map((j,at)=>{const o=r.o[j],c=j===q.a?'ok':j===ans[k]?'bad':'';return `<div class="opt ${c}"><span class="ltr">${c?ic(c==='ok'?'check':'cross')+`<span class="sr-only">${T(c==='ok'?(open?'answer':'correct'):'wrongA')}: </span>`:LET[at]}</span><span>${esc(o)}</span></div>`}).join('')}</div><div class="why"><p>${esc(r.e)}</p></div></div></article>`};
   const cards=()=>(all?list.map((q,k)=>k):bad).map(card).join('');
   return{html:()=>`<section class="w"><h2>${T('rvT')}</h2>${bad.length?`<div class="seg" id="rv-f" role="group" aria-label="${T('rvT')}"><button data-v="0">${T('rvBad',{n:bad.length})}</button><button data-v="1">${T('rvAll',{n:list.length})}</button></div>`:''}<div id="rv">${cards()}</div></section>`,
     bind(){const bs=[...document.querySelectorAll('#rv-f button')],paint=()=>bs.forEach(b=>{const on=(b.dataset.v==='1')===all;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});paint();
@@ -506,8 +546,8 @@ function flash(list){
     document.getElementById('card').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!shown){e.preventDefault();open()}};
     document.getElementById('say').onclick=()=>speak(shown?r.q+'. '+r.o[q.a]+'. '+r.e:r.q);
     const sh=document.getElementById('show');if(sh)sh.onclick=open;
-    const k=document.getElementById('knew');if(k)k.onclick=()=>{mark(q,true);i++;shown=false;render();window.scrollTo(0,0)};
-    const m=document.getElementById('miss');if(m)m.onclick=()=>{mark(q,false);i++;shown=false;render();window.scrollTo(0,0)};
+    const k=document.getElementById('knew');if(k)k.onclick=()=>{mark(q,true,{self:true});i++;shown=false;render();window.scrollTo(0,0)};
+    const m=document.getElementById('miss');if(m)m.onclick=()=>{mark(q,false,{self:true});i++;shown=false;render();window.scrollTo(0,0)};
     document.getElementById('h').onclick=()=>leaveHome();
     if(st.set.tts&&!shown)setTimeout(()=>speak(r.q),150);
   };
@@ -517,7 +557,7 @@ function flash(list){
 /* ---------- Learning-style settings ---------- */
 function settings(){
   rerender=settings;setTab('set');
-  const segL={lang:'lang',help:'help',size:'size',ease:'ease',tts:'tts',learn:'learn',retry:'retry',len:'len',goal:'goal',calm:'calm'};
+  const segL={lang:'lang',help:'help',size:'size',ease:'ease',tts:'tts',retry:'retry',len:'len',goal:'goal',calm:'calm'};
   const seg=(key,opts)=>`<div class="seg" data-key="${key}" role="group" aria-label="${esc(T(segL[key]))}">${opts.map(([v,lab])=>{const on=String(st.set[key])===String(v);return `<button class="${on?'on':''}" data-v="${v}" aria-pressed="${on}">${lab}</button>`}).join('')}</div>`;
   const onoff=[[1,T('on')],[0,T('off')]];
   const voiceWarn=canSpeak&&voices.length&&!hasVoice(L)?`<p class="d" data-bad>${T('ttsNo')}</p>`:(!canSpeak?`<p class="d" data-bad>${T('ttsNo')}</p>`:'');
@@ -527,7 +567,6 @@ function settings(){
   <div class="set"><strong>${T('size')}</strong>${seg('size',[[1,T('s1')],[2,T('s2')],[3,T('s3')]])}</div>
   <div class="set"><strong>${T('ease')}</strong><p class="d">${T('easeD')}</p>${seg('ease',onoff)}</div>
   <div class="set"><strong>${T('tts')}</strong><p class="d">${T('ttsD')}</p>${voiceWarn}${seg('tts',onoff)}<button class="tbtn" id="test">${IC.spk}<span>${T('listen')}</span></button></div>
-  <div class="set"><strong>${T('learn')}</strong><p class="d">${T('learnSD')}</p>${seg('learn',onoff)}</div>
   <div class="set"><strong>${T('retry')}</strong><p class="d">${T('retryD')}</p>${seg('retry',onoff)}</div>
   <div class="set"><strong>${T('len')}</strong><p class="d">${T('lenD')}</p>${seg('len',[[5,'5'],[10,'10'],[15,'15'],[20,'20']])}</div>
   <div class="set"><strong>${T('goal')}</strong>${seg('goal',[[10,'10'],[20,'20'],[30,'30'],[50,'50']])}</div>

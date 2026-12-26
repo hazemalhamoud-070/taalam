@@ -179,6 +179,7 @@ function cleanState(j) {
   }
   if (Array.isArray(s.exams)) out.exams = s.exams.filter(x => isObj(x) && typeof x.s === 'number' && isFinite(x.s) && typeof x.n === 'number' && isFinite(x.n)).slice(-200).map(x => ({ s: x.s, n: x.n, d: typeof x.d === 'number' && isFinite(x.d) ? x.d : 0 }));  // SECURITY: numbers only (rendered on home)
   if (out.exams) out.hist = cleanHist(s.hist, out.exams);
+  if (Array.isArray(s.log)) out.log = s.log.filter(x => typeof x === 'string' && /^\w{1,63}:[01]$/.test(x)).slice(-60);  // SECURITY: 'id:0' or 'id:1' only
   if (s.z === 1) out.z = 1;                    // days in the file are local days (js/store.js)
   if (isObj(s.day) && typeof s.day.d === 'string') out.day = { d: s.day.d.slice(0, 10), n: +s.day.n || 0 };
   if (isObj(s.streak) && typeof s.streak.last === 'string') out.streak = { last: s.streak.last.slice(0, 10), n: +s.streak.n || 0 };

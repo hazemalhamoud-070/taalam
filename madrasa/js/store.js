@@ -7,8 +7,9 @@ import { IDX } from './data/lazy.js';
    every change goes through change(), which first takes over what is stored now and then adds only its own change.
    A removed key (all data deleted) or an import in another tab therefore wins over the copy in this tab.
    hist = the questions and answers of the latest exams, {exam date: ['id id …', one sign per answer, '-' = open]}.
-   It is a field of its own because the account sync keeps exams as {s,n,d} only. z = days are local days (before: UTC). */
-const KEY='rijbewijs-study-v1', EXKEY='madrasa-exam-v1', DAY=864e5, HIST=20;
+   It is a field of its own because the account sync keeps exams as {s,n,d} only. z = days are local days (before: UTC).
+   log = the latest first answers of a day without a hint, ['question id:1' right or ':0' wrong]; only for the exam advice on home, kept on this device. */
+const KEY='rijbewijs-study-v1', EXKEY='madrasa-exam-v1', DAY=864e5, HIST=20, LOG=60;
 const isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v),num=v=>typeof v==='number'&&isFinite(v);
 /* the learner's own calendar day; back = number of days earlier */
 const dayOf=(ms,back=0)=>{const d=new Date(ms),x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-back),p=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate())};
@@ -20,6 +21,7 @@ function clean(s){
   ['box','seen','wrong','due'].forEach(f=>{const a=isO(s[f])?s[f]:{},n={};for(const k of Object.keys(a))if(k!=='__proto__'&&k.length<64&&num(a[k]))n[k]=a[k];o[f]=n});
   o.exams=Array.isArray(s.exams)?s.exams.filter(x=>isO(x)&&num(x.s)&&num(x.n)).slice(-200).map(x=>({s:x.s,n:x.n,d:num(x.d)?x.d:0})):[];
   o.hist=cleanHist(s.hist,o.exams);
+  o.log=Array.isArray(s.log)?s.log.filter(x=>typeof x==='string'&&/^\w{1,63}:[01]$/.test(x)).slice(-LOG):[];
   o.day=isO(s.day)&&typeof s.day.d==='string'&&num(s.day.n)?{d:s.day.d.slice(0,10),n:s.day.n}:{d:'',n:0};
   o.streak=isO(s.streak)&&typeof s.streak.last==='string'&&num(s.streak.n)?{last:s.streak.last.slice(0,10),n:s.streak.n}:{last:'',n:0};
   const s0=isO(s.set)?s.set:{},out={},code=/^(|ar|tr|nl)$/;
@@ -80,25 +82,46 @@ function tick(when=Date.now()){const d=dayOf(when);
   if(st.day.d<d)st.day={d,n:0};if(st.day.d===d)st.day.n++;
   if(st.streak.last<d)st.streak={last:d,n:st.streak.last===dayOf(when,1)?st.streak.n+1:1}}
 const GAP=[0,1,2,4,8];
-const mark=(q,ok,when=Date.now())=>change(()=>{
-  st.seen[q.id]=(st.seen[q.id]||0)+1;
-  const b=st.box[q.id]||0;
-  st.box[q.id]=ok?Math.min(b+1,4):0;
-  if(!ok)st.wrong[q.id]=(st.wrong[q.id]||0)+1;
-  st.due[q.id]=when+GAP[st.box[q.id]]*DAY;
+/* the day of the last answer follows from the due time; '' = never answered */
+const lastDay=id=>st.seen[id]?dayOf((st.due[id]||0)-GAP[st.box[id]||0]*DAY):'';
+const putLog=(id,ok)=>{st.log=st.log.filter(x=>!x.startsWith(id+':'));st.log.push(id+':'+(ok?1:0));st.log=st.log.slice(-LOG)};
+/* box = on how many different days in a row the question was answered right (4 = most). Right again on the same day changes nothing,
+   so a question is fixed (box 2) only after two days. help = answered after a hint: comes back, like a wrong answer.
+   self = the learner judged the answer (flashcards): not in the log. Returns the box from before */
+const mark=(q,ok,{when=Date.now(),help=false,self=false}={})=>change(()=>{
+  const id=q.id,d=dayOf(when),last=lastDay(id),b=st.box[id]||0;
+  if(!help&&!self&&last!==d)putLog(id,ok);
+  st.seen[id]=(st.seen[id]||0)+1;
+  st.box[id]=!ok||help?0:!b||last<d?Math.min(b+1,4):b;
+  if(!ok)st.wrong[id]=(st.wrong[id]||0)+1;
+  st.due[id]=when+GAP[st.box[id]]*DAY;
   tick(when);return b;
 });
+/* "I guessed": the same as a hint; undo = the state from before */
+const guessed=(q,on,was)=>change(()=>{const id=q.id;st.box[id]=on?0:was.box;st.due[id]=on?Date.now():was.due;if(st.log.some(x=>x.startsWith(id+':')))putLog(id,!on)});
+/* an open question in an exam counts as wrong for the advice, not as practised */
+const logOpen=q=>change(()=>putLog(q.id,false));
+/* repeat by day, not by the hour */
+const isDue=q=>!!st.seen[q.id]&&dayOf(st.due[q.id]||0)<=today();
+/* due since an earlier day: not the mistakes of today, those come back in today's practice anyway */
+const isReview=q=>isDue(q)&&!((st.box[q.id]||0)===0&&lastDay(q.id)===today());
+/* Advice about the mock exam. k: 'few' answers, 'wide' = too few topics, 'low', 'near', 'ok' (at the pass mark of 44 of 50) */
+const NEED=40,WIDE=8;
+function readiness(){
+  const by=new Map(IDX.map(q=>[q.id,q.t])),l=st.log.map(x=>x.split(':')).filter(x=>by.has(x[0])),n=l.length,m=l.filter(x=>x[1]==='1').length,t=new Set(l.map(x=>by.get(x[0]))).size;
+  return{n,m,left:Math.max(0,NEED-n),k:n<NEED?'few':t<WIDE?'wide':m/n<.75?'low':m/n<.88?'near':'ok'}}
 /* ids and answers in the order of the exam; d is unique per saved exam */
 const addExam=(s,ids,ans,d)=>change(()=>{while(st.exams.some(x=>x.d===d))d++;
   st.exams.push({s,n:ids.length,d});st.exams=st.exams.slice(-200);
   st.hist=cleanHist(Object.assign({},st.hist,{[d]:[ids.join(' '),ans.map(a=>a===null?'-':a).join('')]}),st.exams);return d});
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function smartPick(pool,n){
-  const now=Date.now();
-  const sc=pool.map(q=>{const due=(st.due[q.id]||0)<=now;return{q,s:(due?0:40)+(st.box[q.id]||0)*10+(st.seen[q.id]?0:-5)+(st.wrong[q.id]?-4:0)+Math.random()*6}});
+  const sc=pool.map(q=>{const due=!st.seen[q.id]||isDue(q);return{q,s:(due?0:40)+(st.box[q.id]||0)*10+(st.seen[q.id]?0:-5)+(st.wrong[q.id]?-4:0)+Math.random()*6}});
   return sc.sort((a,b)=>a.s-b.s).slice(0,n).map(x=>x.q);
 }
+/* interleaving: neighbours from different topics where possible */
+function spread(list){const a=list.slice(),o=[];while(a.length){const l=o[o.length-1];let k=l?a.findIndex(q=>q.t!==l.t):0;o.push(a.splice(k<0?0:k,1)[0])}return o}
 const topicOf=id=>TOPICS.find(t=>t.id===id);
 function mastery(tid){const qs=IDX.filter(q=>q.t===tid);const m=qs.filter(q=>(st.box[q.id]||0)>=2).length;return{m,n:qs.length}}
 
-export { KEY, DAY, GAP, EXMS, st, change, today, mark, addExam, onOther, readExam, writeExam, dropExam, cleanHist, shuffle, smartPick, topicOf, mastery };
+export { KEY, DAY, GAP, EXMS, st, change, dayOf, today, mark, guessed, logOpen, isDue, isReview, readiness, NEED, spread, addExam, onOther, readExam, writeExam, dropExam, cleanHist, shuffle, smartPick, topicOf, mastery };
