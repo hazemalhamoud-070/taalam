@@ -4,7 +4,7 @@
    Fonts, icons and pictures in brand/: cache first, per VERSION.
    VERSION = hash of the files in SHELL. If a file in the list changes, change VERSION, so that offline copies are renewed too. */
 /* @generated-start */
-const VERSION = '072cf1ba3c';
+const VERSION = '2bdbe3d1ff';
 const SHELL = [
   './',
   './account.js',
