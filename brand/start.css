@@ -1,0 +1,14 @@
+/* بطاقة «احفظ تقدّمك». Styles for brand/start.js; tokens from shell.css. No yellow here: the page has its own main action. */
+.mts{box-sizing:border-box;margin:32px 0 0;padding:20px;border-radius:var(--r-lg);background:var(--field);color:var(--ink);font:400 17px/1.65 var(--f-body);text-align:start}
+.mts.edge{width:min(100% - 32px,1048px);margin-inline:auto}
+.mts *{box-sizing:border-box}
+.mts h2{margin:0;padding:0;font:700 20px/1.4 var(--f-display);overflow-wrap:anywhere}
+.mts p{max-width:36em;margin:4px 0 0;color:var(--muted)}
+.mts-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:16px}
+.mts button{min-height:48px;padding:8px 20px;border:1px solid var(--action);border-radius:var(--r);background:none;color:var(--action);font:600 17px/1.4 var(--f-body);cursor:pointer;transition:background-color .14s}
+.mts .mts-go:hover{background:var(--ground)}
+.mts .mts-no{padding-inline:0;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.mts button:active{transform:translateY(1px)}
+.mts :focus-visible{outline:3px solid var(--action);outline-offset:2px}
+@media (min-width:700px){.mts{padding:24px 28px}}
+@media (prefers-reduced-motion:reduce){.mts button{transition:none}.mts button:active{transform:none}}

@@ -27,7 +27,10 @@ html:has(.ma[open]){overflow:hidden}
 .ma-wide{width:100%}
 .ma-out{border-color:var(--action,var(--blue,#0a4a9b))}
 .ma-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-.ma-text{min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:4px}.ma-text:hover{background:none}
+.ma-text{min-height:44px;padding:8px 0;text-align:start;text-decoration:underline;text-underline-offset:4px}.ma-text:hover{background:none}
+.ma-row:has(>.ma-text){column-gap:24px}
+.ma .ma-gap{margin-top:16px}
+.ma-again[aria-disabled="true"]{text-decoration:none;cursor:default;opacity:1;color:var(--muted);font-variant-numeric:tabular-nums}
 
 /* Provider buttons: white with a hairline in light and dark, as each provider's light style allows. The logos keep their own colours. */
 .ma-prov{display:grid;gap:10px;margin-top:20px}

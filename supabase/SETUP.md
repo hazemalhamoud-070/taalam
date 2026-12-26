@@ -1,61 +1,121 @@
-# تشغيل الحسابات: خطوات المالك
+# تشغيل الحسابات، خطوة خطوة
 
-الحسابات مغلقة الآن. لا يعمل أي شيء هنا قبل أن تنفّذ هذه الخطوات.
-أسماء القوائم في Supabase وGoogle وApple وMicrosoft تتغيّر: إذا لم تجد الاسم، ابحث عن أقرب اسم له وتأكّد من صفحة المساعدة الرسمية.
+الحسابات مغلقة الآن. اتبع الخطوات بالترتيب، من الهاتف أو الكمبيوتر.
+لا ترسل كلمة سر أو مفتاحاً سرياً (Secret) في رسالة لأي شخص، ولا لي.
 
-## 0. قبل البدء
-- **استعمل نطاقاً خاصاً بك (دومين).** على `hazemalhamoud-070.github.io` تشترك كل مشاريعك في نفس المكان، فأي صفحة أخرى لك هناك تستطيع قراءة جلسة الدخول. لا تفتح الحسابات عليه للناس.
-- راجع `terms.html` و`privacy.html` مع محامٍ، وأضف اسمك وطريقة التواصل. اكتب في صفحة الخصوصية ماذا نحفظ، وأن Supabase يعالج البيانات في أوروبا.
+**اليوم الأول: الجزء 1 فقط. الدخول بحساب Google يكفي لفتح الحسابات.**
 
-## 1. المشروع
-1. افتح supabase.com، ثم New project.
-2. المنطقة (Region): اختر منطقة في الاتحاد الأوروبي، مثل Frankfurt. لا يمكن تغييرها بسهولة لاحقاً.
-3. كلمة سر قاعدة البيانات: طويلة، واحفظها في مدير كلمات السر. لا ترسلها لأحد.
-4. فعّل الدخول بخطوتين (MFA) على حسابك في Supabase.
-5. من SQL Editor الصق كل ملف `supabase/schema.sql` واضغط Run. استعمل مشروعاً جديداً فارغاً.
-6. وقّع اتفاقية معالجة البيانات (DPA) من إعدادات المؤسسة.
+جاهز من قبل: المشروع على خادم في فرانكفورت، والجداول وحمايتها.
 
-## 2. العناوين المسموحة (Authentication ثم URL Configuration)
-- Site URL: عنوان موقعك، مثل `https://example.nl/`
-- Redirect URLs، بالضبط وبدون نجمة `*`: `https://example.nl/` و`https://example.nl/madrasa/` و`https://example.nl/rijbewijs/`
+---
 
-## 3. البريد (Authentication ثم Email)
-- فعّل Confirm email، واجعل أقل طول لكلمة السر 10.
-- فعّل حماية كلمات السر المسرّبة (Leaked password protection). قد تحتاج خطة مدفوعة.
-- **SMTP خاص بك ضروري** للناس: بريد Supabase الجاهز للتجربة فقط وعدده قليل جداً.
-- قوالب الرسائل: التطبيق يطلب **رمزاً** وليس رابطاً. في قالبَي Confirm signup وReset password احذف الرابط واكتب:
-  `رمزك في مدرسة الطريق: {{ .Token }}`
-- مدة صلاحية الرمز: ساعة أو أقل.
+# الجزء 1: لازم في اليوم الأول (Google)
 
-## 4. طرق الدخول (Authentication ثم Providers)
-عنوان الرجوع الذي تضعه عند كل شركة: `https://رقم-مشروعك.supabase.co/auth/v1/callback`
+### الخطوة 1: عنوان الموقع
+1. افتح: https://supabase.com/dashboard/project/wmitnyroiedkgcmgflpp/auth/url-configuration
+2. في **Site URL** اكتب:
+   `https://altariq.nl/`
+3. في **Redirect URLs** أضف هذه الثلاثة، كل واحد وحده:
+   - `https://altariq.nl/`
+   - `https://altariq.nl/madrasa/`
+   - `https://altariq.nl/rijbewijs/`
+4. اضغط **Save**.
 
-- **Google:** من Google Cloud Console أنشئ OAuth client من نوع Web application، وضع عنوان الرجوع. انسخ Client ID وSecret إلى Supabase. انشر شاشة الموافقة (Publish).
-- **Microsoft (Hotmail / Outlook):** من Microsoft Entra ثم App registrations. نوع الحسابات: **Personal Microsoft accounts only**. أنشئ Client secret وانسخ القيمة (Value). في Supabase، قسم Azure، ضع Tenant URL: `https://login.microsoftonline.com/consumers`. لا تستعمل `common`: عندها قد يصل بريد غير مؤكّد من شركة غريبة ويُربط بحساب شخص آخر. للسر تاريخ انتهاء، فضع تذكيراً.
-- **Apple (iCloud):** يحتاج **حساب Apple Developer مدفوعاً** (اشتراك سنوي). أنشئ App ID وServices ID ومفتاحاً. السر الذي تضعه في Supabase ينتهي **خلال 6 أشهر على الأكثر**، فضع تذكيراً لتجديده. سجّل أيضاً نطاق بريدك عند Apple، لأن بعض الناس يخفون بريدهم. يمكنك البدء بدون Apple.
+### الخطوة 2: صفحة Google
+1. افتح: https://console.cloud.google.com/auth/overview
+2. أنشئ مشروعاً جديداً. الاسم: `Madrasat Altariq`
+3. اضغط **Get started**. اكتب اسم التطبيق وبريدك، واختر **External**.
+4. في **Branding** أضف:
+   - الصفحة الرئيسية: `https://altariq.nl/`
+   - الخصوصية: `https://altariq.nl/privacy.html`
+   - الشروط: `https://altariq.nl/terms.html`
+   - النطاقات المسموحة (Authorized domains): `altariq.nl` ثم `wmitnyroiedkgcmgflpp.supabase.co`
+   - لا ترفع شعاراً الآن: الشعار يحتاج مراجعة من Google.
+5. في **Audience** اضغط **Publish app**. بدونها يدخل المجرّبون فقط.
 
-ثم في إعدادات Auth:
-- فعّل **Manual linking** (ربط أكثر من طريقة بحساب واحد).
-- أوقف Anonymous sign-ins، وكل طريقة لا تستعملها.
+### الخطوة 3: مفتاح Google
+1. افتح **Clients** ثم **Create client**.
+2. النوع: **Web application**.
+3. في **Authorized redirect URIs** الصق:
+   `https://wmitnyroiedkgcmgflpp.supabase.co/auth/v1/callback`
+4. اضغط **Create**. اترك الصفحة مفتوحة: فيها **Client ID** و**Client secret**.
 
-## 5. الحماية من الإزعاج
-- Rate Limits: اترك الأرقام الأصلية أو أقل.
-- CAPTCHA (Attack Protection): **لا تفعّله الآن.** الموقع لا يعرض نافذة CAPTCHA بعد، فيتوقّف الدخول بالبريد. الكود جاهز لاستقبالها (`captcha` في `MTAuth.init`)، وتحتاج إضافة خدمتها إلى الصفحات أولاً.
-- من Advisors ثم Security تأكّد أنه لا توجد تحذيرات للجداول.
+### الخطوة 4: ضع المفتاح في Supabase
+1. افتح: https://supabase.com/dashboard/project/wmitnyroiedkgcmgflpp/auth/providers
+2. افتح **Google** وشغّله.
+3. الصق **Client ID** و**Client secret** من صفحة Google. اضغط **Save**.
+4. في الصفحة نفسها:
+   - شغّل **Allow manual linking** (ليربط الشخص طريقتين بحساب واحد).
+   - شغّل **Allow new users to sign up**.
+   - أوقف **Anonymous sign-ins**.
+   - أوقف **Email** الآن. نشغّله في الجزء 3.
 
-## 6. الربط بالموقع
-من Settings ثم API Keys خذ العنوان والمفتاح **العام** فقط (`sb_publishable_...` أو `anon`). المفتاح السري (`secret` أو `service_role`) لا يُكتب أبداً في الموقع ولا يُرسل في رسالة. ثم:
+### الخطوة 5: أخبر Claude
+اكتب له هذه الرسالة، وضع اسمك وبريدك:
 
-`node supabase/connect.mjs https://رقم-مشروعك.supabase.co sb_publishable_... google,azure`
+> جهّزت Google. افتح الحسابات. المسؤول عن البيانات: (اسمك أو اسم شركتك). بريد التواصل: (بريد يراه الناس).
 
-اكتب فقط الطرق التي فعّلتها. بعدها عدّل «الحسابات غير مفتوحة بعد» في `privacy.html` و`terms.html`.
+الاسم والبريد يظهران في صفحة الخصوصية، والقانون يطلب ذلك.
+المفتاح **العام** يأخذه Claude من المشروع. لا ترسل أي مفتاح.
 
-## 7. تجربة قبل الفتح
-- حساب جديد بالبريد: يصل الرمز ويعمل. «نسيت كلمة السر؟» يعمل.
-- الدخول بكل طريقة، ثم ربط طريقة ثانية وفصلها.
-- هاتف وكمبيوتر بنفس الحساب: يظهر التقدّم نفسه.
-- شخصان مختلفان: لا يرى أحدهما تقدّم الآخر.
-- تنزيل البيانات، ثم حذف الحساب.
+### الخطوة 6: جرّب قبل أن تخبر الناس
+1. ادخل من هاتفك بحساب Google. يجب أن ترى «تمّ. أنت الآن في حسابك».
+2. ادخل بالحساب نفسه من جهاز ثانٍ. يجب أن ترى التقدّم نفسه.
+3. من «حسابي»: نزّل بياناتك، ثم اخرج.
+4. ادخل بحساب Google آخر، ثم احذفه من «حسابي».
 
-## لاحقاً: الاشتراك المدفوع
-`plan` و`paid_until` في جدول `profiles` يكتبهما الخادم فقط (`service_role`)، مثلاً عند وصول تأكيد الدفع. الدروس نفسها ملفات عامة في الموقع: من يعرف البرمجة يستطيع قراءتها بلا اشتراك، إلا إذا نُقلت إلى الخادم.
+إذا ظهر خطأ `redirect_uri_mismatch` فراجع العنوان في الخطوة 3.
+
+---
+
+# الجزء 2: لاحقاً (Hotmail / Outlook)
+
+1. افتح: https://entra.microsoft.com ثم **App registrations** ثم **New registration**.
+2. الاسم: `Madrasat Altariq`. نوع الحسابات: **Personal Microsoft accounts only**.
+3. في **Redirect URI** اختر **Web** والصق:
+   `https://wmitnyroiedkgcmgflpp.supabase.co/auth/v1/callback`
+4. انسخ **Application (client) ID**.
+5. من **Certificates & secrets** اضغط **New client secret**، وانسخ خانة **Value**.
+6. في صفحة Supabase (الخطوة 4) افتح **Azure** وشغّله، والصق الاثنين.
+7. في **Azure Tenant URL** اكتب بالضبط:
+   `https://login.microsoftonline.com/consumers`
+   لا تكتب `common`: قد يدخل شخص غريب ببريد غير مؤكّد.
+8. ضع تذكيراً في هاتفك: هذا المفتاح ينتهي في التاريخ الذي اخترته.
+9. اكتب لـ Claude: «جهّزت Microsoft».
+
+---
+
+# الجزء 3: لاحقاً (البريد وكلمة السر)
+
+بريد Supabase الجاهز يرسل إلى فريقك فقط، لا إلى الناس. لذلك تحتاج خدمة إرسال، مثل Resend.
+
+1. افتح حساباً في خدمة الإرسال، وأكّد فيها النطاق `altariq.nl`.
+2. افتح: https://supabase.com/dashboard/project/wmitnyroiedkgcmgflpp/auth/smtp
+   شغّل **Custom SMTP** والصق بيانات الخدمة. بريد المرسِل مثل `no-reply@altariq.nl`.
+3. افتح: https://supabase.com/dashboard/project/wmitnyroiedkgcmgflpp/auth/templates
+   في **Confirm signup** وفي **Reset password** احذف كل النص والصق:
+   `رمزك في مدرسة الطريق: {{ .Token }}`
+   التطبيق يطلب رمزاً، لا رابطاً.
+4. في صفحة الطرق (الخطوة 4) افتح **Email** وشغّله، ثم:
+   - شغّل **Confirm email**.
+   - أقل طول لكلمة السر: `10`.
+   - مدة الرمز (OTP expiration): `3600`.
+5. لا تشغّل **CAPTCHA**: الموقع لا يعرضها بعد، فيتوقف الدخول بالبريد.
+6. اكتب لـ Claude: «جهّزت البريد».
+
+---
+
+# الجزء 4: قريباً، وليس في اليوم الأول
+- شغّل الدخول بخطوتين (MFA) على حسابك في Supabase وGoogle.
+- وقّع اتفاقية البيانات (DPA) من إعدادات المؤسسة في Supabase.
+- اطلب من محامٍ قراءة صفحتَي الشروط والخصوصية.
+- Apple: يحتاج اشتراكاً سنوياً مدفوعاً. ليس ضرورياً.
+
+---
+
+# For Claude / developer
+- Open: `node supabase/connect.mjs https://wmitnyroiedkgcmgflpp.supabase.co <PUBLIC key> google --name="…" --mail=…`. Later run it again with `google,azure` or `google,azure,email`. `--stats` adds the optional statistics question.
+- Close: `node supabase/connect.mjs off`. Same words twice: nothing changes. It refreshes both service workers; no CSP hash changes.
+- Then commit, `python3 tools/build-site.py https://altariq.nl out.zip`, upload.
+- Region eu-central-1. If the project moves, change "Frankfurt" in `connect-texts.mjs`. `schema.sql` is already in the project; for a new project run it once in the SQL editor.
+- Tests: `node supabase/tests/sync.test.cjs`. Payment later: `plan` and `paid_until` are written by `service_role` only.

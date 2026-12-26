@@ -26,14 +26,14 @@ function client(db, uid) {
   };
   return { from, auth: { onAuthStateChange: f => { cb = f; }, getSession: async () => ({ data: {} }) }, signIn: () => cb('SIGNED_IN', { user: { id: uid, email: 'x@example.com' } }), signOut: () => cb('SIGNED_OUT', null) };
 }
-function device(store) {
-  const m = new Map(Object.entries(store || {}).map(([k, v]) => [k, JSON.stringify(v)]));
+function device(store, page, shared) {
+  const m = shared || new Map(Object.entries(store || {}).map(([k, v]) => [k, JSON.stringify(v)]));
   const ls = () => ({ getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) });
-  const win = { MTConsent: { TERMS: '2026-12-26', termsAccepted: () => true, record: () => ({ terms: null, analytics: null }), granted: () => false, connect() {}, onChange() {} }, addEventListener() {} };
+  const win = { MTConsent: { TERMS: '2026-12-26', termsAccepted: () => true, record: () => ({ terms: null, analytics: null }), granted: () => false, connect() {}, onChange() {}, track() { return false; }, forget() {} }, addEventListener() {} };
   const ctx = { window: win, document: { currentScript: { src: 'https://x.test/taalam/brand/auth.js' }, documentElement: { lang: 'ar' }, visibilityState: 'visible', addEventListener() {} },
-    location: { href: 'https://x.test/taalam/kalimat/', hash: '' }, history: {}, navigator: { onLine: true }, localStorage: ls(), sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, URL, URLSearchParams, setTimeout, setInterval() {}, console, Date, Math, JSON };
+    location: { href: 'https://x.test/taalam/' + (page === undefined ? 'kalimat/' : page), hash: '', reload() { win.reloaded = (win.reloaded || 0) + 1; } }, history: {}, navigator: { onLine: true }, localStorage: ls(), sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, URL, URLSearchParams, setTimeout, setInterval() {}, console, Date, Math, JSON };
   vm.runInNewContext(src, ctx);
-  return { A: win.MTAuth, get: k => JSON.parse(m.get(k) || 'null'), put: (k, v) => m.set(k, JSON.stringify(v)), start: async c => { win.MTAuth.init({ client: c }); c.signIn(); await tick(); } };
+  return { m, win, A: win.MTAuth, get: k => JSON.parse(m.get(k) || 'null'), put: (k, v) => m.set(k, JSON.stringify(v)), start: async c => { win.MTAuth.init({ client: c }); c.signIn(); await tick(); } };
 }
 const L = 'nl-ar-a0-v1', G = 'nl-ar-games', D = 'rijbewijs-study-v1';
 const word = (b, seen, o) => Object.assign({ b, due: NOW, seen, wrong: 0, s: NOW - 5 * DAY }, o);
@@ -106,5 +106,19 @@ t('data from a newer app is not touched', async () => {
 });
 t('an old driving save without stable ids is left alone', async () => {
   const db = server(), a = device({ [D]: { box: { 0: 1 }, seen: { 0: 1 } } }); db.consents.push({ user_id: UA, type: 'terms', version: '2026-12-26' }); await a.start(client(db, UA)); assert.equal(db.progress.length, 0); eq(a.get(D), { box: { 0: 1 }, seen: { 0: 1 } });
+});
+t('a reset in one tab is not undone by another tab that holds a waiting copy', async () => {
+  const db = server(), a = device({ [L]: lang({ huis: word(2, 3) }) }, ''); db.consents.push({ user_id: UA, type: 'terms', version: '2026-12-26' });
+  await a.start(client(db, UA)); const b = device(null, '', a.m); await b.start(client(db, UA));
+  /* another phone adds a word; both tabs show the home page, so the merged copy waits for a reload */
+  const r = db.progress.find(x => x.section === 'lang'); r.data.w.melk = word(1, 1); r.rev++;
+  await a.A.syncNow(); await b.A.syncNow(); assert.equal(a.A.status().waiting, true); assert.equal(b.A.status().waiting, true);
+  a.put(L, lang({})); a.A.resetProgress('lang'); assert.equal(b.A.status().waiting, false, 'dropped at once'); await tick();
+  eq(r.data.w, {}); await b.A.syncNow(); await a.A.syncNow(); eq(a.get(L).w, {}); eq(r.data.w, {}); assert.equal(b.A.status().waiting, false);
+});
+t('a reset while a sync is on its way still wins', async () => {
+  const db = server(), a = device({ [L]: lang({ huis: word(2, 3) }) }); db.consents.push({ user_id: UA, type: 'terms', version: '2026-12-26' }); await a.start(client(db, UA));
+  a.put(L, lang({ huis: word(3, 4) })); db.beforeWrite = () => { a.put(L, lang({})); a.A.resetProgress('lang'); };
+  await a.A.syncNow(); await tick(); eq(a.get(L).w, {}); eq(db.progress.find(x => x.section === 'lang').data.w, {});
 });
 (async () => { let bad = 0; for (const [n, f] of tests) { try { await f(); console.log('PASS', n); } catch (e) { bad++; console.log('FAIL', n, '\n', e.stack.split('\n').slice(0, 12).join('\n')); } } console.log('failures', bad); process.exit(bad ? 1 : 0); })();

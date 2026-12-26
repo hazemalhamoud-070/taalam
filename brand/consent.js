@@ -12,13 +12,13 @@
   var on = false, sender = null, bar = null, dlg = null, listeners = [], nQ = 0, watch = null;
 
   var STR = {
-    ar: { title: 'قبل أن تبدأ', info: 'هذا تطبيق للتدريب، ولا يتبع CBR. باستعماله تنطبق ', terms: 'شروط الاستعمال', and: '، وتقدّمك يبقى على جهازك: ', privacy: 'الخصوصية', dot: '.', ok: 'فهمت', go: 'متابعة',
+    ar: { title: 'قبل أن تبدأ', info: 'هذا تطبيق للتدريب، ولا يتبع CBR. باستعماله تنطبق ', terms: 'شروط الاستعمال', and: '. كيف نحفظ بياناتك: ', privacy: 'الخصوصية', dot: '.', ok: 'فهمت', go: 'متابعة',
       ask: 'أوافق على إحصاءات استعمال التطبيق', why: 'اختياري. نحفظ اسم الخطوة واليوم فقط، مثل «بدأ اختباراً»، وفقط إذا كان لديك حساب. التطبيق يعمل كاملاً بدونها.',
       manage: 'خيارات الخصوصية', tYes: 'وافقت على الشروط في ', tNo: 'الموافقة على الشروط مطلوبة فقط عند إنشاء حساب.', aOff: 'لا نجمع أي إحصاءات الآن، لذلك لا يوجد ما تختاره.', save: 'احفظ', close: 'إغلاق', saved: 'حُفظ اختيارك.' },
-    tr: { title: 'Başlamadan önce', info: 'Bu bir alıştırma uygulamasıdır ve CBR’ye bağlı değildir. Kullanırken ', terms: 'kullanım koşulları', and: ' geçerlidir. İlerlemen cihazında kalır: ', privacy: 'Gizlilik', dot: '.', ok: 'Anladım', go: 'Devam et',
+    tr: { title: 'Başlamadan önce', info: 'Bu bir alıştırma uygulamasıdır ve CBR’ye bağlı değildir. Kullanırken ', terms: 'kullanım koşulları', and: ' geçerlidir. Verilerini nasıl sakladığımız: ', privacy: 'Gizlilik', dot: '.', ok: 'Anladım', go: 'Devam et',
       ask: 'Uygulama kullanım istatistiklerini kabul ediyorum', why: 'İsteğe bağlı. Yalnızca “teste başladı” gibi adımın adını ve günü saklarız, o da yalnızca hesabın varsa. Uygulama bunsuz da tam çalışır.',
       manage: 'Gizlilik tercihleri', tYes: 'Koşulları kabul ettiğin tarih: ', tNo: 'Koşulları kabul etmek yalnızca hesap açarken gerekir.', aOff: 'Şu anda istatistik toplamıyoruz; bu yüzden seçilecek bir şey yok.', save: 'Kaydet', close: 'Kapat', saved: 'Seçimin kaydedildi.' },
-    nl: { title: 'Voor je begint', info: 'Dit is een oefenapp en hoort niet bij het CBR. Als je de app gebruikt, gelden de ', terms: 'voorwaarden', and: '. Je voortgang blijft op je apparaat: ', privacy: 'Privacy', dot: '.', ok: 'Begrepen', go: 'Verder',
+    nl: { title: 'Voor je begint', info: 'Dit is een oefenapp en hoort niet bij het CBR. Als je de app gebruikt, gelden de ', terms: 'voorwaarden', and: '. Hoe we je gegevens bewaren: ', privacy: 'Privacy', dot: '.', ok: 'Begrepen', go: 'Verder',
       ask: 'Ik vind gebruiksstatistieken van de app goed', why: 'Niet verplicht. We bewaren alleen de naam van de stap en de dag, zoals ‘toets gestart’, en alleen als je een account hebt. Zonder werkt de app volledig.',
       manage: 'Privacykeuzes', tYes: 'Je ging akkoord met de voorwaarden op ', tNo: 'Akkoord gaan met de voorwaarden is alleen nodig als je een account maakt.', aOff: 'We verzamelen nu geen statistieken, dus er valt niets te kiezen.', save: 'Opslaan', close: 'Sluiten', saved: 'Je keuze is bewaard.' }
   };
@@ -100,7 +100,9 @@
       if (!on) console.info('MTConsent: analytics is off (no backend configured). The question is hidden and nothing is sent.');
       if (!o || o.firstRun !== false) firstRun();
     },
-    open: open, track: track, granted: granted, termsAccepted: termsAccepted, acceptTerms: acceptTerms,
+    open: open, track: track,
+    ask: function () { var a = read().analytics; return on && !(a && a.v === ANALYTICS) ? question(STR[lang()], false) : null; },   // for the sign-in form: an empty, optional box, or null
+    forget: function () { write({ terms: null, analytics: null }); }, granted: granted, termsAccepted: termsAccepted, acceptTerms: acceptTerms,
     record: read, setAnalytics: setAnalytics, connect: function (f) { sender = typeof f === 'function' ? f : null; },
     onChange: function (f) { listeners.push(f); }
   };
