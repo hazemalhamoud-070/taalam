@@ -1,0 +1,255 @@
+/* مدرسة الطريق / driving section — view styles. Colours, type, header and switch come from ../brand/shell.css; rules: ../brand/DESIGN.md.
+   Flat colour fields and hairline rows. Arabic RTL first; logical properties so tr/nl (LTR) mirror. Targets are at least 44px. */
+:root{--fs:17px;--lh:1.7;--gut:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));--tabs:calc(64px + env(safe-area-inset-bottom,0px));--d:to right}
+[dir="rtl"]{--d:to left}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{overflow-y:scroll;scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 var(--fs)/var(--lh) var(--f-body);-webkit-tap-highlight-color:transparent}
+body.sz2{--fs:20px} body.sz3{--fs:23px}
+body.ease{--lh:2;word-spacing:.08em}
+.w{width:100%;max-width:1080px;margin-inline:auto;padding-inline:var(--gut)}
+section.w{padding-block-start:40px}
+#app{display:block;padding-block-end:calc(40px + var(--tabs))}
+#app:focus{outline:none}
+:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button[disabled]{cursor:default}
+.ti{flex:none}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;inset-inline-start:8px;top:-80px;z-index:40;background:var(--yellow);color:var(--on-yellow);padding:10px 16px;border-radius:var(--r);font-weight:600}
+.skip:focus{top:8px}
+.spacer{flex:1}
+
+/* ---------- Header tools ---------- */
+.langs{display:flex}
+.langs .sh-btn{min-width:40px;padding:0 4px}
+
+/* ---------- Type ---------- */
+h1,h2{font-family:var(--f-display);font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,1.75em,44px);line-height:1.3} h2{font-size:1.3em;line-height:1.4}
+.lead{color:var(--muted);margin:4px 0 0;max-width:62ch}
+.small,.note{color:var(--muted);font-size:max(14px,.85em);line-height:1.6;margin:12px 0 0}
+.note{padding-block-start:40px;margin:0 auto}
+.help{color:var(--muted);font-size:max(14px,.88em);line-height:1.6;margin-top:2px;font-weight:400}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px 24px;border:2px solid var(--action);border-radius:var(--r);background:var(--action);color:var(--on-action);font-weight:600;line-height:1.35;text-align:center;transition:background-color .14s,border-color .14s,color .14s}
+.btn:active:not([disabled]),.opt:active:not([disabled]),.sh-btn:active{transform:translateY(1px)}
+.btn.main{background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow)}
+.btn.ghost{background:none;border-color:var(--line);color:var(--ink)}
+.btn.sm{min-height:44px;padding:4px 16px}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:24px}
+.tbtn,.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:var(--r);background:none;color:var(--action);font-size:max(15px,.88em);font-weight:600;line-height:1.3;transition:background-color .14s}
+.ib{padding:0;color:var(--ink);flex:none}
+.tbtn .ti{width:20px;height:20px}
+.tbtn[disabled]{color:var(--muted);opacity:.6}
+@media (hover:hover){
+  .btn.main:hover:not([disabled]){background:#ffdb4d;border-color:#ffdb4d}
+  .btn:not(.main,.ghost):hover{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+  .btn.ghost:hover:not([disabled]){border-color:var(--ink)}
+  .tbtn:hover:not([disabled]),.ib:hover{background:var(--field)}
+  .topic:hover,.mode:hover{background:var(--field)}
+  .opt:hover:not([disabled],.pick,div){border-color:var(--action)}
+}
+
+/* ---------- Signature: the dashed centre line as progress ---------- */
+.road{height:4px;background:repeating-linear-gradient(var(--d),var(--line) 0 24px,transparent 24px 40px)}
+.road i{display:block;height:100%;background:repeating-linear-gradient(var(--d),var(--yellow) 0 24px,var(--ground) 24px 40px);transition:width .24s}
+
+/* ---------- Home ---------- */
+.hero{background:var(--sign);color:#fff}
+.hero-tx{padding:28px 16px 24px;padding-inline:var(--gut)}
+.hero h1{font-size:clamp(30px,8vw,46px);line-height:1.3}
+.hero-tx>p{margin:8px 0 20px;font-size:1.06em;max-width:40ch}
+.hero .btn.main{min-height:56px;width:100%;font-size:1.12em}
+.hero :focus-visible{outline-color:#fff}
+.back .hero:has(#b-h) .hero-tx>*{visibility:hidden}
+.facts{margin-top:24px;font-size:max(14px,.9em)}
+.facts .road{background:repeating-linear-gradient(var(--d),#5f8fcb 0 24px,transparent 24px 40px)}
+.facts .road i{background:repeating-linear-gradient(var(--d),var(--yellow) 0 24px,var(--sign) 24px 40px)}
+.facts p{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:0 20px;font-variant-numeric:tabular-nums}
+.art,.art img{display:block;width:100%}
+.art{background:var(--sign)}
+.art img{height:auto}
+
+/* ---------- Rows ---------- */
+.rows{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.rows>li{border-bottom:1px solid var(--line);padding:14px 0}
+.mode,.topic{position:relative;display:flex;align-items:center;gap:16px;width:100%;padding:14px 0;padding-inline-end:28px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;min-height:72px;transition:background-color .14s}
+.mode::after,.topic::after{content:"";position:absolute;inset-inline-end:6px;top:calc(50% - 5px);width:9px;height:9px;border:solid var(--muted);border-width:2px 2px 0 0;transform:rotate(45deg)}
+[dir="rtl"] :is(.mode,.topic)::after{transform:rotate(-135deg)}
+.mode>.ti{width:28px;height:28px;color:var(--action);margin-inline:4px}
+.mode .tx,.topic .tx{flex:1;min-width:0;display:block}
+.mode strong,.topic .nm{display:block;font-weight:600;line-height:1.45}
+.mode small,.topic .meta{display:block;color:var(--muted);font-size:max(14px,.85em);line-height:1.5;font-variant-numeric:tabular-nums}
+.topic>svg{width:52px;height:52px;flex:none}
+.topic .road{margin-top:8px;max-width:360px}
+.lessons .src{color:var(--muted);font-size:max(14px,.85em)}
+.tip{display:flex;gap:12px;background:var(--field);border-radius:var(--r-lg);padding:16px;margin:16px 0 0}
+.tip .ti{margin-top:2px;color:var(--action)}
+
+/* ---------- Topic lesson ---------- */
+section.lesson{padding-block-start:0}
+.l-head{display:flex;gap:20px;align-items:center;margin:12px 0 20px}
+.l-head>svg{width:88px;height:88px;flex:none}
+.rules{list-style:none;margin:24px 0 0;padding:0}
+.rule{border-top:1px solid var(--line);padding:24px 0}
+.r-tx{display:grid;grid-template-columns:32px 1fr;gap:12px}
+.rule .k{font:700 24px/1.3 var(--f-display);font-variant-numeric:tabular-nums}
+.rule p{margin:0}
+.rule .nl{font-family:var(--f-display);font-weight:700;font-size:max(15px,.9em);line-height:1.5;margin-top:8px;unicode-bidi:isolate;width:fit-content}
+.rule .tbtn{margin-top:4px;margin-inline-start:-10px}
+.rule .pic{margin-top:12px}
+.rule .pic svg{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
+.rule .pic.sg{background:var(--field);border-radius:var(--r-lg);padding:20px;display:grid;place-items:center}
+.rule .pic.sg svg{width:132px;border-radius:0}
+
+/* ---------- Question (practice, learn card, exam, flashcards) ---------- */
+.q{max-width:1080px;margin-inline:auto;display:flex;flex-direction:column}
+.q-top{display:flex;align-items:center;gap:4px;min-height:52px}
+.q .q-top{padding-inline:max(6px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}
+.lesson .q-top{margin-inline:-10px}
+.q-n{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.q>.road{margin-inline:16px;margin-block-end:12px;flex:none}
+.q-pic svg{display:block;width:100%;height:auto}
+.q-pic .qsign{background:var(--field);display:grid;place-items:center;padding:20px}
+.q-pic .qsign svg{width:min(168px,44vw)}
+.q-body{padding:16px;padding-inline:var(--gut)}
+.q-cat{display:flex;align-items:center;gap:12px;margin:0;color:var(--muted);font-size:max(14px,.85em);line-height:1.5}
+.q-sg svg{display:block;width:44px;height:44px}
+.qtext{font-size:1.15em;font-weight:600;line-height:1.55;margin:2px 0 0;text-wrap:pretty}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 12px;border:2px solid var(--field);border-radius:var(--r);background:var(--field);color:var(--ink);text-align:start;line-height:1.5;transition:background-color .14s,border-color .14s}
+body.ease .opt{padding-block:14px}
+.opt .ltr{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ground);display:grid;place-items:center;font-size:15px;font-weight:600;line-height:1;transition:background-color .14s,color .14s}
+.opt .ltr .ti{width:20px;height:20px}
+.opt.pick{border-color:var(--action);background:var(--ground)}
+.opt.pick .ltr{background:var(--action);color:var(--on-action)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .ltr{background:var(--ok);color:var(--ground)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .ltr{background:var(--bad);color:var(--ground)}
+.opt.gone{color:var(--muted);text-decoration:line-through;opacity:.6}
+div.opt{margin-top:14px} .opts div.opt{margin:0}
+.why{margin-top:16px}
+.why p{margin:0}
+.why b{display:block;font-family:var(--f-display);font-size:1.15em;line-height:1.5}
+.why.good b{color:var(--ok)} .why.miss b{color:var(--bad)}
+.flash{display:block;border-radius:var(--r)} .flash[role=button]{cursor:pointer;min-height:140px}
+.flash .lead{margin-top:16px}
+.timer{font:600 18px/1 var(--f-body);font-variant-numeric:tabular-nums;direction:ltr;padding-inline:8px}
+
+/* the action bar: under the thumb on phones */
+.bar{position:sticky;bottom:0;z-index:6;background:var(--ground);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;gap:10px;align-items:center}
+.bar:empty{display:none}
+.bar .btn.main{flex:1}
+.bar>.w{padding:0;display:flex}
+.bar .ib{width:52px;height:52px;color:var(--action)}
+.q>.bar{margin-top:auto}
+@media (max-width:899px){
+  .focus #app,.sub #app{padding-block-end:0}
+  .focus .tabbar,.sub .tabbar,.focus .sw{display:none}
+  .focus .sh{position:static}
+  .focus .q{min-height:calc(100dvh - 56px - env(safe-area-inset-top,0px))}
+}
+
+/* ---------- Exam: question list ---------- */
+.qgrid{margin-top:20px;border-top:1px solid var(--line)}
+.qgrid>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;font-weight:600}
+.qgrid>summary::-webkit-details-marker{display:none}
+.qgrid .cnt{margin-inline-start:auto;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.qn-in{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;padding-block:4px 12px}
+.qn{min-height:44px;border:2px solid var(--line);border-radius:var(--r);background:none;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;padding:0}
+.qn.done{background:var(--field);border-color:var(--action)}
+.qn.cur{background:var(--action);border-color:var(--action);color:var(--on-action)}
+
+/* ---------- Result ---------- */
+.result{background:var(--field);padding-block:32px 40px}
+.result h1{font:400 1em/1.5 var(--f-body);color:var(--muted)}
+.result .big{font:700 clamp(44px,14vw,80px)/1.3 var(--f-display);font-variant-numeric:tabular-nums}
+.result .road{margin:8px 0 16px;max-width:560px}
+.result .road i{background:repeating-linear-gradient(var(--d),var(--yellow) 0 24px,var(--field) 24px 40px)}
+.result p{margin:0;font-weight:600;font-size:1.1em;display:flex;align-items:center;gap:10px}
+.result.pass{background:var(--ok-soft)} .result.fail{background:var(--bad-soft)}
+.result.pass p{color:var(--ok)} .result.fail p{color:var(--bad)}
+.result.pass .road i{background:repeating-linear-gradient(var(--d),var(--ok) 0 24px,transparent 24px 40px)}
+.result.fail .road i{background:repeating-linear-gradient(var(--d),var(--bad) 0 24px,transparent 24px 40px)}
+.result:is(.pass,.fail) .btn.ghost{border-color:var(--muted)}
+.rev{border-top:1px solid var(--line);margin-top:16px;padding:24px 0 16px}
+.rev .q-pic{margin-bottom:14px} .rev .q-pic svg,.rev .qsign{border-radius:var(--r-lg)}
+.wait{min-height:50vh}
+
+/* ---------- Settings ---------- */
+.set{border-top:1px solid var(--line);padding:18px 0;margin:0}
+.lead+.set{margin-top:20px}
+.set strong{display:block;font-weight:600}
+.set .d{color:var(--muted);font-size:max(14px,.88em);line-height:1.6;margin:0}
+.set .d[data-bad]{color:var(--bad)}
+.set .tbtn{margin-block-start:6px;margin-inline-start:-10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.seg button{min-height:44px;min-width:52px;padding:4px 16px;border:2px solid var(--line);border-radius:var(--r);background:none;font-size:max(15px,.92em);transition:background-color .14s,border-color .14s,color .14s}
+.seg button.on{background:var(--action);border-color:var(--action);color:var(--on-action);font-weight:600}
+
+/* ---------- Tab bar: bottom on phones, one plain row under the header from 900px ---------- */
+.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:10;height:var(--tabs);background:var(--ground);border-top:1px solid var(--line);padding:0 8px env(safe-area-inset-bottom,0px)}
+.tabbar .in{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin-inline:auto}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:63px;padding:0 2px;border:0;background:none;color:var(--muted);font-size:14px;line-height:1.2;transition:color .14s}
+.tab.on{color:var(--ink);font-weight:600}
+.tab.on::before{content:"";position:absolute;top:-1px;inset-inline:22%;height:4px;background:var(--yellow)}
+
+/* ---------- Dialog and PWA notices (js/pwa.js) ---------- */
+.askbg{position:fixed;inset:0;z-index:30;background:rgba(21,24,29,.66);display:grid;place-items:center;padding:16px}
+.askbox{background:var(--ground);color:var(--ink);border-radius:var(--r-lg);padding:24px;max-width:420px;width:100%}
+.askbox p{margin:0;font-weight:600;font-size:1.1em;line-height:1.6}
+.askbox .row{justify-content:flex-end} .askbox .btn{min-width:88px}
+.pwa-toast{position:fixed;inset-inline:0;bottom:var(--tabs);z-index:9;background:var(--ink);color:var(--ground);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pwa-toast p{margin:0;flex:1 1 180px;font-size:16px;line-height:1.5}
+.pwa-toast .btn{background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow)}
+.pwa-toast .ib{color:inherit;background:none}
+.focus .pwa-toast,.sub .pwa-toast{display:none}
+.pwa-msg{margin:8px 0 0;color:var(--ok);font-size:max(14px,.88em);min-height:1.6em} .pwa-msg.bad{color:var(--bad)}
+.pwa-sub{margin-top:18px}
+.pwa-card .row{margin-top:12px}
+
+/* ---------- Phones: the tab bar already has Settings, so the header keeps only the languages ---------- */
+@media (max-width:899px){body:not(.focus,.sub) #hdr-set,#pwa-hdr-install{display:none}}
+@media (max-width:379px){
+  .langs .sh-btn{min-width:38px}
+  .q-top .tbtn{padding-inline:6px}
+}
+
+@media (max-width:339px){.sh-brand svg{display:none} .langs .sh-btn{min-width:36px;padding:0 2px}}
+
+/* ---------- From 700px ---------- */
+@media (min-width:700px){
+  section.w{padding-block-start:64px} section.lesson{padding-block-start:8px} section.sets{max-width:760px}
+  .hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+  .hero-tx{padding-block:48px;padding-inline-start:max(24px,calc((100vw - 1080px)/2 + 16px));padding-inline-end:32px;align-self:center}
+  .hero .btn.main{width:auto;min-width:240px}
+  .art{align-self:end;padding-block-start:32px}
+  .rows.modes,.rows.topics{display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
+  .rule{display:grid;grid-template-columns:1fr minmax(0,420px);gap:40px} .rule .pic{margin:0}
+  .rev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px} .rev>div:only-child{grid-column:1/-1}
+}
+@media (min-width:900px){
+  #app{padding-block-end:80px}
+  .tabbar{position:static;height:56px;border-top:0;border-bottom:1px solid var(--line);padding:0}
+  .tabbar .in{display:flex;gap:8px;max-width:1080px;padding-inline:16px}
+  .tab{flex-direction:row;gap:8px;min-height:55px;padding:0 16px;font-size:16px}
+  .tab:first-child{margin-inline-start:-16px}
+  .tab[data-tab="set"]{display:none}
+  .tab.on::before{top:auto;bottom:-1px;inset-inline:16px}
+  .tab:hover{color:var(--ink)}
+  .pwa-toast{bottom:0}
+  /* question: picture on one side, everything to read and press on the other */
+  .q{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:48px;padding:16px 16px 0;align-content:start}
+  .q-top,.q>.road{grid-column:1/-1} .q>.road{margin:0 0 28px} .q .q-top{padding-inline:0;margin-inline:-10px}
+  .q-pic{grid-row:3/5} .q-pic svg{border-radius:var(--r-lg)} .q-pic .qsign{border-radius:var(--r-lg);padding:48px} .q-pic .qsign svg{width:240px;border-radius:0}
+  .q-body{padding:0} .q>.bar{position:static;border:0;padding:24px 0 0;align-self:start;grid-column:2;z-index:auto;margin:0}
+  .q.nopic{max-width:720px;grid-template-columns:minmax(0,1fr)} .q.nopic>.bar{grid-column:1}
+  .bar>.w{padding-inline:16px} .bar .w .btn.main{flex:0 1 auto;min-width:280px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.opt.ok,.opt.bad,.opt.pick,.seg button.on,.tab.on,.qn.cur{outline:2px solid CanvasText;outline-offset:-2px}}

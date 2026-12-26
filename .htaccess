@@ -1,0 +1,94 @@
+# مدرسة الطريق — root config for Apache 2.4 / LiteSpeed (Hostinger). GitHub Pages ignores this file.
+# Works in any folder (no absolute paths) except ErrorDocument, see below.
+# madrasa/.htaccess is stricter and wins inside madrasa/: its headers replace these, and its rewrite rules run instead of these.
+# Do not use "RewriteOptions Inherit" there.
+
+AddDefaultCharset utf-8
+# 404.html uses links that start with /. If the site moves, change them and this line together.
+ErrorDocument 404 /404.html
+
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
+<IfModule mod_negotiation.c>
+  Options -MultiViews
+</IfModule>
+<IfModule mod_dir.c>
+  DirectoryIndex index.html
+</IfModule>
+
+# ---------- MIME types (needed because of nosniff) ----------
+<IfModule mod_mime.c>
+  AddType text/javascript .js .mjs
+  AddType text/css .css
+  AddType application/manifest+json .webmanifest
+  AddType application/json .json
+  AddType image/svg+xml .svg
+  AddType font/woff2 .woff2
+  AddType audio/mpeg .mp3
+  AddCharset utf-8 .html .js .mjs .css .webmanifest .json .svg .txt .xml
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # ---------- never serve private or development files (before the HTTPS redirect) ----------
+  # .git, .env, .htaccess ... but not /.well-known/ (SSL certificate checks)
+  RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+  RewriteRule ^(supabase|docs|tests|tools|deploy|node_modules|madrasa/tools)(/|$) - [F,L]
+  RewriteRule (^|/)(package(-lock)?\.json|[^/]*\.(md|mjs|sql|py|sh|log|bak|old|orig|swp|tmp|zip|tar|gz))$ - [F,L]
+
+  # ---------- force HTTPS (also behind the host's proxy / CDN) ----------
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# second lock on the same files, for a host without mod_rewrite
+<IfModule mod_alias.c>
+  RedirectMatch 403 /\.(?!well-known(/|$))
+  RedirectMatch 403 /(supabase|madrasa/tools)(/|$)
+</IfModule>
+<IfModule mod_authz_core.c>
+  <FilesMatch "^\.(?!well-known$)|\.(md|mjs|sql|py|sh|log|bak|old|orig|swp|tmp)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_headers.c>
+  # ---------- security headers ----------
+  # Each page has its own full policy in a <meta>. The browser enforces both, so this one only holds what is
+  # the same for all pages, plus frame-ancestors, which a <meta> cannot do.
+  Header always set Content-Security-Policy "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=()"
+  # allow-popups: a sign-in window (Google, Apple) must be able to answer
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  # HSTS, 1 year (ignored on plain HTTP)
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+  # the preview picture may be shown by other sites
+  <FilesMatch "^og\.png$">
+    Header always set Cross-Origin-Resource-Policy "cross-origin"
+  </FilesMatch>
+
+  # ---------- caching: file names have no version, so code is checked with the server each time (304) ----------
+  <FilesMatch "\.(html|js|mjs|css|json|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "^sw\.js$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(png|jpe?g|webp|avif|gif|svg|ico|woff2?|mp3)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>

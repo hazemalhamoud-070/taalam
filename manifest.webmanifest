@@ -1,0 +1,31 @@
+{
+  "name": "مدرسة الطريق",
+  "short_name": "مدرسة الطريق",
+  "description": "تطبيق واحد بقسمين للناطقين بالعربية في هولندا: تعلّم اللغة الهولندية من الصفر، والتدرّب على امتحان رخصة القيادة النظري.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a4a9b",
+  "theme_color": "#0a4a9b",
+  "categories": ["education"],
+  "icons": [
+    { "src": "brand/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "brand/app-icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "brand/app-icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "اللغة الهولندية",
+      "url": "./",
+      "icons": [{ "src": "brand/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "رخصة القيادة",
+      "url": "./madrasa/",
+      "icons": [{ "src": "brand/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

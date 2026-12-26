@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- مدرسة الطريق app icon (original): light sky, a road into the distance, a Dutch priority-road sign. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f2ff"/><stop offset="1" stop-color="#cfe2ff"/></linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6b82"/><stop offset="1" stop-color="#3c4a5e"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <path d="M0 330 Q256 300 512 330 V400 Q512 512 400 512 H112 Q0 512 0 400 Z" fill="#8fd18a"/>
+  <path d="M222 300 H290 L420 512 H92 Z" fill="url(#road)"/>
+  <path d="M252 312 h8 l4 34 h-16 z M247 372 h18 l5 50 h-28 z M240 452 h32 l6 60 h-44 z" fill="#ffffff"/>
+  <g transform="translate(256 178) rotate(45)">
+    <rect x="-92" y="-92" width="184" height="184" rx="18" fill="#ffffff" stroke="#18243a" stroke-opacity=".12" stroke-width="4"/>
+    <rect x="-56" y="-56" width="112" height="112" rx="8" fill="#ffc928"/>
+  </g>
+</svg>
