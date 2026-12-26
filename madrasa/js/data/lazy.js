@@ -5,7 +5,11 @@
 import { META } from './meta.js';
 let IDX=[];
 for(const g of META.split(' ')){const [t,id,x]=g.split(',');IDX.push({t:t||IDX[IDX.length-1].t,id,src:!!x})}
-const DB={Q:null,EXAM_Q:null,YN:null};
+/* NEAR: id -> set of ids that ask almost the same (js/data/near.js) */
+const DB={Q:null,EXAM_Q:null,YN:null,NEAR:new Map()};
 let p=null;
-const load=()=>p||(p=import('./index.js').then(m=>{DB.Q=m.Q;DB.EXAM_Q=m.EXAM_Q;DB.YN=m.YN;IDX=m.Q;return DB}).catch(e=>{p=null;throw e}));
+const load=()=>p||(p=Promise.all([import('./index.js'),import('./near.js')]).then(([m,n])=>{
+  const link=(a,b)=>{if(!DB.NEAR.has(a))DB.NEAR.set(a,new Set());DB.NEAR.get(a).add(b)};
+  for(const g of n.NEAR.split(',')){const [a,...l]=g.split(' ');for(const b of l){link(a,b);link(b,a)}}
+  DB.Q=m.Q;DB.EXAM_Q=m.EXAM_Q;DB.YN=m.YN;IDX=m.Q;return DB}).catch(e=>{p=null;throw e}));
 export { IDX, DB, load };

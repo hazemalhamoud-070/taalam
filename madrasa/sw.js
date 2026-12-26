@@ -2,7 +2,7 @@
    Works fully offline after the first visit. Also holds the shared ../brand files (same origin). To ship an update: run `node tools/sw-update.mjs`
    (refreshes ASSETS and VERSION below), upload, and the app shows an "update" banner. */
 /* @generated-start (tools/sw-update.mjs) */
-const VERSION = '8dce13f309';
+const VERSION = '4d466b827a';
 const ASSETS = [
   './',
   './index.html',
@@ -36,6 +36,7 @@ const ASSETS = [
   './js/data/lazy.js',
   './js/data/legacy-ids.js',
   './js/data/meta.js',
+  './js/data/near.js',
   './js/data/questions-core.js',
   './js/data/questions-exams.js',
   './js/data/questions-extra.js',
