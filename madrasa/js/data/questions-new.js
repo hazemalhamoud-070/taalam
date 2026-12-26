@@ -110,21 +110,21 @@ A('alc',{k:'r',v:[['police','A','A',0,{x:194,y:70}],['car','A','me',0,{x:167,y:1
  ['Dün akşam uyuşturucu kullandınız, alkol içmediniz. Bugün hiç düşünmeden araç kullanabilir misiniz?',YN.tr,'Uyuşturucu sandığınızdan uzun süre vücutta kalıp sürüşü etkileyebilir. Etkisi altında sürmek yasaktır.'],
  ['Je hebt gisteravond drugs gebruikt en geen alcohol gedronken. Mag je vandaag zonder nadenken rijden?',YN.nl,'Drugs kunnen langer in je lichaam blijven en je rijden beïnvloeden dan je denkt. Rijden onder invloed is verboden.']);
 A('alc','COP_UP',2,
- ['شربت كأساً واحدة وتعاطيت أيضاً القليل من المخدرات. ما الحد المسموح للكحول في هذه الحالة؟',['0.5 بالألف','0.2 بالألف','صفر: الجمع بينهما ممنوع'],'عند الجمع بين الكحول والمخدرات يكون الحد صفراً.'],
- ['Bir kadeh içtiniz ve biraz da uyuşturucu kullandınız. Bu durumda alkol sınırı nedir?',['0,5 promil','0,2 promil','Sıfır: ikisi birlikte yasak'],'Alkol ve uyuşturucu birlikteyse sınır sıfırdır.'],
- ['Je hebt één glas op en ook een beetje drugs gebruikt. Welke alcohollimiet geldt dan?',['0,5 promille','0,2 promille','Nul: de combinatie is verboden'],'Bij alcohol samen met drugs geldt een nulgrens.']);
+ ['شربت كأساً واحدة وتعاطيت أيضاً القليل من المخدرات. ما الحد المسموح للكحول في هذه الحالة؟',["0.5 بالألف كالمعتاد","0.2 بالألف كالسائق المبتدئ","صفر، فالجمع بينهما ممنوع"],'عند الجمع بين الكحول والمخدرات يكون الحد صفراً.'],
+ ['Bir kadeh içtiniz ve biraz da uyuşturucu kullandınız. Bu durumda alkol sınırı nedir?',["0,5 promil, normalde olduğu gibi","0,2 promil, yeni sürücülerdeki gibi","Sıfır, çünkü ikisi birlikte yasak"],'Alkol ve uyuşturucu birlikteyse sınır sıfırdır.'],
+ ['Je hebt één glas op en ook een beetje drugs gebruikt. Welke alcohollimiet geldt dan?',["0,5 promille, zoals normaal","0,2 promille, zoals bij beginners","Nul, want de combinatie is verboden"],'Bij alcohol samen met drugs geldt een nulgrens.']);
 A('alc','FIRSTAID',1,
- ['أخذت حبة منوّم في الليل. هل يمكن أن تؤثر على قيادتك صباحاً؟',['لا، النوم يزيل أثرها','نعم، اقرأ النشرة واسأل الصيدلي','فقط إذا شربت قهوة'],'بعض أدوية النوم تؤثر حتى الصباح التالي. اقرأ النشرة وانتبه للملصق الأصفر.'],
- ['Gece bir uyku hapı aldınız. Sabah sürüşünüzü etkileyebilir mi?',['Hayır, uyku etkisini giderir','Evet, prospektüsü okuyun ve eczacıya sorun','Sadece kahve içerseniz'],'Bazı uyku ilaçları ertesi sabaha kadar etkilidir. Prospektüsü okuyun ve sarı etikete dikkat edin.'],
- ['Je hebt ’s nachts een slaappil genomen. Kan die je rijden ’s ochtends nog beïnvloeden?',['Nee, slapen haalt het eruit','Ja, lees de bijsluiter en vraag het de apotheek','Alleen als je koffie drinkt'],'Sommige slaapmiddelen werken de volgende ochtend nog. Lees de bijsluiter en let op de gele sticker.']);
+ ['أخذت حبة منوّم في الليل. هل يمكن أن تؤثر على قيادتك صباحاً؟',["لا، فأثرها يزول بعد ليلة من النوم","نعم، اقرأ النشرة واسأل الصيدلي","لا، إذا شربت القهوة أولاً في الصباح"],'بعض أدوية النوم تؤثر حتى الصباح التالي. اقرأ النشرة وانتبه للملصق الأصفر.'],
+ ['Gece bir uyku hapı aldınız. Sabah sürüşünüzü etkileyebilir mi?',["Hayır, bir gece uyuyunca etkisi geçer","Evet, prospektüsü okuyun, eczacıya sorun","Hayır, sabah önce kahve içerseniz"],'Bazı uyku ilaçları ertesi sabaha kadar etkilidir. Prospektüsü okuyun ve sarı etikete dikkat edin.'],
+ ['Je hebt ’s nachts een slaappil genomen. Kan die je rijden ’s ochtends nog beïnvloeden?',["Nee, na een nacht slapen is hij uitgewerkt","Ja, lees de bijsluiter en vraag de apotheek","Nee, als je ’s ochtends eerst koffie drinkt"],'Sommige slaapmiddelen werken de volgende ochtend nog. Lees de bijsluiter en let op de gele sticker.']);
 A('alc',{k:'r',fx:'night',v:[['car','A','me',0,{x:167,y:150}]]},1,
- ['كم يحتاج الجسم تقريباً للتخلص من كأس واحدة من الكحول؟',['15 دقيقة','نحو ساعة ونصف','6 ساعات'],'الكبد يحتاج نحو ساعة ونصف لكل كأس، ولا شيء يسرّع ذلك.'],
- ['Vücudun bir kadeh alkolden kurtulması yaklaşık ne kadar sürer?',['15 dakika','Yaklaşık bir buçuk saat','6 saat'],'Karaciğer her kadeh için yaklaşık bir buçuk saat ister; bunu hızlandıran bir şey yoktur.'],
- ['Hoe lang doet je lichaam ongeveer over het afbreken van één glas alcohol?',['15 minuten','Ongeveer anderhalf uur','6 uur'],'Je lever doet ongeveer anderhalf uur over een glas, en niets maakt dat sneller.']);
+ ['كم يحتاج الجسم تقريباً للتخلص من كأس واحدة من الكحول؟',["نحو ربع ساعة","نحو ساعة ونصف","نحو ست ساعات"],'الكبد يحتاج نحو ساعة ونصف لكل كأس، ولا شيء يسرّع ذلك.'],
+ ['Vücudun bir kadeh alkolden kurtulması yaklaşık ne kadar sürer?',["Yaklaşık on beş dakika","Yaklaşık bir buçuk saat","Yaklaşık altı saat"],'Karaciğer her kadeh için yaklaşık bir buçuk saat ister; bunu hızlandıran bir şey yoktur.'],
+ ['Hoe lang doet je lichaam ongeveer over het afbreken van één glas alcohol?',["Ongeveer een kwartier","Ongeveer anderhalf uur","Ongeveer zes uur"],'Je lever doet ongeveer anderhalf uur over een glas, en niets maakt dat sneller.']);
 A('alc',{k:'r',v:[['police','A','A',0,{x:194,y:70}],['car','A','me',0,{x:167,y:150}]]},0,
- ['الشرطة تطلب منك اختبار نفخ للكحول وأنت ترفض. ما الحكم؟',['هذا مخالفة يعاقب عليها القانون','مسموح إذا لم تشرب','لا شيء يحدث'],'رفض اختبار الكحول مخالفة يعاقب عليها، وغالباً تُسحب رخصتك.'],
- ['Polis sizden alkol üfleme testi istiyor ve siz reddediyorsunuz. Sonuç?',['Bu cezalandırılan bir suçtur','İçmediyseniz serbesttir','Hiçbir şey olmaz'],'Alkol testini reddetmek cezalandırılır; çoğu zaman ehliyetinize el konur.'],
- ['De politie vraagt je om een blaastest en je weigert. Wat is het gevolg?',['Dat is strafbaar','Dat mag als je niet hebt gedronken','Er gebeurt niets'],'Weigeren van een blaastest is strafbaar; meestal wordt je rijbewijs ingevorderd.']);
+ ['الشرطة تطلب منك اختبار نفخ للكحول وأنت ترفض. ما الحكم؟',["هذه مخالفة يعاقب عليها القانون","هذا مسموح إذا لم تشرب الكحول","تحصل على تحذير شفهي فقط"],'رفض اختبار الكحول مخالفة يعاقب عليها، وغالباً تُسحب رخصتك.'],
+ ['Polis sizden alkol üfleme testi istiyor ve siz reddediyorsunuz. Sonuç?',["Bu, cezası olan bir suçtur","Alkol almadıysanız serbesttir","Sadece bir uyarı alırsınız"],'Alkol testini reddetmek cezalandırılır; çoğu zaman ehliyetinize el konur.'],
+ ['De politie vraagt je om een blaastest en je weigert. Wat is het gevolg?',["Dat is een strafbaar feit","Dat mag als je nuchter bent","Je krijgt alleen een waarschuwing"],'Weigeren van een blaastest is strafbaar; meestal wordt je rijbewijs ingevorderd.']);
 A('alc',{k:'h',sh:1,v:[['car','A','me',0,{x:194,y:140}],['car','A','',0,{x:150,y:60}]]},2,
  ['تشعر بالنعاس أثناء القيادة على الطريق السريع. ما الذي يساعد فعلاً؟',["فتح النافذة ومتابعة القيادة بهواء بارد","رفع صوت الراديو والتحدث مع الركاب","التوقف في مكان آمن للراحة أو النوم"],'النافذة والراديو يساعدان لدقائق فقط. الحل الحقيقي: توقف واسترح.'],
  ['Otoyolda sürerken uykunuz geliyor. Gerçekten ne işe yarar?',["Camı açıp içeri giren serin havayla yola devam etmek","Radyoyu açıp yanınızdakilerle konuşmak","Güvenli bir yerde durup dinlenmek veya uyumak"],'Cam ve radyo sadece birkaç dakika işe yarar. Gerçek çözüm: durun ve dinlenin.'],
@@ -132,9 +132,9 @@ A('alc',{k:'h',sh:1,v:[['car','A','me',0,{x:194,y:140}],['car','A','',0,{x:150,y
 
 /* ---------- Ongevallen en eerste hulp ---------- */
 A('aid',{k:'r',hz:1,tri:[178,165],v:[['car','A','me',0,{x:178,y:80}]]},0,
- ['وصلت أولاً إلى مكان حادث. ما أول شيء تفعله؟',['أنتبه للخطر وأؤمّن المكان','أسحب المصابين من السيارة فوراً','أصوّر الحادث'],'أولاً سلامتك وسلامة الآخرين، ثم 112، ثم الإسعاف الأولي.'],
- ['Bir kaza yerine ilk siz geldiniz. İlk ne yaparsınız?',['Tehlikeye dikkat eder ve yeri güvenli hale getiririm','Yaralıları hemen araçtan çekerim','Kazanın fotoğrafını çekerim'],'Önce kendinizin ve başkalarının güvenliği, sonra 112, sonra ilk yardım.'],
- ['Je komt als eerste bij een ongeval. Wat doe je eerst?',['Letten op gevaar en de plek veilig maken','De gewonden direct uit de auto halen','Foto’s maken'],'Eerst je eigen veiligheid en die van anderen, dan 112 bellen, dan eerste hulp.']);
+ ['وصلت أولاً إلى مكان حادث. ما أول شيء تفعله؟',["أنتبه للخطر وأؤمّن مكان الحادث","أُخرج المصابين فوراً من السيارات","أصوّر الحادث للشرطة والتأمين"],'أولاً سلامتك وسلامة الآخرين، ثم 112، ثم الإسعاف الأولي.'],
+ ['Bir kaza yerine ilk siz geldiniz. İlk ne yaparsınız?',["Tehlikeye dikkat eder, yeri güvenli hale getiririm","Yaralıları hemen araçlardan dışarı çıkarırım","Polis ve sigorta için kazanın fotoğrafını çekerim"],'Önce kendinizin ve başkalarının güvenliği, sonra 112, sonra ilk yardım.'],
+ ['Je komt als eerste bij een ongeval. Wat doe je eerst?',["Letten op gevaar en de plek veilig maken","De gewonden meteen uit de auto’s halen","Foto’s maken voor de politie en de verzekering"],'Eerst je eigen veiligheid en die van anderen, dan 112 bellen, dan eerste hulp.']);
 A('aid',{k:'r',v:[['amb','A','A',0,{x:167,y:60}],['car','A','me',0,{x:133,y:150,r:180,hz:1}]]},0,
  ['حادث فيه جرحى. بأي رقم تتصل؟',['112','0900-8844','رقم شركة التأمين'],'في الحالات الطارئة مع جرحى تتصل بـ112.'],
  ['Yaralılı bir kaza var. Hangi numarayı ararsınız?',['112','0900-8844','Sigorta şirketinin numarası'],'Yaralı olan acil durumlarda 112’yi ararsınız.'],
@@ -144,25 +144,25 @@ A('aid','FIRSTAID',1,
  ['Bilinci kapalı bir yaralı normal nefes alıyor. Ne yaparsınız?',["Sırtını bir yere dayayıp oturturum","Yan yatış (koma) pozisyonuna getiririm","Sırtüstü bırakıp bacaklarını kaldırırım"],'Nefes alan bilinçsiz kişi: hava yolu açık kalsın diye yan yatış pozisyonu.'],
  ['Een slachtoffer is bewusteloos maar ademt normaal. Wat doe je?',["Rechtop tegen een muur laten zitten","In de stabiele zijligging leggen","Op de rug laten en de benen optillen"],'Bewusteloos en ademt: stabiele zijligging, zodat de luchtweg vrij blijft.']);
 A('aid','FIRSTAID',2,
- ['مصاب لا يتنفس. ماذا تفعل؟',['أنتظر الإسعاف دون أن ألمسه','أضعه في وضعية جانبية','أتصل بـ112 وأبدأ الإنعاش القلبي (وجهاز AED إن وُجد)'],'من لا يتنفس يحتاج إنعاشاً فوراً. كل دقيقة مهمة.'],
- ['Yaralı nefes almıyor. Ne yaparsınız?',['Dokunmadan ambulansı beklerim','Yan yatırırım','112’yi arar ve kalp masajına başlarım (varsa AED)'],'Nefes almayan kişiye hemen kalp masajı gerekir. Her dakika önemlidir.'],
- ['Een slachtoffer ademt niet. Wat doe je?',['Wachten op de ambulance zonder hem aan te raken','In de zijligging leggen','112 bellen en beginnen met reanimeren (en een AED als die er is)'],'Wie niet ademt, moet direct gereanimeerd worden. Elke minuut telt.']);
+ ['مصاب لا يتنفس. ماذا تفعل؟',["أضعه في وضعية جانبية وأتصل بـ 112","أتركه كما هو وأنتظر سيارة الإسعاف","أتصل بـ 112 وأبدأ الإنعاش القلبي"],'من لا يتنفس يحتاج إنعاشاً فوراً. كل دقيقة مهمة.'],
+ ['Yaralı nefes almıyor. Ne yaparsınız?',["Yan yatırır ve 112’yi ararım","Dokunmadan ambulansı beklerim","112’yi arar, kalp masajına başlarım"],'Nefes almayan kişiye hemen kalp masajı gerekir. Her dakika önemlidir.'],
+ ['Een slachtoffer ademt niet. Wat doe je?',["In de stabiele zijligging leggen en 112 bellen","Hem laten liggen en op de ambulance wachten","112 bellen en beginnen met reanimeren"],'Wie niet ademt, moet direct gereanimeerd worden. Elke minuut telt.']);
 A('aid',{k:'r',v:[['moto','A','A',0,{x:160,y:90,r:70}],['car','A','me',0,{x:167,y:160,hz:1}]]},1,
- ['راكب دراجة نارية سقط ويتنفس بشكل طبيعي. هل تنزع خوذته؟',['نعم، دائماً','لا، إلا إذا كان ذلك ضرورياً للتنفس','نعم، ليشعر بالراحة'],'نزع الخوذة قد يضر الرقبة. لا تنزعها إلا إذا كان التنفس في خطر.'],
- ['Düşen bir motosikletli normal nefes alıyor. Kaskını çıkarır mısınız?',['Evet, her zaman','Hayır, sadece nefes için gerekirse','Evet, rahat etsin diye'],'Kaskı çıkarmak boyna zarar verebilir. Sadece nefes tehlikedeyse çıkarın.'],
- ['Een motorrijder is gevallen en ademt normaal. Zet je zijn helm af?',['Ja, altijd','Nee, alleen als het nodig is voor de ademhaling','Ja, dan ligt hij prettiger'],'Een helm afzetten kan de nek beschadigen. Doe het alleen als de ademhaling in gevaar is.']);
+ ['راكب دراجة نارية سقط ويتنفس بشكل طبيعي. هل تنزع خوذته؟',["نعم، ليستلقي براحة أكبر على الأرض","لا، إلا إذا كان ذلك ضرورياً للتنفس","نعم، ليكون جاهزاً للنقل بسرعة"],'نزع الخوذة قد يضر الرقبة. لا تنزعها إلا إذا كان التنفس في خطر.'],
+ ['Düşen bir motosikletli normal nefes alıyor. Kaskını çıkarır mısınız?',["Evet, yerde daha rahat yatsın diye","Hayır, sadece nefes için gerekirse","Evet, nakil için hazır olsun diye"],'Kaskı çıkarmak boyna zarar verebilir. Sadece nefes tehlikedeyse çıkarın.'],
+ ['Een motorrijder is gevallen en ademt normaal. Zet je zijn helm af?',["Ja, want dan ligt hij prettiger op de grond","Nee, alleen als het nodig is voor de ademhaling","Ja, want dan is hij sneller klaar voor vervoer"],'Een helm afzetten kan de nek beschadigen. Doe het alleen als de ademhaling in gevaar is.']);
 A('aid',{k:'r',v:[['car','A','A',0,{x:196,y:70}],['car','A','me',0,{x:196,y:130}]]},0,
  ['اصطدام بسيط بأضرار مادية فقط، والسيارتان تستطيعان السير. ماذا تفعلان؟',["نركن السيارتين جانباً ونملأ معاً استمارة الأضرار الأوروبية","نترك السيارتين في مكانهما وننتظر الشرطة لتسجّل كل شيء","نتابع السير ويتصل كل منا بشركة تأمينه لاحقاً من البيت"],'أضرار مادية فقط: أخلِ الطريق واملأ الاستمارة معاً.'],
  ['Sadece maddi hasarlı küçük bir çarpışma; iki araç da gidebiliyor. Ne yaparsınız?',["Araçları kenara çeker, Avrupa kaza tutanağını birlikte doldururuz","Araçları yerinde bırakır, her şeyi kaydetmesi için polisi bekleriz","Yola devam eder, sigortamızı daha sonra evden ararız"],'Sadece maddi hasar: yolu boşaltın ve tutanağı birlikte doldurun.'],
  ['Een kleine aanrijding met alleen blikschade; beide auto’s kunnen nog rijden. Wat doen jullie?',["De auto’s aan de kant zetten en samen het schadeformulier invullen","De auto’s laten staan en wachten tot de politie alles heeft genoteerd","Meteen doorrijden en later thuis ieder de eigen verzekering bellen"],'Alleen blikschade: maak de weg vrij en vul samen het schadeformulier in.']);
 A('aid',{k:'r',v:[['car','A','A',0,{x:194,y:90,c:'#8a8f96'}],['car','A','me',0,{x:167,y:120}]],tx:[['!',180,80]]},1,
- ['أثناء الركن تصدم سيارة متوقفة ولا يراك أحد. ماذا تفعل؟',['أذهب، فلا أحد رأى ذلك','أترك بياناتي لصاحبها أو أبلغ الشرطة','أنتظر 5 دقائق ثم أذهب'],'الذهاب بعد حادث دون ترك بياناتك مخالفة يعاقب عليها.'],
- ['Park ederken duran bir araca çarpıyorsunuz ve kimse görmüyor. Ne yaparsınız?',['Giderim, kimse görmedi','Sahibine bilgilerimi bırakır veya polise haber veririm','5 dakika bekler sonra giderim'],'Kazadan sonra bilgi bırakmadan gitmek cezalandırılır.'],
- ['Bij het parkeren raak je een geparkeerde auto en niemand ziet het. Wat doe je?',['Wegrijden, niemand heeft het gezien','Mijn gegevens achterlaten bij de eigenaar of de politie melden','5 minuten wachten en dan weg'],'Doorrijden na een ongeval zonder je gegevens te geven is strafbaar.']);
+ ['أثناء الركن تصدم سيارة متوقفة ولا يراك أحد. ماذا تفعل؟',["أنتظر خمس دقائق ثم أغادر المكان","أترك بياناتي لصاحبها أو أبلغ الشرطة","أصوّر الأضرار بهاتفي ثم أغادر المكان"],'الذهاب بعد حادث دون ترك بياناتك مخالفة يعاقب عليها.'],
+ ['Park ederken duran bir araca çarpıyorsunuz ve kimse görmüyor. Ne yaparsınız?',["Beş dakika bekler, sonra oradan ayrılırım","Sahibine bilgilerimi bırakır veya polise bildiririm","Hasarın fotoğrafını çeker, sonra oradan ayrılırım"],'Kazadan sonra bilgi bırakmadan gitmek cezalandırılır.'],
+ ['Bij het parkeren raak je een geparkeerde auto en niemand ziet het. Wat doe je?',["Vijf minuten wachten en daarna wegrijden","Mijn gegevens achterlaten of de politie melden","Een foto van de schade maken en daarna wegrijden"],'Doorrijden na een ongeval zonder je gegevens te geven is strafbaar.']);
 A('aid','FIRSTAID',0,
- ['مصاب بحرق في يده. ما الإسعاف الأولي الصحيح؟',['تبريده بماء فاتر جارٍ لمدة 10 دقائق','وضع زبدة أو معجون أسنان','وضع ثلج مباشرة عليه'],'برّد الحرق بماء فاتر جارٍ نحو 10 دقائق. لا زبدة ولا ثلج مباشر.'],
- ['Birinin elinde yanık var. Doğru ilk yardım nedir?',['10 dakika ılık akan suyla soğutmak','Tereyağı veya diş macunu sürmek','Doğrudan buz koymak'],'Yanığı yaklaşık 10 dakika ılık akan suyla soğutun. Tereyağı veya doğrudan buz olmaz.'],
- ['Iemand heeft een brandwond aan zijn hand. Wat is de juiste eerste hulp?',['10 minuten koelen met lauw stromend water','Boter of tandpasta erop','Direct ijs erop'],'Koel een brandwond ongeveer 10 minuten met lauw stromend water. Geen boter en geen ijs direct op de huid.']);
+ ['مصاب بحرق في يده. ما الإسعاف الأولي الصحيح؟',["تبريده 10 دقائق بماء فاتر جارٍ","تبريده 10 دقائق بثلج على الجلد","دهنه فوراً بزبدة أو معجون أسنان"],'برّد الحرق بماء فاتر جارٍ نحو 10 دقائق. لا زبدة ولا ثلج مباشر.'],
+ ['Birinin elinde yanık var. Doğru ilk yardım nedir?',["10 dakika ılık akan suyla soğutmak","10 dakika cilde buz koyup soğutmak","Hemen tereyağı veya diş macunu sürmek"],'Yanığı yaklaşık 10 dakika ılık akan suyla soğutun. Tereyağı veya doğrudan buz olmaz.'],
+ ['Iemand heeft een brandwond aan zijn hand. Wat is de juiste eerste hulp?',["10 minuten koelen met lauw stromend water","10 minuten koelen met ijs direct op de huid","Direct insmeren met boter of met tandpasta"],'Koel een brandwond ongeveer 10 minuten met lauw stromend water. Geen boter en geen ijs direct op de huid.']);
 
 /* ---------- Rijbewijs en documenten ---------- */
 A('docs','AGE75',0,
@@ -248,9 +248,9 @@ A('speed','A80',0,
  ['Şehir içinde 80 levhası görüyorsunuz. Azami hız nedir?',['80','50','Her zaman düşük olan'],'Levha genel kuralın önüne geçer; burada sınır 80’dir.'],
  ['Binnen de kom staat een bord 80. Wat is de maximumsnelheid?',['80','50','Altijd de laagste'],'Een bord gaat boven de algemene regel: hier geldt 80.']);
 A('speed',{k:'r',fx:'fog',v:[['car','A','me',0,{x:167,y:150}],['car','A','A',0,{x:167,y:60}]]},1,
- ['ضباب ورؤية نحو 50 متراً. ما السرعة الصحيحة؟',['السرعة القصوى على اللافتة','سرعة تستطيع بها التوقف ضمن المسافة التي تراها','80 دائماً'],'يجب أن تستطيع التوقف دائماً ضمن المسافة التي تراها خالية أمامك.'],
- ['Sis var ve görüş yaklaşık 50 metre. Doğru hız nedir?',['Levhadaki azami hız','Görebildiğiniz mesafede durabileceğiniz hız','Her zaman 80'],'Her zaman önünüzde boş gördüğünüz mesafe içinde durabilmelisiniz.'],
- ['Het is mistig en je zicht is ongeveer 50 meter. Wat is de juiste snelheid?',['De maximumsnelheid op het bord','Een snelheid waarmee je binnen je zichtafstand kunt stoppen','Altijd 80'],'Je moet altijd kunnen stoppen binnen de afstand die je vrij voor je ziet.']);
+ ['ضباب ورؤية نحو 50 متراً. ما السرعة الصحيحة؟',["السرعة القصوى المكتوبة على اللافتة","سرعة تتيح لك التوقف ضمن المسافة التي تراها","السرعة نفسها تماماً التي تسير بها السيارة أمامك"],'يجب أن تستطيع التوقف دائماً ضمن المسافة التي تراها خالية أمامك.'],
+ ['Sis var ve görüş yaklaşık 50 metre. Doğru hız nedir?',["Levhada yazan azami hızın kendisi","Görebildiğiniz mesafede durabileceğiniz hız","Önünüzde giden aracın o anda gittiği hızın aynısı"],'Her zaman önünüzde boş gördüğünüz mesafe içinde durabilmelisiniz.'],
+ ['Het is mistig en je zicht is ongeveer 50 meter. Wat is de juiste snelheid?',["De maximumsnelheid die op het bord staat","Een snelheid waarmee je binnen je zicht kunt stoppen","Precies dezelfde snelheid als de auto die voor je rijdt"],'Je moet altijd kunnen stoppen binnen de afstand die je vrij voor je ziet.']);
 A('speed','A130',1,
  ['على طريق سريع لافتته 130 والمطر غزير جداً. هل تسير 130؟',YN.ar,'السرعة القصوى ليست سرعة إلزامية. في المطر الغزير تخفف السرعة.'],
  ['130 levhalı otoyolda çok şiddetli yağmur yağıyor. 130 ile gider misiniz?',YN.tr,'Azami hız zorunlu hız değildir. Şiddetli yağmurda yavaşlarsınız.'],
@@ -270,9 +270,9 @@ A('overtake',{k:'r',v:[['car','A','me',0,{x:167,y:160}],['car','A','A',0,{x:167,
  ['Sollamaya başlamadan önce neyi kontrol edersiniz?',["İç aynaya ve kendi hızıma bakar, sonra sinyal veririm","Sinyal verir, aynalara sollarken bakarım","Aynalar, kör nokta ve öndeki alan, sonra sinyal"],'Sollamadan önce: aynalar, omuz üstü bakış, önde yeterli alan, sonra sinyal.'],
  ['Wat controleer je voordat je gaat inhalen?',["Binnenspiegel en mijn snelheid, dan richting aangeven","Richting aangeven en pas tijdens het inhalen spiegelen","Spiegels, dode hoek en ruimte vooruit, dan richting aangeven"],'Voor het inhalen: spiegels, over je schouder kijken, genoeg ruimte voor je, dan richting aangeven.']);
 A('overtake',{k:'r',v:[['car','A','me',0,{x:167,y:165}],['bike','A','A',0,{x:176,y:105}],['car','A','',0,{x:133,y:60,r:180}]]},0,
- ['داخل المدينة تريد تجاوز دراج، لكن سيارة قادمة من الأمام والمساحة لا تكفي. ماذا تفعل؟',['أبقى خلف الدراج حتى يصبح التجاوز آمناً','أتجاوزه بسرعة بمسافة صغيرة','أستعمل الزمّور ليتنحّى'],'بلا مساحة كافية لا تتجاوز: انتظر خلف الدراج.'],
- ['Şehir içinde bir bisikletliyi sollamak istiyorsunuz ama karşıdan araç geliyor ve yer yetmiyor. Ne yaparsınız?',['Güvenli olana kadar bisikletlinin arkasında kalırım','Az mesafeyle hızla sollarım','Kenara çekilsin diye korna çalarım'],'Yeterli alan yoksa sollamazsınız: bisikletlinin arkasında bekleyin.'],
- ['Binnen de kom wil je een fietser inhalen, maar er komt een tegenligger en de ruimte is te klein. Wat doe je?',['Achter de fietser blijven tot inhalen veilig kan','Snel inhalen met weinig ruimte','Toeteren zodat hij opzij gaat'],'Zonder genoeg ruimte haal je niet in: blijf achter de fietser.']);
+ ['داخل المدينة تريد تجاوز دراج، لكن سيارة قادمة من الأمام والمساحة لا تكفي. ماذا تفعل؟',["أبقى خلف الدراج حتى يصبح التجاوز آمناً","أتجاوزه بسرعة وأمرّ قريباً جداً منه","أستعمل الزمّور ليتنحّى فأتمكن من المرور"],'بلا مساحة كافية لا تتجاوز: انتظر خلف الدراج.'],
+ ['Şehir içinde bir bisikletliyi sollamak istiyorsunuz ama karşıdan araç geliyor ve yer yetmiyor. Ne yaparsınız?',["Güvenli olana kadar bisikletlinin arkasında kalırım","Hızla sollar, bisikletlinin çok yakınından geçerim","Kenara çekilsin ve geçeyim diye korna çalarım"],'Yeterli alan yoksa sollamazsınız: bisikletlinin arkasında bekleyin.'],
+ ['Binnen de kom wil je een fietser inhalen, maar er komt een tegenligger en de ruimte is te klein. Wat doe je?',["Achter de fietser blijven tot inhalen veilig kan","Snel inhalen en daarbij dicht langs hem rijden","Toeteren, zodat hij opzij gaat en ik erlangs kan"],'Zonder genoeg ruimte haal je niet in: blijf achter de fietser.']);
 
 /* ---------- Stilstaan en parkeren ---------- */
 A('park','E1',1,
@@ -308,9 +308,9 @@ A('light','FOGR',1,
  ['Arka sis lambasını yaktınız, sonra sis kalktı ve görüş 200 metre oldu. Açık bırakır mısınız?',YN.tr,'Arka sis lambası sadece görüş 50 metrenin altındayken. Yoksa arkanızdakini kamaştırır.'],
  ['Je mistachterlicht staat aan, maar de mist trekt op en je zicht is nu 200 meter. Laat je het aan?',YN.nl,'Mistachterlicht alleen bij zicht onder 50 meter. Anders verblindt het wie achter je rijdt.']);
 A('light',{k:'r',fx:'night',v:[['car','A','me',0,{x:167,y:150}],['car','A','A',0,{x:133,y:40,r:180}]]},0,
- ['ليلاً خارج المدينة تسير بالضوء العالي، وتقترب سيارة من الأمام. متى تعود إلى الضوء المنخفض؟',['في الوقت المناسب قبل أن تُبهر السائق','عندما تصبح بجانبي','لا حاجة لذلك'],'خفّض الضوء مبكراً بما يكفي حتى لا يُبهر القادم.'],
- ['Gece şehir dışında uzunlarla gidiyorsunuz ve karşıdan araç geliyor. Ne zaman kısaya geçersiniz?',['Sürücüyü kamaştırmadan önce, zamanında','Yanıma gelince','Gerek yok'],'Karşıdan geleni kamaştırmamak için zamanında kısaya geçin.'],
- ['’s Nachts buiten de kom rijd je met grootlicht en er komt een tegenligger aan. Wanneer zet je dimlicht aan?',['Op tijd, voordat ik hem verblind','Als hij naast me is','Dat hoeft niet'],'Schakel op tijd terug naar dimlicht, zodat je de tegenligger niet verblindt.']);
+ ['ليلاً خارج المدينة تسير بالضوء العالي، وتقترب سيارة من الأمام. متى تعود إلى الضوء المنخفض؟',["في الوقت المناسب قبل أن أُبهر السائق","بعد أن يخفض هو أضواءه أولاً","في اللحظة التي يصبح فيها بجانبي"],'خفّض الضوء مبكراً بما يكفي حتى لا يُبهر القادم.'],
+ ['Gece şehir dışında uzunlarla gidiyorsunuz ve karşıdan araç geliyor. Ne zaman kısaya geçersiniz?',["Sürücüyü kamaştırmadan önce, zamanında","Önce o kısa farlarını yaktıktan sonra","Tam yanımdan geçtiği anda"],'Karşıdan geleni kamaştırmamak için zamanında kısaya geçin.'],
+ ['’s Nachts buiten de kom rijd je met grootlicht en er komt een tegenligger aan. Wanneer zet je dimlicht aan?',["Op tijd, voordat ik hem verblind","Pas als hij zelf dimlicht aandoet","Op het moment dat hij naast me is"],'Schakel op tijd terug naar dimlicht, zodat je de tegenligger niet verblindt.']);
 
 /* ---------- Voertuig en milieu ---------- */
 A('car','TYRE',0,
