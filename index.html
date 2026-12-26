@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' 'sha256-um/izasR4fXch/sUWkNnPsJFKaABeUUFcXDvHayE5OY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' 'sha256-0O/1lZsNoEAofKfEOg31jcDuEwXpzs0FES/PYslKZiU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display='none'}}</script>
 <meta charset="utf-8">
@@ -279,6 +279,8 @@ mark{background:none;color:inherit;text-decoration:underline;text-decoration-col
 .gap{display:inline-block;min-width:3em;border-bottom:4px solid var(--yellow);text-align:center;padding:0 4px}
 .gap.ok,.gap.bad{border-color:#fff}
 .gs{margin-top:12px;direction:ltr;text-align:center;font:600 1.18em/1.5 var(--f-display)}
+.work .fn,#en{margin-top:12px}
+.pr .fn{margin-top:4px;color:inherit;text-align:center}
 .gs mark{background:none;color:inherit;border-bottom:3px solid var(--yellow)}
 .gr{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;text-align:center;color:var(--muted)}
 .gr.ok{color:var(--ok)}.gr .ti{width:20px;height:20px}
@@ -813,7 +815,9 @@ const nlS=(t,cls)=>`<span${cls?` class="${cls}"`:''} lang="nl" dir="ltr">${esc(t
 const SPK=ic('speaker'),SLOW=ic('slow');
 /* small letters without accents, same length: één is found as een */
 const flat=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const mark=(ex,nl)=>{const i=flat(ex).indexOf(flat(nl).replace('?',''));return i<0?esc(ex):esc(ex.slice(0,i))+'<mark>'+esc(ex.slice(i,i+nl.replace('?','').length))+'</mark>'+esc(ex.slice(i+nl.replace('?','').length))};
+/* place of a word in a sentence: as a whole word (-1 when it is not there) */
+const wordAt=(ex,key)=>{const e=flat(ex),k=flat(key),L=/[A-Za-zÀ-ÿ]/;for(let i=e.indexOf(k);i>=0;i=e.indexOf(k,i+1))if(!L.test(ex[i-1]||'')&&!L.test(ex[i+k.length]||''))return i;return -1};
+const mark=(ex,nl)=>{const k=nl.replace('?',''),i0=wordAt(ex,k),i=i0<0?flat(ex).indexOf(flat(k)):i0;return i<0?esc(ex):esc(ex.slice(0,i))+'<mark>'+esc(ex.slice(i,i+nl.replace('?','').length))+'</mark>'+esc(ex.slice(i+nl.replace('?','').length))};
 const themeOf=id=>THEMES.find(t=>t.id===id);
 
 /* Arabic counting: 1 كلمة واحدة, 2 كلمتان, 3-10 كلمات, 11+ كلمة (nominative, for labels) */
@@ -853,10 +857,11 @@ const upTo=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
 const optsOf=(a,w)=>{const l=wIds(a,4);return l&&l.length>1&&l.includes(w)?l:null};
 function savedLesson(){
   const r=ui.run;if(!isO(r)||typeof r.id!=='string'||r.d!==today())return null;
-  const f=wIds(r.f,50),v=wIds(r.v,12);if(!f||!v||!(f.length+v.length))return null;
+  const f=wIds(r.f,50),v=wIds(r.v,16);if(!f||!v||!(f.length+v.length))return null;
   const o={id:r.id,f,v,x:r.x?1:0,i:r.i,s0:upTo(r.s0,W.length)?r.s0:started()};
   if(!Array.isArray(r.q)||!r.q.length||r.q.length>130||!upTo(r.i,r.q.length-1)||!Array.isArray(r.g)||r.g.length<r.i||r.g.length>r.i+1)return null;
-  o.q=r.q.map(q=>{const w=isO(q)&&wId(q.w);if(!w||(!['guess','show','gap','mean','rev','listen','art','type'].includes(q.t))||(q.t==='art'&&!w.a))return null;
+  o.q=r.q.map(q=>{if(isO(q)&&q.t==='easy'){const e=k=>typeof k==='string'&&hasK(EASY,k)?EASY[k]:null,w=e(q.w),l=Array.isArray(q.o)&&q.o.length===3?q.o.map(e):[];return w?{w,t:'easy',...(l.includes(w)&&l.every(Boolean)?{opts:l}:{})}:null}
+    const w=isO(q)&&wId(q.w);if(!w||(!['guess','show','gap','mean','rev','listen','art','type'].includes(q.t))||(q.t==='art'&&!w.a))return null;
     const it={w,t:q.t};if(q.f)it.fresh=1;if(upTo(q.h,3)&&q.h)it.h=q.h;const op=(q.t==='art'?['de','het']:optsOf(q.o,w));if(op)it.opts=op;return it});
   o.g=r.g.map(g=>isO(g)?{right:!!g.r,picked:typeof g.p==='string'?g.p.slice(0,80):'',re:!!g.e,pr:praise()}:null);
   return o.q.every(Boolean)&&o.g.every(Boolean)?o:null;
@@ -867,7 +872,7 @@ function savedTest(t){
   const q=r.q.map(x=>{const w=isO(x)&&wId(x.w);if(!w||!ws.includes(w)||!hasK(KIND,x.k))return null;const it={k:x.k,w};
     if(x.k==='art'&&!w.a)return null;
     if(x.k==='mean'||x.k==='rev'||x.k==='listen'){it.opts=optsOf(x.o,w);if(!it.opts)return null}
-    if(x.k==='order'){const tk=sentTokens(w);if(!Array.isArray(x.o)||x.o.length!==tk.length||!tk.every((_,n)=>x.o.includes(n)))return null;it.tiles=x.o.map(n=>({t:tk[n],i:n}))}
+    if(x.k==='order'){const tk=tileTx(w);if(!Array.isArray(x.o)||x.o.length!==tk.length||!tk.every((_,n)=>x.o.includes(n)))return null;it.tiles=x.o.map(n=>({t:tk[n],i:n}))}
     return it});
   return q.every(Boolean)?{id:r.id,at:r.at,i:r.i,a:r.a.slice(),q}:null;
 }
@@ -1105,7 +1110,7 @@ function home(){
   <section class="sec"><details class="how" id="how"><summary><h2>كيف تعمل الطريقة؟</h2></summary>
     <ol class="steps">
       <li><span><b>خمّن، ثم تعلّم.</b> ${newW(per)} كل يوم: تسمع الكلمة وتخمّن معناها، ثم ترى الشرح وجملة.</span></li>
-      <li><span><b>تذكّر.</b> نسألك عنها بعد قليل، بين كلمات أخرى، وفي جملة جديدة. وفي اليوم التالي تكتبها بنفسك.</span></li>
+      <li><span><b>تذكّر.</b> نسألك عنها بعد قليل، بين كلمات أخرى، وفي جملة جديدة. وفي اليوم التالي تكتب بعضها بنفسك.</span></li>
       <li><span><b>راجع في الوقت المناسب.</b> تعود الكلمة غداً، ثم بعد 3 أيام، ثم أسبوع، ثم شهر. والخطأ يعيدها إليك قريباً.</span></li>
     </ol></details></section>
   <section class="sec"><h2>تدرّب أكثر</h2>
@@ -1414,16 +1419,21 @@ function near(w,n,show,met1,from){
 
 /* Typed answers are compared without capitals, accents, hyphens, the article and end marks */
 const normNl=s=>flat(String(s||'').trim()).replace(/^(de|het)\s+/,'').replace(/[?!.…-]/g,'').replace(/\s+/g,' ').trim();
+/* The word is right but the article typed before it is not: accepted, and said */
+function artNote(w,v){const m=/^\s*(de|het)\s/i.exec(v||''),a=m&&m[1].toLowerCase();if(!a||a===w.a)return '';
+  return w.a?`كتبت الكلمة صحيحة، لكن أداتها ${nlS(w.a)}: نقول ${nlS(full(w),'nlw')}، ولا نقول ${nlS(a+' '+w.nl)}.`:`كتبت الكلمة صحيحة، لكنها لا تأخذ ${nlS(a)} قبلها.`}
 /* Hints for a typed word, never the word itself: 1 the number of letters, 2 the first letter, 3 (long words) the last letter */
-const hintMax=s=>s.replace(/[^A-Za-zÀ-ÿ]/g,'').length>=6?3:2;
+const hintMax=s=>{const n=s.replace(/[^A-Za-zÀ-ÿ]/g,'').length;return n>=6?3:n>=3?2:1};
 const letW=n=>n===2?'حرفان':n<=10?n+' حروف':n+' حرفاً';
 function hintText(s,h){const c=[...s.replace(/\?$/,'')],L=x=>/[A-Za-zÀ-ÿ]/.test(x),n=c.filter(L).length,a=c.findIndex(L),z=c.length-1-[...c].reverse().findIndex(L);
   return `<span class="hp" lang="nl" dir="ltr" aria-hidden="true">${c.map((x,i)=>!L(x)?(x===' '?'&nbsp;&nbsp;':esc(x)):(h>=2&&i===a)||(h>=3&&i===z)?esc(x):'_').join(' ')}</span><span>${letW(n)}${h>=2?`، وأولها ${nlS(c[a],'nlw')}`:''}${h>=3?`، وآخرها ${nlS(c[z],'nlw')}`:''}.</span>`}
 const hintBtn=`<button class="tbtn" id="hint" type="button">${ic('bulb')}تلميح</button>`;
+/* a fixed random order for a question: the same again after a reload, but not the order on the screen */
+const mix=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;h=Math.imul(h,3266489917);return (h^h>>>16)>>>0};
 /* h = hints used so far. Typed: text in #hs. Choice: one wrong option less for each hint, two options always stay. */
-function putHint(answer,typed,h){
+function putHint(answer,typed,h,seed){
   if(typed){$('hs').innerHTML=h?hintText(answer.t,h):'';if(h>=hintMax(answer.t)){$('hint').disabled=true}return}
-  const bad=[...app.querySelectorAll('.opt')].filter(b=>b.dataset.k!==answer.k);bad.slice(0,h).forEach(b=>{b.disabled=true;b.hidden=true});
+  const bad=[...app.querySelectorAll('.opt')].filter(b=>b.dataset.k!==answer.k).sort((a,b)=>mix(seed+a.dataset.k)-mix(seed+b.dataset.k));bad.slice(0,h).forEach(b=>{b.disabled=true;b.hidden=true});
   if(h>=bad.length-1)$('hint').disabled=true}
 
 /* Why an answer is wrong, in one or two short sentences */
@@ -1441,13 +1451,29 @@ function whyNot(w,t,picked){
   if(t==='gap')return `${nlS(full(o),'nlw')} تعني «${esc(o.ar)}»، والجملة تحتاج إلى «${esc(w.ar)}».`;
   return `${nlS(full(o),'nlw')} تعني «${esc(o.ar)}».`}
 
+/* The sentence shows another form of the word (ben for zijn): say so */
+function formNote(w){
+  if(wordAt(w.ex,w.nl.replace(/\?$/,''))>=0)return '';
+  const tk=sentTokens(w).map(t=>t.replace(/[.,!?]/g,'')),f=tk.find(t=>FORM[t.toLowerCase()]===w.id);
+  if(!f){const c=tk.find(t=>flat(t).includes(flat(w.nl)));return c?`${nlS(c,'nlw')} في هذه الجملة كلمة مركّبة، وفيها ${nlS(w.nl,'nlw')}.`:''}
+  if(w.a)return `${nlS(f,'nlw')} في هذه الجملة هي جمع ${nlS(w.nl,'nlw')}.`;
+  const l=tk[tk.length-1],sep=l!==f&&PART.has(l)&&w.nl.startsWith(l);
+  return `${nlS(sep?f+' … '+l:f,'nlw')} في هذه الجملة هي شكل من الفعل ${nlS(w.nl,'nlw')}.`}
+const markF=w=>{if(wordAt(w.ex,w.nl.replace(/\?$/,''))>=0)return mark(w.ex,w.nl);const f=sentTokens(w).map(t=>t.replace(/[.,!?]/g,'')).find(t=>FORM[t.toLowerCase()]===w.id);return mark(w.ex,f||w.nl)};
+const formP=w=>{const n=formNote(w);return n?`<p class="note fn">${n}</p>`:''};
+
 /* A second sentence for every word (EX2): the word is asked in a sentence the learner has not read in the lesson */
 const ex2=w=>EX2[w.id]||[w.ex,w.exAr];
 const gapOf=w=>{const e=ex2(w);return clozeOf(w,e[0])||clozeOf(w)};
 
+/* Known without lessons: Dutch words that are nearly the same in Arabic. They fill the time between two questions about the same
+   new word while the learner knows too few course words. Never counted. */
+const EASY=Object.fromEntries(`taxi=تاكسي|film=فيلم|pizza=بيتزا|radio=راديو|computer=كمبيوتر|internet=إنترنت|chocolade=شوكولاتة|sandaal=صندل|katoen=قطن|koffie=قهوة|salade=سلطة|spinazie=سبانخ|jasmijn=ياسمين|kameel=جمل|giraf=زرافة|gitaar=غيتار|piano=بيانو|tomaat=طماطم|kilo=كيلو|limonade=ليموناضة|asfalt=إسفلت|gas=غاز|dollar=دولار|gorilla=غوريلا`.split('|').map(x=>{const [nl,ar]=x.split('=');return ['+'+nl,{id:'+'+nl,nl,ar,a:'',ex:'',exAr:''}]}));
+
 /* ---------- Lesson ----------
    One row of steps. A new word: guess (not counted) → card with meaning, sentence and sound → something else → two or three recalls,
-   each in another way and further apart. Due words are mixed in between. A word answered wrong comes back a few steps later. */
+   each in another way and further apart. Due words are mixed in between. A word answered wrong comes back a few steps later.
+   Between a step that shows or explains a word and the next question about it there are always at least two other steps (settle). */
 const NEWCAP=n=>n<=2?12:n<=3?10:8;
 const typeFor=(w,last)=>{const b=box(w.id),long=w.nl.length>12,v=voiceOK();
   const l=b===0?['rev','gap',v?'listen':'mean']:b===1?[long?'gap':'type',long?'rev':'type','gap',v?'listen':'rev']:[long?'gap':'type','type','gap',v?'listen':'type',...(w.a?['art','art']:[])];
@@ -1458,9 +1484,11 @@ function planLesson(fresh,reviews){
   const recalls=(w,n)=>far?(n%2?[v?'listen':'mean','rev']:['rev',third(w)]):['rev',v?'listen':'mean',third(w)];
   const intros=fresh.map((w,n)=>({w,ts:recalls(w,n)}));let rev=reviews.slice(),lastT='';
   /* nothing due: a few words from before keep the new ones apart */
-  if(fresh.length&&rev.length<2){const in1=new Set([...fresh,...rev].map(w=>w.id));rev=rev.concat(shuffle(weakFirst(W.filter(w=>st.w[w.id]&&!in1.has(w.id))).slice(0,6)).slice(0,2-rev.length))}
+  if(fresh.length&&rev.length<2){const in1=new Set([...fresh,...rev].map(w=>w.id));const more=shuffle(weakFirst(W.filter(w=>st.w[w.id]&&!in1.has(w.id))).slice(0,6)).slice(0,2-rev.length);reviews.push(...more);rev=rev.concat(more)}
   const add=(w,t,f)=>{steps.push(f?{w,t,fresh:1}:{w,t});lastAt[w.id]=steps.length-1;lastT=t};
-  const addRev=()=>{const w=rev.shift();add(w,typeFor(w,lastT))};
+  /* a word from yesterday is typed (the first four; long ones are asked in another way) */
+  const short=w=>w.nl.length<=12;let ty=0;
+  const addRev=()=>{const w=rev.shift(),t=box(w.id)===1&&short(w)&&ty<4?'type':typeFor(w,lastT);if(t==='type')ty++;add(w,t)};
   if(rev.length>2)addRev();
   let sinceNew=0;
   while(intros.length||rec.length||rev.length){
@@ -1471,16 +1499,16 @@ function planLesson(fresh,reviews){
     if(rev.length){addRev();sinceNew++;continue}
     if(intros.length){sinceNew++;if(rec.length<3)continue}
     const f=rec.slice().sort((a,b)=>gone(b)-gone(a))[0];if(!f)continue;
-    /* one word left with two questions: another word of today in between */
-    const o=gone(f)<1&&fresh.filter(w=>w!==f.w).sort((a,b)=>lastAt[a.id]-lastAt[b.id])[0];if(o){add(o,'mean',1);continue}
     add(f.w,f.ts[f.n],1);f.n++;if(f.n>=f.ts.length)rec.splice(rec.indexOf(f),1);sinceNew++;
   }
+  /* every lesson with earlier words has at least one to type */
+  if(!ty){const x=steps.filter(q=>!q.fresh&&short(q.w)).pop();if(x)x.t='type'}
   return steps}
 function lesson(fresh,reviews,extra,run){
   if(!run)reviews=shuffle(reviews).slice(0,fresh.length?NEWCAP(fresh.length):16);
   const items=run?run.q:planLesson(fresh,reviews),d=today(),id=run?run.id:newId();
   let i=run?run.i:0,ok=0,total=0,helped=0;const again=new Set(),got={},s0=run?run.s0:started();
-  const quizT=t=>t!=='guess'&&t!=='show';
+  const quizT=t=>t!=='guess'&&t!=='show'&&t!=='easy';
   if(run)run.g.forEach((g,n)=>{got[n]=g;if(!quizT(items[n].t))return;total++;if(g.right)ok++;if(g.right&&items[n].h)helped++;if(g.re)again.add(items[n].w.id)});
   const keep=first=>keepRun('run',{id,d,x:extra?1:0,f:fresh.map(w=>w.id),v:reviews.map(w=>w.id),s0,i,
     q:items.map(q=>({w:q.w.id,f:q.fresh?1:0,t:q.t,h:q.h||0,o:q.opts&&q.t!=='art'?q.opts.map(o=>o.id):[]})),g:Object.keys(got).map(n=>({r:got[n].right?1:0,p:got[n].picked||'',e:got[n].re?1:0}))},first);
@@ -1488,8 +1516,29 @@ function lesson(fresh,reviews,extra,run){
   const seenOf=w=>(st.w[w.id]||{}).seen||0,base={};items.forEach(q=>{base[q.w.id]=seenOf(q.w)});
   const typed=t=>t==='type';
   const optsFor=it=>{const m=new Set(items.slice(0,i).map(q=>q.w.id));
+    if(it.t==='easy')return shuffle([it.w,...shuffle(Object.values(EASY).filter(x=>x!==it.w)).slice(0,2)]);
     return it.t==='art'?['de','het']:it.t==='show'||typed(it.t)?null:shuffle([it.w,...near(it.w,it.t==='guess'?2:3,it.t==='guess'||it.t==='mean'?'ar':'nl',m)])};
   const next=()=>{i++;render();window.scrollTo(0,0)};
+  /* the words that step n shows with their meaning: its own word, the wrong choice that is explained */
+  const shownAt=n=>{const q=items[n],g=got[n],s=[q.w.id],p=items[n-1];
+    if(q.t==='show'){if(p&&p.t==='guess'&&got[n-1]&&got[n-1].picked)s.push(got[n-1].picked)}
+    else if(quizT(q.t)&&g&&!g.right){if(q.t==='type'){const v=normNl(g.picked),o=W.find(x=>x.id!==q.w.id&&normNl(x.nl)===v);if(o)s.push(o.id)}else s.push(g.picked)}
+    /* and the course words in the sentence that stands there with its translation */
+    if(q.t!=='easy')flat(q.t==='gap'?ex2(q.w)[0]:q.w.ex).split(/[^a-z-]+/).forEach(t=>{if(hasK(byId,t))s.push(t)});
+    return s};
+  /* something else to ask at step k: a word from before that is not in this lesson, or an easy one */
+  const other=(k,no)=>{const inL=new Set(items.map(q=>q.w.id)),m=weakFirst(met().filter(w=>!inL.has(w.id)&&!no.has(w.id)))[0];
+    if(m)return {w:m,t:['mean','rev'][k%2]};
+    const l=Object.values(EASY).filter(w=>!no.has(w.id));return {w:shuffle(l.filter(w=>!inL.has(w.id)))[0]||shuffle(l)[0],t:'easy'}};
+  const settle=from=>{for(let k=from;k<items.length&&items.length<125;k++){
+      if(items[k].t==='show')continue;
+      const no=new Set();for(let j=Math.max(0,k-2);j<k;j++)shownAt(j).forEach(x=>no.add(x));
+      if(!no.has(items[k].w.id))continue;
+      let m=k+1;while(m<items.length&&(items[m].t==='show'||no.has(items[m].w.id)))m++;
+      if(m<items.length)items.splice(k,0,...items.splice(m,items[m].t==='guess'?2:1));else items.splice(k,0,other(k,no))}
+    items.forEach(q=>{if(!(q.w.id in base))base[q.w.id]=seenOf(q.w)})};
+  if(!run)settle(0);
+  const core=new Set([...fresh,...reviews].map(w=>w.id));   /* only these come back after a wrong answer */
   const bar=()=>({r:`${i+1} من ${items.length}`,p:Math.round(i/items.length*100),pl:'التقدّم في الدرس'});
   const wordTools=`<div class="tools"><button class="tbtn" id="sw">${SPK}اسمع</button><button class="tbtn" id="slow">${SLOW}ببطء</button></div>`;
   const wire=w=>{if($('sw'))$('sw').onclick=()=>say(full(w));if($('slow'))$('slow').onclick=()=>say(full(w),1);
@@ -1497,16 +1546,16 @@ function lesson(fresh,reviews,extra,run){
 
   /* 1. Guess: the word in its sentence, with the other words explained. Not counted. */
   const guess=it=>{const w=it.w,own=new Set(w.nl.toLowerCase().replace(/\?/g,'').split(' ')),th=themeOf(w.th);
-    const helpW=newIn(w).filter(([t,a])=>a&&!own.has(flat(t))&&FORM[t]!==w.id).slice(0,4);
+    const helpW=newIn(w).filter(([t,a])=>a&&!own.has(flat(t))&&!core.has(t)&&!core.has(FORM[t])).slice(0,4);
     app.innerHTML=sheet({t:'كلمة جديدة: خمّن أولاً',...bar()},
       `<p class="th">${thIc(th.id)}${th.n}</p>${wordBig(w)}${st.set.pron?`<div class="pron">اللفظ تقريباً: ${esc(w.p)}</div>`:''}${wordTools}
-      <div class="gs" lang="nl" dir="ltr">${mark(w.ex,w.nl)}</div><p class="q">ما معناها في رأيك؟</p>`,
+      <div class="gs" lang="nl" dir="ltr">${markF(w)}</div>${formP(w)}<p class="q">ما معناها في رأيك؟</p>`,
       `<div class="opts">${it.opts.map((o,n)=>optBtn(o.id,esc(o.ar),n)).join('')}</div>
       <div class="row"><button class="tbtn" id="skip" type="button">لا أعرف، اشرحها لي</button></div>
       ${helpW.length?`<p class="note gh2">من كلمات الجملة: ${helpW.map(x=>nlS(x[0],'nlw')+' '+esc(x[1])).join('، ')}.</p>`:''}
       ${started()<6?'<p class="note">التخمين لا يُحسب. المحاولة قبل الشرح تساعدك على التذكّر.</p>':''}`);
     wire(w);
-    const pick=k=>{got[i]={right:k===w.id,picked:k};next()};
+    const pick=k=>{got[i]={right:k===w.id,picked:k};settle(i+1);next()};
     app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b.dataset.k));$('skip').onclick=()=>pick('');
     if(st.set.auto)setTimeout(()=>say(full(w)),250)};
 
@@ -1516,7 +1565,7 @@ function lesson(fresh,reviews,extra,run){
       `<p class="th">${thIc(th.id)}${th.n}</p>${wordBig(w)}${st.set.pron?`<div class="pron">اللفظ تقريباً: ${esc(w.p)}</div>`:''}${wordTools}`,
       `<div class="mean">${esc(w.ar)}</div>
       ${o?`<p class="gr ${g.right?'ok':''}">${g.right?ic('check')+'<span>تخمينك صحيح.</span>':`<span>خمّنت «${esc(o.ar)}»، وهي بالهولندية ${nlS(full(o),'nlw')}.</span>`}</p>`:''}
-      <div class="ex one"><div class="nl" lang="nl" dir="ltr">${mark(w.ex,w.nl)}</div><div class="ar">${esc(w.exAr)}</div><button class="tbtn" id="se" aria-label="اسمع الجملة">${SPK}</button></div>
+      <div class="ex one"><div class="nl" lang="nl" dir="ltr">${markF(w)}</div><div class="ar">${esc(w.exAr)}</div><button class="tbtn" id="se" aria-label="اسمع الجملة">${SPK}</button></div>${formP(w)}
       ${w.a?dhWhy(w,firstDH):''}
       ${started()<4?'<p class="note" style="margin-top:16px">ردّد الكلمة بصوت عالٍ. سنسألك عنها لاحقاً في هذا الدرس، بعد شيء آخر.</p>':''}
       ${act('<button class="btn" id="nx">متابعة</button>')}`);
@@ -1524,13 +1573,25 @@ function lesson(fresh,reviews,extra,run){
     $('nx').onclick=()=>{got[i]={right:true,picked:''};next()};
     if(st.set.auto)setTimeout(()=>say(full(w)),200)};
 
+  /* An easy word between two questions. Not counted. */
+  const easyQ=it=>{const w=it.w;
+    app.innerHTML=sheet({t:'استراحة: كلمة تعرفها',...bar()},`${wordBig(w)}<p class="q">كلمة هولندية قريبة من كلمة تعرفها. ما معناها؟</p>`,
+      `<div class="opts">${it.opts.map((o,n)=>optBtn(o.id,esc(o.ar),n)).join('')}</div>
+      <p class="note" id="en">سؤال خفيف لا يُحسب. الفاصل القصير بين سؤالين عن الكلمة نفسها يثبّتها أكثر.</p><div id="fb" aria-live="polite"></div>`);
+    wire(w);
+    const show1=(k,replay)=>{const right=k===w.id;if(!replay){got[i]={right,picked:k};keep()}
+      app.querySelectorAll('.opt').forEach(el=>{el.disabled=true;if(el.dataset.k===w.id)markOpt(el,true);else if(el.dataset.k===k)markOpt(el,false)});$('en').hidden=true;
+      $('fb').innerHTML=`<div class="fb ${right?'is-ok':'is-bad'}">${fbt(right,right?'صحيح':'ليس صحيحاً')}<p>${nlS(w.nl,'nlw')} = ${esc(w.ar)}</p></div>${act('<button class="btn" id="nx">متابعة</button>')}`;
+      $('nx').onclick=next;$('nx').focus({preventScroll:true});if(!replay)seeFb()};
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>show1(b.dataset.k));if(got[i])show1(got[i].picked,true)};
+
   /* 3. Recall */
   const render=()=>{
     rerender=render;stopSay();
     if(i>=items.length)return done();
     const it=items[i],w=it.w,t=it.t;if(!it.opts)it.opts=optsFor(it);
     keep();
-    if(t==='guess')return guess(it);if(t==='show')return card(it);
+    if(t==='guess')return guess(it);if(t==='show')return card(it);if(t==='easy')return easyQ(it);
     const g2=t==='gap'?gapOf(w):null,exs=t==='gap'?ex2(w):[w.ex,w.exAr];
     let pr='',body='';const opts=(f,nl)=>`<div class="opts">${it.opts.map((o,n)=>optBtn(o.id,esc(f(o)),n,nl)).join('')}</div><div class="row">${hintBtn}</div>`;
     if(t==='mean'){pr=`${wordBig(w)}<div class="tools"><button class="tbtn" id="sw">${SPK}اسمع</button></div><p class="q">ما معناها؟</p>`;body=opts(o=>o.ar)}
@@ -1552,27 +1613,25 @@ function lesson(fresh,reviews,extra,run){
         /* one step up per day at most: only when the word was due. With a hint it stays weak and comes back tomorrow */
         if(!other){if(!right)grade(w,false);else if(h)gradeHelp(w);else if(!r||(r.due||0)<=Date.now())grade(w,true);else{r.seen=(r.seen||0)+1}}
         base[w.id]=seenOf(w);let re=false;
-        if(!right&&!again.has(w.id)){again.add(w.id);re=true;const e={type:'gap',gap:'rev',rev:'mean',listen:'rev',mean:'rev',art:'art'}[t],n={w,t:e==='gap'&&!gapOf(w)?'rev':e};if(it.fresh)n.fresh=1;
-          /* never straight after its own answer or next to another question about it */
-          const others=[...new Set(items.map(q=>q.w).filter(x=>x!==w&&st.w[x.id]))];if(!others.length)others.push(...shuffle(met().filter(x=>x!==w)).slice(0,2));
-          const next2=x=>x&&x.w===w;let at=Math.min(items.length,i+4);while(at<items.length&&(items[at].t==='show'||next2(items[at])||next2(items[at-1])))at++;
-          for(let k=0;at===items.length&&k<others.length&&(at-i-1<2||next2(items[at-1]));k++){items.push({w:others[k],t:['mean','rev'][k%2]});at++}
-          items.splice(at,0,n);
-          items.forEach(q=>{if(!(q.w.id in base))base[q.w.id]=seenOf(q.w)})}
-        got[i]={right,picked,re,pr:praise()};bumpStreak();save();keep()}
+        if(!right&&core.has(w.id)&&!again.has(w.id)){again.add(w.id);re=true}
+        got[i]={right,picked,re,pr:praise()};
+        if(re){const e={type:'gap',gap:'rev',rev:'mean',listen:'rev',mean:'rev',art:'art'}[t],n={w,t:e==='gap'&&!gapOf(w)?'rev':e};if(it.fresh)n.fresh=1;
+          let at=Math.min(items.length,i+4);while(at<items.length&&items[at].t==='show')at++;items.splice(at,0,n)}
+        settle(i+1);bumpStreak();save();keep()}
       const g=got[i],b=box(w.id),due1=(st.w[w.id]||{}).due||0,left=Math.max(1,Math.round((due1-midnight(0))/DAY));
       app.querySelectorAll('.opt').forEach(el=>{el.disabled=true;const k=el.dataset.k;
         if(t==='art'?k===w.a:k===w.id)markOpt(el,true);else if(k===picked){el.hidden=false;markOpt(el,false)}});
       const ti=$('ti');if(ti){ti.disabled=true;ti.value=picked||'';ti.classList.add(right?'ok':'bad')}if($('hint'))$('hint').parentElement.hidden=true;if($('hs'))$('hs').hidden=true;
       if($('gap')){$('gap').textContent=g2.ans;$('gap').classList.add(right?'ok':'bad')}
       const later=items.slice(i+1).some(q=>q.w===w);
-      const nextLine=right?(h?'أجبت بمساعدة تلميح، لذلك تعود إليك هذه الكلمة غداً.':`${g.pr||praise()} تعود إليك هذه الكلمة ${when(left)}.`)
+      const nextLine=right?(h?'أجبت بمساعدة تلميح، لذلك تعود إليك هذه الكلمة غداً.':`${t==='type'&&artNote(w,picked)?'':(g.pr||praise())+' '}تعود إليك هذه الكلمة ${when(left)}.`)
         :later?'ستعود إليك هذه الكلمة بعد قليل في هذا الدرس.':'ستعود إليك هذه الكلمة في الدرس القادم.';
+      const an=right&&t==='type'?artNote(w,picked):'';
       const srsTip=right&&!h&&!ui.srs;if(srsTip&&!replay)uiSet('srs',1);
       $('fb').innerHTML=`<div class="fb ${right?'is-ok':'is-bad'}">${fbt(right,right?'صحيح':'ليس صحيحاً')}
-        ${right?'':`<p>${whyNot(w,t,picked)}</p>`}
+        ${right?an&&`<p>${an}</p>`:`<p>${whyNot(w,t,picked)}</p>`}
         <p>${right?'':'الصحيح: '}${nlS(full(w),'nlw')} = ${esc(w.ar)}</p>
-        ${t==='gap'?'':`<div class="fx" lang="nl" dir="ltr">${mark(exs[0],w.nl)}</div><p>${esc(exs[1])}</p>`}
+        ${t==='gap'?'':`<div class="fx" lang="nl" dir="ltr">${markF(w)}</div><p>${esc(exs[1])}</p>${formP(w)}`}
         <p class="next">${lvl(b)}<span>${nextLine}</span></p>
         ${srsTip?'<p class="note">كلما أجبت إجابةً صحيحة في يوم جديد، تأخّر موعد الكلمة التالي: غداً، ثم بعد 3 أيام، ثم بعد أسبوع، ثم بعد شهر. هكذا تنتقل الكلمة إلى ذاكرتك الطويلة.</p>':''}</div>
         ${act(`<button class="btn" id="nx">${i+1<items.length?'متابعة':'اعرض النتيجة'}</button><button class="tbtn" id="sx" aria-label="اسمع الجملة">${SPK}</button>`)}`;
@@ -1582,8 +1641,8 @@ function lesson(fresh,reviews,extra,run){
       if(st.set.auto&&!replay)say(t==='gap'?exs[0]:full(w));
     };
     app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;answer(t==='art'?k===w.a:k===w.id,k)});
-    if($('hint')){const a={t:w.nl,k:w.id};if(it.h)putHint(a,typed(t),it.h);
-      $('hint').onclick=()=>{it.h=(it.h||0)+1;keep();putHint(a,typed(t),it.h);if($('ti'))$('ti').focus();else if($('hint').disabled){const f=app.querySelector('.opt:not([disabled])');if(f)f.focus({preventScroll:true})}}}
+    if($('hint')){const a={t:w.nl,k:w.id};if(it.h)putHint(a,typed(t),it.h,id+i+'|');
+      $('hint').onclick=()=>{it.h=(it.h||0)+1;keep();putHint(a,typed(t),it.h,id+i+'|');if($('ti'))$('ti').focus();else if($('hint').disabled){const f=app.querySelector('.opt:not([disabled])');if(f)f.focus({preventScroll:true})}}}
     if($('chk')){
       typeWatch($('ti'));
       const check=()=>{const v=$('ti').value;if(!typeOK($('ti')))return;answer(normNl(v)===normNl(w.nl),v.slice(0,80))};
@@ -1601,14 +1660,14 @@ function lesson(fresh,reviews,extra,run){
     const dueT=W.filter(w=>st.w[w.id]&&(st.w[w.id].due||0)<tm.getTime()).length,moreNew=nextNew(per).length;
     const tomorrow=[moreNew?newW(moreNew):'',dueT?nW(dueT)+' للمراجعة':''].filter(Boolean).join(' و');
     const nb=checkBadges();
-    app.innerHTML=result('انتهى الدرس',`<div class="score"><span class="sr">الإجابات الصحيحة: </span>${ok}/${total}</div>
-      <p>${ok<total?'أحسنت على المحاولة. الكلمات التي أخطأت فيها ستعود إليك قريباً لتثبّتها.':helped?'كلها صحيحة.':'ممتاز، كلها صحيحة!'}${helped?` استعملت تلميحاً في ${helped===1?'إجابة واحدة':helped===2?'إجابتين':helped<=10?helped+' إجابات':helped+' إجابة'}.`:''}</p>`,
-      `${badgeHtml(nb)}
+    app.innerHTML=result('انتهى الدرس',`<div class="score"><span class="sr">الإجابات الصحيحة${helped?' بلا تلميح':''}: </span>${ok-helped}/${total}</div>
+      <p>${helped?'هذا ما أجبت عنه وحدك، بلا تلميح. ':''}${ok<total?'أحسنت على المحاولة. الكلمات التي أخطأت فيها ستعود إليك قريباً لتثبّتها.':helped?'والكلمات التي احتجت فيها إلى تلميح ستعود إليك غداً.':'ممتاز، كلها صحيحة!'}</p>`,
+      `${helped?`<div class="nums"><div><b>${ok-helped}</b><small>صحيحة وحدك</small></div><div><b>${helped}</b><small>صحيحة بتلميح</small></div><div><b>${total-ok}</b><small>خطأ</small></div></div>`:''}${badgeHtml(nb)}
       ${m?`<h2>${m===A0N?'أنهيت كل كلمات المستوى A0! المستوى A1 يبدأ الآن.':m===W.length?'تعرّفت على كل الكلمات المتاحة!':'وصلت إلى '+nW(m)+'!'}</h2>`:''}
       ${fresh.length?`<p>كلمات اليوم: ${fresh.map(w=>nlS(full(w),'nlw')).join('، ')}</p>`:''}
       <p>تعرّفت حتى الآن على <b>${sl}</b> من ${LW1} كلمة في المستوى ${L1}، أي ${pct}%.</p>
       ${lane(pct,'التقدّم في المستوى '+L1)}
-      ${firstL?'<p style="margin-top:16px">أنهيت درسك الأول. غداً نسألك عن كلمات اليوم من جديد، وتكتبها بنفسك.</p>':''}
+      ${firstL?'<p style="margin-top:16px">أنهيت درسك الأول. غداً نسألك عن كلمات اليوم من جديد، وتكتب بعضها بنفسك.</p>':''}
       <p class="note" style="margin-top:12px">${tomorrow?`الخطوة التالية غداً: ${tomorrow}. `:''}أيام التعلّم المتتالية: ${st.streak.n}.</p>`,
       `<button class="btn" id="h">الرئيسية</button>${nextNew(1).length?'<button class="btn ghost" id="more">كلمتان إضافيتان</button>':''}${met().length>=4?`<button class="btn ghost" id="gp">${ic('link')}وصّل الأزواج</button>`:''}`);
     if($('gp'))$('gp').onclick=()=>pairs();
@@ -1631,6 +1690,123 @@ const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const secW=n=>n===1?'ثانية واحدة':n===2?'ثانيتان':n<=10?n+' ثوانٍ':n+' ثانية';
 const errW=n=>n===0?'بلا أخطاء':n===1?'خطأ واحد':n===2?'خطآن':n<=10?n+' أخطاء':n+' خطأً';
 const sentTokens=w=>w.ex.trim().split(/\s+/);
+/* Tiles without the capital of the first word and without , . ! ? : they do not show which word comes first or last */
+const tileTx=w=>sentTokens(w).map((t,i)=>{t=t.replace(/[.,!?]+$/,'');return i||/^(Nederland|Koningsdag)/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1)});
+/* Other orders that are just as right in Dutch, with the same words */
+const ALT=Object.fromEntries(`supermarkt=om acht uur is de supermarkt open|de supermarkt is open om acht uur
+man=in utrecht werkt mijn man
+huisarts=bel de huisarts eerst
+fiets=ik ga naar mijn werk met de fiets|met de fiets ga ik naar mijn werk
+week=ik heb volgende week vrij|ik heb vrij volgende week
+werken=in een fabriek werk ik
+keuken=in de keuken kook ik
+melk=in de koelkast staat de melk
+maand=ik betaal elke maand de huur|elke maand betaal ik de huur
+pijn=in mijn rug heb ik pijn
+alstublieft=alstublieft een brood
+moeder=in syrië woont mijn moeder
+deur=doe alstublieft de deur dicht|alstublieft doe de deur dicht
+jaar=al een jaar woon ik in nederland
+handtekening=zet uw handtekening hier
+ja=dat is goed ja
+vijf=vijf dagen per week werk ik|ik werk per week vijf dagen
+vandaag=het is vandaag mooi weer|het is mooi weer vandaag
+halte=stap bij de volgende halte uit
+school=om half negen begint de school
+nee=dank u nee
+zes=om zes uur begint de les
+appel=elke dag eet ik een appel|ik eet een appel elke dag
+morgen=ik ga morgen naar de gemeente|ik ga naar de gemeente morgen
+les=om tien uur is de les
+sorry=ik begrijp het niet sorry
+zus=in duitsland woont mijn zus
+tafel=op tafel staat het eten
+gisteren=ik was gisteren ziek
+apotheek=haal bij de apotheek het medicijn
+links=ga links hier
+acht=om acht uur sta ik op
+afspraak=bij de huisarts heb ik een afspraak
+DigiD=log met je digid in
+medicijn=neem twee keer per dag dit medicijn
+leren=elke dag leer ik nederlands|ik leer nederlands elke dag
+wonen=in amsterdam woon ik
+negen=om negen uur gaat de winkel open|de winkel gaat open om negen uur
+dochter=buiten speelt onze dochter
+kassa=u kunt bij de kassa betalen|bij de kassa kunt u betalen
+rechtdoor=ga tot het stoplicht rechtdoor
+eten=om zes uur eten wij
+tien=alstublieft tien eieren
+huur=de huur is per maand 800 euro|per maand is de huur 800 euro
+laat=ik ben te laat sorry
+auto=voor het huis staat mijn auto
+doei=tot morgen doei
+maandag=ik ga op maandag naar school|ik ga naar school op maandag
+OV-chipkaart=check met je ov-chipkaart in
+vrij=ik ben zaterdag vrij
+jas=het is koud doe je jas aan
+ontbijt=om half acht is het ontbijt
+rood=je moet bij rood licht stoppen|je moet stoppen bij rood licht
+lunch=ik neem voor de lunch een broodje mee|voor de lunch neem ik een broodje mee
+regen=er valt in nederland veel regen|in nederland valt er veel regen
+groen=je mag bij groen rijden|je mag rijden bij groen
+avondeten=om zes uur is het avondeten
+koud=het is buiten koud|buiten is het koud
+warm=het is vandaag warm|het is warm vandaag
+geel=in nederland is de trein geel|de trein is geel in nederland
+trui=ik draag in de winter een trui|ik draag een trui in de winter
+kip=ik koop bij de slager kip|bij de slager koop ik kip
+minuut=wacht alstublieft een minuut|alstublieft wacht een minuut
+regenen=vanavond gaat het regenen|het gaat regenen vanavond
+sok=er zit in mijn sok een gat|in mijn sok zit er een gat
+groente=eet groente elke dag
+ochtend=ik drink in de ochtend koffie|ik drink koffie in de ochtend
+oranje=nederland draagt bij voetbal oranje|nederland draagt oranje bij voetbal
+sneeuw=er valt in de winter soms sneeuw|er valt soms sneeuw in de winter|soms valt er in de winter sneeuw|soms valt er sneeuw in de winter
+avond=ik kijk in de avond tv|ik kijk tv in de avond
+winter=de winter is donker en koud
+suiker=alstublieft thee zonder suiker
+nacht=ik slaap per nacht acht uur|per nacht slaap ik acht uur
+zomer=het is in de zomer lang licht|het is lang licht in de zomer
+kleren=ik koop voor de winter kleren|voor de winter koop ik kleren
+zout=er zit in de soep te veel zout|in de soep zit er te veel zout
+op tijd=kom alstublieft op tijd|alstublieft kom op tijd
+donker=het is na vijf uur al donker|het is al donker na vijf uur
+agenda=ik zet in mijn agenda de afspraak|in mijn agenda zet ik de afspraak
+graag=graag een koffie
+dinsdag=ik heb op dinsdag les|ik heb les op dinsdag
+was=gisteren was ik thuis|ik was thuis gisteren
+woensdag=ik ga op woensdag zwemmen|ik ga zwemmen op woensdag
+herhalen=kunt u dat alstublieft herhalen|kunt u alstublieft dat herhalen|alstublieft kunt u dat herhalen
+donderdag=op donderdag is de markt
+langzaam=spreek alstublieft langzaam|alstublieft spreek langzaam
+vrijdag=ik ga op vrijdag naar de moskee|ik ga naar de moskee op vrijdag
+even=wacht alstublieft even|alstublieft wacht even
+zaterdag=ik doe op zaterdag boodschappen|ik doe boodschappen op zaterdag
+geen probleem=ik help je geen probleem
+zondag=veel winkels zijn op zondag dicht|veel winkels zijn dicht op zondag
+e-mail=ik lees elke dag mijn e-mail|elke dag lees ik mijn e-mail
+januari=het is in januari koud|het is koud in januari
+april=op 27 april is koningsdag
+juli=de zomervakantie begint in juli
+excuseer=waar is de uitgang excuseer
+verkeerd verbonden=u bent verkeerd verbonden sorry
+mevrouw=u bent aan de beurt mevrouw
+december=het is in december vroeg donker|het is vroeg donker in december
+werkte=vroeger werkte ik in een restaurant|ik werkte in een restaurant vroeger
+bereikbaar=morgen ben ik niet bereikbaar|ik ben niet bereikbaar morgen
+woonde=vijf jaar woonde ik in turkije|ik woonde in turkije vijf jaar`.split('\n').map(x=>{const i=x.indexOf('=');return [x.slice(0,i),x.slice(i+1).split('|')]}));
+const sentNorm=s=>String(s||'').toLowerCase().replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();
+const sentWays=w=>[sentNorm(w.ex),...(ALT[w.id]||[])];
+const sentRight=(w,v)=>sentWays(w).includes(sentNorm(v));
+/* how many words are right from the start, for the way that fits best; and the words of that way */
+const sentStart=(w,l)=>sentWays(w).map(s=>{const t=s.split(' ');let n=0;while(n<l.length&&n<t.length&&l[n].toLowerCase()===t[n])n++;return {n,t}}).sort((a,b)=>b.n-a.n)[0];
+const helpMax=n=>Math.max(1,Math.floor(n/3));   /* at most a third of a sentence or word is given */
+/* No question comes back before two others have passed. When there are too few left, earlier ones come in between (never counted);
+   with nothing to put in between it does not come back. */
+function spread(l,from){for(let k=from;k<l.length;k++){const no=[l[k-1],l[k-2]];if(!no.includes(l[k]))continue;
+    let m=k+1;while(m<l.length&&no.includes(l[m]))m++;if(m<l.length){l.splice(k,0,l.splice(m,1)[0]);continue}
+    const f=[...new Set(l.slice(0,k))].filter(x=>!no.includes(x)).sort((a,b)=>l.lastIndexOf(a,k-1)-l.lastIndexOf(b,k-1))[0];
+    if(f)l.splice(k,0,f);else{l.splice(k,1);k--}}}
 const sentOK=w=>{const n=sentTokens(w).length;return n>=3&&n<=8};
 let gTimer=null;const gStop=()=>{if(gTimer){clearInterval(gTimer);gTimer=null}};
 
@@ -1759,14 +1935,14 @@ function order(){
   /* sentences with the fewest new words first */
   const easy=shuffle(P).map(w=>({w,n:newIn(w).length})).sort((a,b)=>a.n-b.n).slice(0,12).map(x=>x.w);
   const items=shuffle(weakFirst(easy).slice(0,Math.min(5,P.length)));
-  let i=0,first=0;const tries={},N0=items.length,back1=new Set();
+  let i=0,first=0;const tries={},N0=items.length,back1=new Set(),helped=new Set();
   const render=()=>{
     rerender=render;
     if(i>=items.length)return finish();
-    const w=items[i],toks=sentTokens(w),fresh=newIn(w);let miss=0;
+    const w=items[i],toks=tileTx(w),fresh=newIn(w);let miss=0,helps=0,end2=false;
     const at=q=>{const e=[...app.querySelectorAll(q)].find(x=>!x.disabled);if(e)e.focus({preventScroll:true})};
     let tiles=toks.map((t,k)=>({t,k}));
-    for(let n=0;n<6;n++){tiles=shuffle(tiles);if(tiles.map(x=>x.t).join(' ')!==toks.join(' '))break}
+    for(let n=0;n<6;n++){tiles=shuffle(tiles);if(!sentRight(w,tiles.map(x=>x.t).join(' ')))break}
     let placed=[],done=false;
     const draw=()=>{
       const left=tiles.filter(x=>!placed.includes(x));
@@ -1774,7 +1950,7 @@ function order(){
         `<p>رتّب الكلمات لتكتب هذه الجملة بالهولندية:</p><p class="mean s">${esc(w.exAr)}</p>`,
         `<div class="sline${done?(done==='ok'?' ok':' bad'):''}" lang="nl" dir="ltr" role="group" aria-label="جملتك">${placed.length?placed.map((x,n)=>`<button class="tile" data-p="${n}" ${done?'disabled':''} aria-label="أزل ${esc(x.t)}">${esc(x.t)}</button>`).join(''):'<span class="ph" lang="ar" dir="rtl">اضغط الكلمات بالترتيب…</span>'}</div>
         <div class="tiles" lang="nl" dir="ltr">${left.map(x=>`<button class="tile" data-k="${x.k}" ${done?'disabled':''}>${esc(x.t)}</button>`).join('')}</div>
-        ${done?'':`<div class="row"><button class="btn" id="chk" ${left.length?'disabled':''}>تحقّق</button><button class="tbtn" id="hint">${ic('bulb')}ساعدني بكلمة</button><button class="tbtn" id="clr" ${placed.length?'':'disabled'}>${ic('repeat')}من جديد</button></div>${fresh.length?`<p class="note" style="margin-top:16px">كلمات لم تتعلّمها بعد: ${fresh.map(x=>nlS(x[0],'nlw')+' '+esc(x[1])).join('، ')}.</p>`:''}`}
+        ${done?'':`<div class="row"><button class="btn" id="chk" ${left.length?'disabled':''}>تحقّق</button><button class="tbtn" id="hint" ${helps>=helpMax(toks.length)||end2?'disabled':''}>${ic('bulb')}ساعدني بكلمة</button><button class="tbtn" id="clr" ${placed.length?'':'disabled'}>${ic('repeat')}من جديد</button></div>${helps||end2?`<p class="note" role="status">${end2?'بقيت كلمتان أو أقل. رتّبها بنفسك.':helps>=helpMax(toks.length)?'انتهت المساعدة في هذه الجملة. أكملها بنفسك.':'وضعنا الكلمة الصحيحة التالية في مكانها.'}</p>`:''}${fresh.length?`<p class="note" style="margin-top:16px">كلمات لم تتعلّمها بعد: ${fresh.map(x=>nlS(x[0],'nlw')+' '+esc(x[1])).join('، ')}.</p>`:''}`}
         <div id="fb"></div>`);
       $('q').onclick=()=>go(home);
       if(!done){
@@ -1783,14 +1959,17 @@ function order(){
         $('clr').onclick=()=>{placed=[];draw();at('.tiles .tile')};
         $('hint').onclick=()=>{
           /* keep the correct start, then add the next right word */
-          let n=0;while(n<placed.length&&placed[n].t===toks[n])n++;placed=placed.slice(0,n);
-          const nx=tiles.find(x=>!placed.includes(x)&&x.t===toks[n]);if(nx)placed.push(nx);tries[i]=(tries[i]||0)+1;draw();at(placed.length<tiles.length?'#hint':'#chk')};
+          const b=sentStart(w,placed.map(x=>x.t)),n=b.n;placed=placed.slice(0,n);tries[i]=(tries[i]||0)+1;helped.add(i);
+          /* never so far that the rest is no question any more */
+          if(toks.length-n<3)end2=true;else{const nx=tiles.find(x=>!placed.includes(x)&&x.t.toLowerCase()===b.t[n]);if(nx)placed.push(nx);helps++}
+          draw();at('#hint,.tiles .tile')};
         $('chk').onclick=()=>{
-          const ok=placed.map(x=>x.t).join(' ')===toks.join(' ');
-          if(ok&&!tries[i]&&i<N0)first++;let n0=0;while(n0<toks.length&&placed[n0].t===toks[n0])n0++;if(!ok)miss++;const open1=!ok&&miss<2;if(!ok&&!open1&&!back1.has(w.id)){back1.add(w.id);items.push(w)}
+          const said=placed.map(x=>x.t),ok=sentRight(w,said.join(' ')),way2=ok&&sentNorm(said.join(' '))!==sentNorm(w.ex),hp=helped.has(i);
+          if(ok&&!tries[i]&&i<N0)first++;const n0=sentStart(w,said).n;if(!ok)miss++;const open1=!ok&&miss<2;if(!ok&&!open1&&i<N0&&!back1.has(w.id)){back1.add(w.id);items.push(w);spread(items,i+1)}
+          const later=items.includes(w,i+1);
           done=ok?'ok':'bad';if(!ok)tries[i]=(tries[i]||0)+1;draw();
-          $('fb').innerHTML=`<div class="fb ${ok?'is-ok':'is-bad'}" role="status">${fbt(ok,ok?praise():'ليس بالترتيب الصحيح')}
-            ${open1?`<p>${n0===0?'ابدأ من جديد: ما أول كلمة في الجملة؟':n0===1?'الكلمة الأولى في مكانها. ماذا يأتي بعدها؟':`البداية صحيحة حتى ${nlS(toks[n0-1],'nlw')}. انظر إلى ما بعدها.`}</p>`:`${ok?'':`<p>الصحيح: ${nlS(w.ex,'nlw')}</p>`}<p>${orderTip(w)}</p>${ok?'':'<p>ستعود إليك هذه الجملة في آخر اللعبة.</p>'}`}</div>
+          $('fb').innerHTML=`<div class="fb ${ok?'is-ok':'is-bad'}" role="status">${fbt(ok,ok?hp?'صحيح، بمساعدة تلميح':praise():'ليس بالترتيب الصحيح')}
+            ${open1?`<p>${n0===0?'ابدأ من جديد: ما أول كلمة في الجملة؟':n0===1?'الكلمة الأولى في مكانها. ماذا يأتي بعدها؟':`البداية صحيحة حتى ${nlS(said[n0-1],'nlw')}. انظر إلى ما بعدها.`}</p>`:`<p>${ok?way2?'ترتيبك صحيح أيضاً. الجملة في الدرس: ':'':'الصحيح: '}${nlS(w.ex,'nlw')}</p>${ok&&hp?'<p>لا تُحسب هذه الجملة في النتيجة، لأنك استعملت المساعدة.</p>':''}<p>${orderTip(w)}</p>${!ok&&later?'<p>ستعود إليك هذه الجملة بعد قليل.</p>':''}`}</div>
             ${act(`<button class="btn" id="nx">${open1?'حاول مرة أخرى':i+1<items.length?'الجملة التالية':'اعرض النتيجة'}</button>${open1?'':`<button class="tbtn" id="sx" aria-label="اسمع الجملة">${SPK}</button>`}`)}`;
           if($('sx'))$('sx').onclick=()=>say(w.ex);
           $('nx').onclick=()=>{if(!open1){i++;render()}else{placed=placed.slice(0,n0);done=false;draw()}window.scrollTo(0,0)};
@@ -1805,7 +1984,7 @@ function order(){
     rerender=()=>go(home);
     gPull();gs.orderPlayed=(gs.orderPlayed||0)+1;if(N0>=5&&first===N0)gs.order5=1;gSave();const nb=checkBadges();
     app.innerHTML=result('رتّبتها صحيحة من أول محاولة',`<div class="score">${first}/${N0}</div>
-      <p>${first===N0?'ممتاز! ترتيب الكلمات صعب في الهولندية، وأنت أتقنته.':'ترتيب الكلمات من أصعب ما في الهولندية. كل محاولة تقرّبك منه.'}</p>`,
+      <p>${helped.size?'الجمل التي استعملت فيها المساعدة لا تُحسب. ':''}${first===N0?'ممتاز! ترتيب الكلمات صعب في الهولندية، وأنت أتقنته.':'ترتيب الكلمات من أصعب ما في الهولندية. كل محاولة تقرّبك منه.'}</p>`,
       `${badgeHtml(nb)}<p><b>القاعدة الذهبية:</b> في الجملة العادية يأتي الفعل في المكان الثاني، وفي سؤال «نعم أو لا» يأتي الفعل أولاً.</p>`,
       `<button class="btn" id="again">جمل جديدة</button>${met().length>=4?`<button class="btn ghost" id="other">${ic('link')}وصّل الأزواج</button>`:''}<button class="btn ghost" id="h">الرئيسية</button>`);
     $('again').onclick=()=>order();
@@ -1975,11 +2154,22 @@ function makeTest(t){
     let kind=k;if(kind==='art'&&!w.a)kind='mean';if(kind==='order'&&!sentOK(w))kind='rev';
     const it={k:kind,w};
     if(kind==='mean'||kind==='rev'||kind==='listen')it.opts=shuffle([w,...near(w,3,kind==='mean'?'ar':'nl')]);
-    if(kind==='order'){let tl=sentTokens(w).map((x,i)=>({t:x,i}));for(let n=0;n<6;n++){tl=shuffle(tl);if(tl.map(x=>x.t).join(' ')!==w.ex.trim())break}it.tiles=tl}
+    if(kind==='order'){let tl=tileTx(w).map((x,i)=>({t:x,i}));for(let n=0;n<6;n++){tl=shuffle(tl);if(!sentRight(w,tl.map(x=>x.t).join(' ')))break}it.tiles=tl}
     items.push(it);
   });
-  return shuffle(items).slice(0,TQ);
+  /* a random order in which no question shows the answer of a later one */
+  const out=[],rest=shuffle(items).slice(0,TQ);
+  while(rest.length){const n=rest.findIndex(b=>!rest.some(a=>a!==b&&tells(b,a)));out.push(rest.splice(Math.max(0,n),1)[0])}
+  return out;
 }
+/* Does question a show the answer of question b? de/het: the noun with its article (also «het weerbericht» for «bericht»), or in a sentence.
+   Typing: the word written anywhere. The other kinds: the word in a sentence that also stands there in Arabic. */
+function tells(a,b){
+  const w=b.w,k=flat(w.nl.replace(/\?$/,'')),has=x=>flat(x).includes(k);
+  if(a.k==='order'){const inS=has(a.w.ex)||sentTokens(a.w).map(clT).some(t=>FORM[t]===w.id);return b.k!=='order'&&inS}
+  const seen=a.k==='mean'||a.k==='art'?[a.w]:a.k==='type'?[]:a.opts;
+  if(b.k==='type')return seen.some(x=>has(x.nl));
+  return b.k==='art'&&a.k!=='art'&&seen.some(x=>x.a&&flat(x.nl).endsWith(k))}
 function runTest(t,run){
   uiPull();run=run||savedTest(t);
   gStop();const items=run?run.q:makeTest(t);let i=run?run.i:0;const ans=run?run.a:[],id=run?run.id:newId(),key='test-'+t.id;
@@ -2028,7 +2218,7 @@ function runTest(t,run){
     nx.onclick=()=>{ans[i]=val;i++;if(i<items.length)keep();q();window.scrollTo(0,0)};
   };
   const norm=s=>String(s||'').trim().toLowerCase().replace(/^(de|het)\s+/,'').replace(/[?!.]/g,'').replace(/\s+/g,' ');
-  const right=(it,v)=>it.k==='art'?v===it.w.a:it.k==='type'?norm(v)===norm(it.w.nl):it.k==='order'?v===it.w.ex.trim():v===it.w.id;
+  const right=(it,v)=>it.k==='art'?v===it.w.a:it.k==='type'?norm(v)===norm(it.w.nl):it.k==='order'?sentRight(it.w,v):v===it.w.id;
   const shown=(it,v)=>{if(v==null)return '—';if(it.k==='art')return v;if(it.k==='type'||it.k==='order')return v;const o=byId[v];return o?(it.k==='mean'?o.ar:full(o)):v};
   const correct=it=>it.k==='art'?it.w.a+' '+it.w.nl:it.k==='order'?it.w.ex:it.k==='mean'?it.w.ar:full(it.w);
   const lat=s=>/[a-z]/i.test(s)?nlS(s,'nlw'):esc(s);
@@ -2040,6 +2230,7 @@ function runTest(t,run){
     gs.tests=gs.tests||{};const s0=gs.tests[t.id]||{};
     gs.tests[t.id]={best:Math.max(s0.best||0,score),attempts:(s0.attempts||0)+1,passed:s0.passed||(pass?today():''),passScore:pass?Math.max(s0.passScore||0,score):(s0.passScore||0),last:today()};gSave();
     const nb=checkBadges();
+    const arts=res.filter(r=>r.ok&&r.it.k==='type').map(r=>artNote(r.it.w,r.v)).filter(Boolean);
     const by={};res.forEach(r=>{const b=by[r.it.k]||(by[r.it.k]={ok:0,n:0});b.n++;if(r.ok)b.ok++});
     const weak=Object.keys(by).filter(k=>by[k].ok/by[k].n<.67);
     app.innerHTML=result(esc(t.n),`<div class="score">${score}/${items.length}</div>
@@ -2047,6 +2238,7 @@ function runTest(t,run){
       `${badgeHtml(nb)}${pass?certBlock(t,score,items.length)+'<h2>نتيجتك بالتفصيل</h2>':''}
       <div class="nums">${Object.keys(by).map(k=>`<div><b>${by[k].ok}/${by[k].n}</b><small>${KIND[k]}</small></div>`).join('')}</div>
       ${weak.length?`<div class="fb"><b>نصيحة لتتحسّن:</b><ul>${weak.map(k=>`<li><b>${KIND[k]}:</b> ${ADVICE[k]}</li>`).join('')}</ul></div>`:''}
+      ${arts.map(x=>`<p class="note">${x}</p>`).join('')}
       ${bad.length?`<details class="why"><summary>راجع إجاباتك الخاطئة (${bad.length})</summary><ul class="wrongs">${bad.map(r=>`<li><small>${KIND[r.it.k]}</small><div>إجابتك: <s>${lat(shown(r.it,r.v))}</s></div><div>الصحيح: ${lat(correct(r.it))}${r.it.k==='mean'?'':' = '+esc(r.it.w.ar)}</div></li>`).join('')}</ul></details>`:''}
       <p class="note" style="margin-top:16px">${bad.length?'الكلمات التي أخطأت فيها أُضيفت إلى مراجعتك القادمة. ':''}أفضل نتيجة لك: ${gs.tests[t.id].best}/${items.length} · المحاولات: ${gs.tests[t.id].attempts}</p>`,
       `<button class="btn${pass?' ghost':''}" id="h">الرئيسية</button>${pass?'':'<button class="btn ghost" id="again">أعد الاختبار</button>'}`);
@@ -2075,9 +2267,8 @@ function testsPage(){
 
 /* ---------- «أكمل الفراغ»: the word disappears from its real sentence ---------- */
 function clozeOf(w,ex=w.ex){
-  const key=w.nl.replace(/\?$/,''),i=flat(ex).indexOf(flat(key));
+  const key=w.nl.replace(/\?$/,''),i=wordAt(ex,key);
   if(i<0||key.length<2)return null;
-  const L=/[A-Za-zÀ-ÿ]/;if(L.test(ex[i-1]||'')||L.test(ex[i+key.length]||''))return null;
   return {before:ex.slice(0,i),ans:ex.slice(i,i+key.length),after:ex.slice(i+key.length)};
 }
 const capLike=(t,like)=>/^[A-Z]/.test(like)?t.charAt(0).toUpperCase()+t.slice(1):t;
@@ -2139,7 +2330,7 @@ function anagram(){
     rerender=q;if(i>=items.length)return end();
     const w=items[i],L=w.nl.split('');let tiles=L.map((t,k)=>({t,k}));
     for(let n=0;n<8;n++){tiles=shuffle(tiles);if(tiles.map(x=>x.t).join('')!==w.nl)break}
-    let placed=[],hints=0,solved=false;
+    let placed=[],hints=0,solved=false,end2=false;const HM=helpMax(L.length);
     const draw=()=>{
       const left=tiles.filter(x=>!placed.includes(x));
       app.innerHTML=sheet({t:'حزّورة الحروف',r:`${i+1} من ${items.length} · النقاط: ${pts}`,p:Math.round(i/items.length*100),pl:'التقدّم في اللعبة'},
@@ -2148,7 +2339,7 @@ function anagram(){
         ${w.a?`<p class="pron">اسم يأخذ ${nlS(w.a)}</p>`:''}
         <div class="slots" lang="nl" dir="ltr" role="group" aria-label="الكلمة" style="--n:${L.length}">${L.map((_,k)=>`<span class="slot${placed[k]?' on':''}">${placed[k]?esc(placed[k].t):''}</span>`).join('')}</div>`,
         `${solved?'':`<div class="tiles" lang="nl" dir="ltr" style="margin-top:0">${left.map(x=>`<button class="tile ltr-tile" data-k="${x.k}">${esc(x.t)}</button>`).join('')}</div>
-        <div class="row" style="justify-content:center"><button class="tbtn" id="hint">${ic('bulb')}حرف صحيح (−3 نقاط)</button><button class="tbtn" id="back" ${placed.length?'':'disabled'}>${ic('cross')}احذف حرفاً</button></div>`}
+        <div class="row" style="justify-content:center"><button class="tbtn" id="hint" ${hints>=HM||end2?'disabled':''}>${ic('bulb')}حرف صحيح (بلا نقاط)</button><button class="tbtn" id="back" ${placed.length?'':'disabled'}>${ic('cross')}احذف حرفاً</button></div>${end2||hints>=HM?`<p class="note" role="status" style="text-align:center">${end2?'بقي حرفان أو أقل. أكمل الكلمة بنفسك.':'انتهت المساعدة في هذه الكلمة. أكملها بنفسك.'}</p>`:''}`}
         <div id="fb"></div>`);
       $('q').onclick=()=>go(home);
       if(solved)return;
@@ -2156,21 +2347,21 @@ function anagram(){
       $('back').onclick=()=>{placed.pop();draw();at('#back,.tiles .tile')};
       $('hint').onclick=()=>{
         let n=0;while(n<placed.length&&placed[n].t===L[n])n++;placed=placed.slice(0,n);
-        const nx=tiles.find(x=>!placed.includes(x)&&x.t===L[n]);if(nx){placed.push(nx);hints++}after();at('#hint')};
+        if(L.length-n<3){end2=true;hints=Math.max(hints,1)}else{const nx=tiles.find(x=>!placed.includes(x)&&x.t===L[n]);if(nx){placed.push(nx);hints++}}after();at('#hint,.tiles .tile')};
     };
     const at=q=>{if(solved)return;const e=[...app.querySelectorAll(q)].find(x=>!x.disabled);if(e)e.focus({preventScroll:true})};
     const after=()=>{
       if(placed.length<L.length)return draw();
       if(placed.map(x=>x.t).join('')===w.nl){
-        solved=true;const got=Math.max(1,10-3*hints);pts+=got;if(!hints)clean++;draw();say(full(w));
-        $('fb').innerHTML=`<div class="fb is-ok" role="status">${fbt(true,`${praise()} +${ptsW(got)}`)}<p>${nlS(full(w),'nlw')} = ${esc(w.ar)}</p>
+        solved=true;const got=hints?0:10;pts+=got;if(!hints)clean++;draw();say(full(w));
+        $('fb').innerHTML=`<div class="fb is-ok" role="status">${fbt(true,hints?'صحيح، بمساعدة تلميح':`${praise()} +${ptsW(got)}`)}<p>${nlS(full(w),'nlw')} = ${esc(w.ar)}</p>
           ${st.set.pron?`<p>اللفظ تقريباً: ${esc(w.p)}</p>`:''}</div>
           ${act(`<button class="btn" id="nx">${i+1<items.length?'الكلمة التالية':'اعرض النتيجة'}</button><button class="tbtn" id="sx" aria-label="اسمع الكلمة">${SPK}</button>`)}`;
         $('sx').onclick=()=>say(full(w));
         $('nx').onclick=()=>{i++;q();window.scrollTo(0,0)};$('nx').focus({preventScroll:true});seeFb();
       }else{
         draw();app.querySelector('.slots').classList.add('bad');
-        $('fb').innerHTML='<p class="warn" role="status" style="text-align:center;margin-top:16px">ليست الكلمة الصحيحة. احذف حرفاً أو اضغط «حرف صحيح».</p>';
+        $('fb').innerHTML='<p class="warn" role="status" style="text-align:center;margin-top:16px">ليست الكلمة الصحيحة. احذف حرفاً وجرّب ترتيباً آخر.</p>';
       }
     };
     draw();
@@ -3106,8 +3297,58 @@ g68.0|«يتحدّث النص عن» بالهولندية: de tekst gaat over، 
 g69.0|العبارة ثابتة: het met iemand eens zijn (يوافق شخصاً)، وفي آخرها eens.
 g69.2|الفاعل ik، ومعه الجذر بلا t: begrijp.
 g69.3|الفعل afronden منفصل، ومع te يصير: af te ronden (لنختم).`.split('\n').map(x=>{const i=x.indexOf('|');return [x.slice(0,i),x.slice(i+1)]}));
+/* What the first question of a lesson means. Where the meaning would give the answer away, the situation is told instead. */
+const GASK=Object.fromEntries(`g01.0|أسكن في أوترخت.
+g02.0|أنا أحمد.
+g02.1|هو مريض.
+g04.0|هو يعمل في مصنع.
+g04.1|أسكن هنا.
+g06.0|كتابان
+g09.0|أين تسكن؟
+g10.0|أريد أن أحدّد موعداً.
+g16.0|سأدرس هذا المساء.
+g17.0|يوجد أناس كثيرون.
+g20.0|أكبر
+g20.1|أكبر من
+g21.0|عملت أمس.
+g21.1|سكنّا في حمص.
+g25.0|عندما تمطر، أركب الحافلة.
+g25.1|عندما كنت صغيراً…
+g26.0|الرجل الذي يسكن بجانبي
+g26.1|البيت الذي أستأجره
+g27.0|هل تعرف أين المحطة؟
+g27.1|هل تعرف إن كان المحل مفتوحاً؟
+g29.0|!تطلب موعداً من موظف الاستقبال. أيّ الجملتين تقول؟
+g32.0|الجميع هنا.
+g32.1|ليس عندي شيء.
+g33.0|بيع البيت.
+g33.1|ستُراجَع الاستمارة غداً.
+g34.0|كنت قد أكلت.
+g35.0|لو كنت غنياً، لاشتريت بيتاً.
+g38.0|الرجل الذي أتكلّم معه
+g39.0|أنتظر الحافلة.
+g39.1|أستمع إلى الراديو.
+g40.0|أفكّر في ذلك.
+g40.1|أنتظر ذلك.
+g42.0|أشعر أنني بخير.
+g42.1|نشعر أننا بخير.
+g44.0|لذلك بقيت في البيت.
+g49.0|تعلّم لغة…
+g54.0|أنا فخور بابني.
+g55.0|يتّخذ قراراً
+g55.1|يطرح سؤالاً
+g56.0|!تكتب إلى البلدية أنّ رسالتها وصلتك. أيّ الجملتين تختار؟
+g57.0|هو يغضب.
+g57.1|هل تتعب؟
+g59.0|بعد استلام رسالتكم…
+g59.1|بسبب المطر…
+g60.0|أنه لم يستطع الحضور
+g63.0|ومع ذلك فالمشروع ناجح.
+g66.0|بخصوص
+g67.0|!تكتب رأياً في نص، وليس عندك أرقام تثبته. أيّ الجملتين تختار؟
+g68.0|بحسب الكاتب، يعمل الناس في البيت أفضل.`.split('\n').map(x=>{const i=x.indexOf('|'),t=x.slice(i+1);return [x.slice(0,i),t[0]==='!'?t.slice(1):'اختر الصحيح: '+t]}));
 GRAM.forEach(g=>{g.first=[];g.q.forEach((q,n)=>{const k=g.id+'.'+n;if(GQ[k]){g.first.push(q);g.q[n]=GQ[k]}else if(GWHY[k])q[3]=GWHY[k]});
-  if(!g.first.length)g.first=g.x.map(x=>['','أيّهما تختار؟',[x[1],x[0]],''])});
+  if(!g.first.length)g.first=g.x.map((x,n)=>['',GASK[g.id+'.'+n]||'أيّهما تختار؟',[x[1],x[0]],''])});
 /* Keeps Dutch runs inside Arabic text in left-to-right order (<bdi>), also across <b>…</b>. Input is our own trusted markup. */
 function bidi(s){
   const out=[];let grp=null;const LAT=/^[A-Za-zÀ-ÿ‘’']/;
@@ -3185,7 +3426,7 @@ function gramRule(g){
   go(L);
 }
 function gramQuiz(g){
-  const items=shuffle(g.q),N0=items.length;let i=0,ok=0;const miss=[];   /* a wrong one comes back once at the end, not counted */
+  const items=shuffle(g.q),N0=items.length;let i=0,ok=0;const miss=[];   /* a wrong one comes back once at the end, after at least two others; not counted */
   const q=()=>{rerender=q;if(i>=items.length)return end();
     const it=items[i],opts=shuffle(it[2].map((o,k)=>({o,k})));
     const sent=it[0]?`<div class="cz" lang="nl" dir="ltr">${esc(it[0]).replace('___','<span class="gap" id="gap">&nbsp;</span>')}</div>`:'';
@@ -3194,10 +3435,10 @@ function gramQuiz(g){
       `<div class="opts">${opts.map((x,k)=>optBtn(x.k,esc(x.o),k,1)).join('')}</div>
       <div id="fb"></div>`);
     $('q').onclick=()=>gramRule(g);
-    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const right=b.dataset.k==='0';if(right){if(i<N0)ok++}else if(i<N0){miss.push(it);items.push(it)}
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const right=b.dataset.k==='0';if(right){if(i<N0)ok++}else if(i<N0){miss.push(it);items.push(it);spread(items,i+1)}
       app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.k==='0')markOpt(x,true);else if(x===b)markOpt(x,false)});
       const gp=$('gap');if(gp){gp.textContent=it[2][0];gp.classList.add(right?'ok':'bad')}
-      $('fb').innerHTML=`<div class="fb ${right?'is-ok':'is-bad'}" role="status">${fbt(right,right?praise():'ليس صحيحاً')}${right?'':`<p>الصحيح: ${nlS(it[2][0],'nlw')}</p>`}<p>${bidi(esc(it[3]))}</p>${!right&&i<N0?'<p>سيعود إليك هذا السؤال في آخر التمرين.</p>':''}</div>
+      $('fb').innerHTML=`<div class="fb ${right?'is-ok':'is-bad'}" role="status">${fbt(right,right?praise():'ليس صحيحاً')}${right?'':`<p>الصحيح: ${nlS(it[2][0],'nlw')}</p>`}<p>${bidi(esc(it[3]))}</p>${!right&&i<N0?'<p>سيعود إليك هذا السؤال بعد سؤالين أو أكثر.</p>':''}</div>
         ${act(`<button class="btn" id="nx">${i+1<items.length?'السؤال التالي':'اعرض النتيجة'}</button><button class="tbtn" id="sx" aria-label="اسمع الجواب">${SPK}</button>`)}`;
       const said=it[0]?it[0].replace(/\s*\(.*\)\s*$/,'').replace('___',it[2][0]):it[2][0];
       $('sx').onclick=()=>say(said);
