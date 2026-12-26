@@ -31,17 +31,17 @@
 </head><body>
 <!-- TODO (المالك / owner), قبل فتح الحسابات أو الدفع / before accounts or payment open:
  1) يجب أن يراجع محامٍ هذه الشروط بلغاتها الثلاث. A lawyer must review these terms in all three languages. This text is a plain draft, not legal advice.
- 2) أضف اسم مشغّل التطبيق وطريقة التواصل معه. Fill in the operator's name and contact details (and KvK/VAT numbers if there is a company).
- 3) عند تغيير النص غيّر التاريخ هنا وفي TERMS داخل brand/consent.js. When the text changes, change the date here and TERMS in brand/consent.js. -->
+ 2) supabase/connect.mjs يكتب اسم المشغّل وطريقة التواصل ويغيّر التاريخ. It fills the pieces marked "acc:" (texts in supabase/connect-texts.mjs), the operator's name and address, and the date. Add KvK/VAT numbers if there is a company.
+ 3) عند تغيير أي نص آخر غيّر التاريخ هنا وفي TERMS داخل brand/consent.js. When any other text changes, change the date here and TERMS in brand/consent.js. -->
 <header class="sh"><div class="sh-in">
 <a class="sh-brand" href=""><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="6" width="16" height="16" rx="2" transform="rotate(45 14 14)" fill="#fc0" stroke="#fff" stroke-width="2.5"/></svg><span id="brand-name">مدرسة الطريق</span></a>
 <nav class="sw" aria-label="أقسام التطبيق"><a href=""><svg class="ti ti-lang" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h18v13h-8.5L8 21v-4H3z"/><path d="M7.2 13V8l3.6 5V8M14.3 8v5h2.7"/></svg><span>اللغة الهولندية</span></a><a href="madrasa/"><svg class="ti ti-drive" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle fill="#fc0" cx="12" cy="12.5" r="2"/><path d="M3.5 10.5c5-1.8 12-1.8 17 0M12 14.5V21M10 12.8L4.5 16.5M14 12.8l5.5 3.7"/></svg><span>رخصة القيادة</span></a></nav>
 </div></header>
 <main>
 <div class="k-hero"><div class="k-in">
-<div data-p lang="ar" dir="rtl"><h1>شروط الاستعمال</h1><p class="lead">تطبيق للتدريب، مجاني خلال فترة الإطلاق. آخر تعديل: 26 ديسمبر 2026.</p></div>
-<div data-p lang="tr" dir="ltr"><h1>Kullanım koşulları</h1><p class="lead">Bir alıştırma uygulaması; lansman döneminde ücretsiz. Son değişiklik: 26 Aralık 2026.</p></div>
-<div data-p lang="nl" dir="ltr"><h1>Voorwaarden</h1><p class="lead">Een oefenapp, gratis tijdens de lanceerperiode. Laatst gewijzigd: 26 december 2026.</p></div>
+<div data-p lang="ar" dir="rtl"><h1>شروط الاستعمال</h1><p class="lead">تطبيق للتدريب، مجاني خلال فترة الإطلاق. آخر تعديل: <!--acc:ar-date-->26 ديسمبر 2026<!--/acc-->.</p></div>
+<div data-p lang="tr" dir="ltr"><h1>Kullanım koşulları</h1><p class="lead">Bir alıştırma uygulaması; lansman döneminde ücretsiz. Son değişiklik: <!--acc:tr-date-->26 Aralık 2026<!--/acc-->.</p></div>
+<div data-p lang="nl" dir="ltr"><h1>Voorwaarden</h1><p class="lead">Een oefenapp, gratis tijdens de lanceerperiode. Laatst gewijzigd: <!--acc:nl-date-->26 december 2026<!--/acc-->.</p></div>
 <nav class="p-langs" aria-label="اللغة · Dil · Taal"><a href="#ar" lang="ar">العربية</a><a href="#tr" lang="tr">Türkçe</a><a href="#nl" lang="nl">Nederlands</a></nav>
 </div></div>
 <div class="k-in">
@@ -50,7 +50,7 @@
 <h2>قد توجد أخطاء</h2><ul><li>نحاول أن تكون الأسئلة والترجمات صحيحة، لكن قد يكون فيها خطأ أو معلومة قديمة.</li><li>إذا اختلف التطبيق عن المصدر الرسمي، فالمصدر الرسمي هو الصحيح: قانون السير الهولندي وموقع <a href="https://www.cbr.nl/" rel="noopener" target="_blank" dir="ltr">cbr.nl</a>.</li><li>التدريب هنا لا يضمن النجاح في الامتحان. في الشارع اتبع الإشارات والقواعد الفعلية دائماً.</li></ul>
 <h2>السعر</h2><ul><li>التطبيق مجاني خلال فترة الإطلاق.</li><li>قد نضيف لاحقاً اشتراكاً مدفوعاً. سنخبرك قبل ذلك بالسعر والشروط.</li><li>لن تدفع شيئاً إلا إذا وافقت بنفسك بوضوح. لا يتحوّل الاستعمال المجاني إلى اشتراك مدفوع من تلقاء نفسه.</li></ul>
 <h2>الاستعمال المقبول</h2><ul><li>استعمل التطبيق لتعلّمك الشخصي.</li><li>لا تحاول تعطيل التطبيق أو الدخول إلى حساب شخص آخر.</li><li>لا تنسخ الأسئلة أو الدروس بكميات كبيرة، ولا تبعها أو تنشرها باسمك.</li></ul>
-<h2>الحساب</h2><ul><li>يمكنك التعلّم بدون حساب. الحسابات غير مفتوحة بعد.</li><li>عندما تُفتح: حافظ على سرية كلمة السر، واستعمل بريداً تملكه.</li><li>يمكنك حذف حسابك في أي وقت من صفحة «حسابي». يُحذف معه التقدّم المحفوظ فيه. التقدّم في متصفحك تحذفه من <a href="privacy.html#ar">صفحة الخصوصية</a>.</li><li>يمكننا إيقاف حساب يُستعمل لإيذاء التطبيق أو مستعمليه.</li></ul>
+<h2>الحساب</h2><ul><!--acc:ar-acc--><li>يمكنك التعلّم بدون حساب. الحسابات غير مفتوحة بعد.</li><li>عندما تُفتح: حافظ على سرية كلمة السر، واستعمل بريداً تملكه.</li><!--/acc--><li>يمكنك حذف حسابك في أي وقت من صفحة «حسابي». يُحذف معه التقدّم المحفوظ فيه. التقدّم في متصفحك تحذفه من <a href="privacy.html#ar">صفحة الخصوصية</a>.</li><li>يمكننا إيقاف حساب يُستعمل لإيذاء التطبيق أو مستعمليه.</li></ul>
 <h2>التغييرات</h2><ul><li>قد نغيّر التطبيق أو هذه الشروط. يظهر تاريخ آخر تعديل في أعلى الصفحة.</li><li>إذا كان لديك حساب وتغيّرت الشروط، فسنطلب موافقتك من جديد.</li><li>هذه الشروط لا تنقص من الحقوق التي يعطيك إياها القانون.</li></ul>
 </div>
 <div class="p-text" data-p lang="tr" dir="ltr">
@@ -58,7 +58,7 @@
 <h2>Hatalar olabilir</h2><ul><li>Soruların ve çevirilerin doğru olmasına çalışıyoruz, ama hata veya eski bilgi olabilir.</li><li>Uygulama resmî kaynaktan farklıysa resmî kaynak geçerlidir: Hollanda trafik kanunu ve <a href="https://www.cbr.nl/" rel="noopener" target="_blank">cbr.nl</a>.</li><li>Buradaki alıştırma sınavı geçeceğini garanti etmez. Yolda her zaman gerçek işaretlere ve kurallara uy.</li></ul>
 <h2>Ücret</h2><ul><li>Uygulama lansman döneminde ücretsizdir.</li><li>Daha sonra ücretli bir abonelik ekleyebiliriz. Fiyatı ve koşulları önceden bildiririz.</li><li>Açıkça kabul etmediğin sürece hiçbir şey ödemezsin. Ücretsiz kullanım kendiliğinden ücretli aboneliğe dönüşmez.</li></ul>
 <h2>Uygun kullanım</h2><ul><li>Uygulamayı kendi öğrenmen için kullan.</li><li>Uygulamayı bozmaya veya başkasının hesabına girmeye çalışma.</li><li>Soruları ve dersleri toplu olarak kopyalama, satma veya kendi adınla yayımlama.</li></ul>
-<h2>Hesap</h2><ul><li>Hesap açmadan öğrenebilirsin. Hesaplar henüz açık değil.</li><li>Açıldığında: parolanı gizli tut ve sana ait bir e-posta kullan.</li><li>Hesabını “Hesabım” sayfasından istediğin zaman silebilirsin; içindeki ilerleme de silinir. Tarayıcındaki ilerlemeyi <a href="privacy.html#tr">gizlilik sayfasından</a> silersin.</li><li>Uygulamaya veya kullanıcılarına zarar vermek için kullanılan bir hesabı kapatabiliriz.</li></ul>
+<h2>Hesap</h2><ul><!--acc:tr-acc--><li>Hesap açmadan öğrenebilirsin. Hesaplar henüz açık değil.</li><li>Açıldığında: parolanı gizli tut ve sana ait bir e-posta kullan.</li><!--/acc--><li>Hesabını “Hesabım” sayfasından istediğin zaman silebilirsin; içindeki ilerleme de silinir. Tarayıcındaki ilerlemeyi <a href="privacy.html#tr">gizlilik sayfasından</a> silersin.</li><li>Uygulamaya veya kullanıcılarına zarar vermek için kullanılan bir hesabı kapatabiliriz.</li></ul>
 <h2>Değişiklikler</h2><ul><li>Uygulamayı veya bu koşulları değiştirebiliriz. Son değişikliğin tarihi sayfanın başındadır.</li><li>Hesabın varsa ve koşullar değişirse yeniden onayını isteriz.</li><li>Bu koşullar yasaların sana verdiği hakları azaltmaz.</li></ul>
 </div>
 <div class="p-text" data-p lang="nl" dir="ltr">
@@ -66,7 +66,7 @@
 <h2>Er kunnen fouten in staan</h2><ul><li>We doen ons best om vragen en vertalingen goed te krijgen, maar er kan een fout of oude informatie in staan.</li><li>Wijkt de app af van de officiële bron, dan geldt de officiële bron: de Nederlandse verkeersregels en <a href="https://www.cbr.nl/" rel="noopener" target="_blank">cbr.nl</a>.</li><li>Hier oefenen garandeert niet dat je slaagt. Volg op de weg altijd de echte borden en regels.</li></ul>
 <h2>Prijs</h2><ul><li>De app is gratis tijdens de lanceerperiode.</li><li>Later komt er misschien een betaald abonnement. Prijs en voorwaarden vertellen we je vooraf.</li><li>Je betaalt alleen als je daar zelf duidelijk mee akkoord gaat. Gratis gebruik verandert nooit vanzelf in een betaald abonnement.</li></ul>
 <h2>Goed gebruik</h2><ul><li>Gebruik de app om zelf te leren.</li><li>Probeer de app niet te verstoren en niet in het account van iemand anders te komen.</li><li>Kopieer de vragen en lessen niet in grote hoeveelheden, verkoop ze niet en publiceer ze niet onder je eigen naam.</li></ul>
-<h2>Account</h2><ul><li>Je kunt leren zonder account. Accounts zijn nog niet open.</li><li>Als ze open zijn: houd je wachtwoord geheim en gebruik een e-mailadres dat van jou is.</li><li>Je kunt je account altijd verwijderen op de pagina ‘Mijn account’. De voortgang daarin verdwijnt dan ook. De voortgang in je browser wis je op de <a href="privacy.html#nl">privacypagina</a>.</li><li>We kunnen een account sluiten dat wordt gebruikt om de app of de gebruikers te schaden.</li></ul>
+<h2>Account</h2><ul><!--acc:nl-acc--><li>Je kunt leren zonder account. Accounts zijn nog niet open.</li><li>Als ze open zijn: houd je wachtwoord geheim en gebruik een e-mailadres dat van jou is.</li><!--/acc--><li>Je kunt je account altijd verwijderen op de pagina ‘Mijn account’. De voortgang daarin verdwijnt dan ook. De voortgang in je browser wis je op de <a href="privacy.html#nl">privacypagina</a>.</li><li>We kunnen een account sluiten dat wordt gebruikt om de app of de gebruikers te schaden.</li></ul>
 <h2>Wijzigingen</h2><ul><li>We kunnen de app of deze voorwaarden veranderen. De datum van de laatste wijziging staat bovenaan.</li><li>Heb je een account en veranderen de voorwaarden, dan vragen we opnieuw om je akkoord.</li><li>Deze voorwaarden nemen geen rechten weg die de wet je geeft.</li></ul>
 </div>
 </div></main>

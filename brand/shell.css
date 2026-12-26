@@ -27,14 +27,16 @@
   border:0;border-radius:var(--r);background:none;color:inherit;font:600 15px/1 var(--f-body);cursor:pointer;text-decoration:none;transition:background-color .14s}
 .sh-btn:hover,.sh-btn[aria-pressed="true"]{background:#083a7a}
 .sh-btn svg{width:22px;height:22px}
-.sw{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;order:9}
-.sw a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;color:#fff;font:600 16px/1.2 var(--f-body);
+.sw{flex:1 0 100%;display:flex;flex-wrap:wrap;order:9}   /* two halves; with very large text one under the other, so nothing leaves the screen */
+.sw a{flex:1 0 50%;min-width:min-content;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;color:#fff;font:600 16px/1.2 var(--f-body);
   text-decoration:none;border-bottom:4px solid transparent;transition:border-color .14s}
 .sw a svg{width:22px;height:22px;flex:none}
 .sw a:hover{border-color:#5f8fcb}
 .sw a[aria-current="page"]{border-color:var(--yellow);font-weight:600}
-@media (min-width:700px){.sw{flex:0 0 auto;order:0;margin-inline-end:16px}.sw a{padding-inline:18px;min-height:56px}}
+@media (min-width:700px){.sw{flex:0 0 auto;order:0;margin-inline-end:16px}.sw a{flex:0 0 auto;padding-inline:18px;min-height:56px}}
 .sh :focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
 @media (prefers-reduced-motion:reduce){.sh *,.sh{transition:none!important}}
 /* Arrows are drawn for Arabic; mirror them in Turkish and Dutch */
 [dir="ltr"] :is(.ti-arrow,.ti-back){transform:scaleX(-1)}
+/* privacy.html, terms.html: a long word breaks instead of pushing the page sideways */
+.p-text{overflow-wrap:anywhere}

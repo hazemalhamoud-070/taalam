@@ -10,7 +10,7 @@
   var TAALAM_CONFIG = {
     url: '',      // e.g. https://abcd1234.supabase.co   (filled in after the owner creates the project)
     anonKey: '',  // the project's public "anon" / "publishable" key — never the service_role key
-    providers: [],       // 'google', 'apple', 'azure' (Microsoft): only those switched on in Supabase
+    providers: [],       // 'google', 'azure' (Microsoft), 'apple', 'email': only those switched on in Supabase; 'email' needs an own SMTP server
     analytics: false,    // true only after privacy.html explains it; asks each person first (brand/consent.js)
     termsNotice: false,  // true = a small bar about the terms on the first visit, also without accounts
     launchFree: true,  // free launch period: no countdown and no price anywhere. false = the trial and subscription below
@@ -23,7 +23,7 @@
   var TRIAL_KEY = 'taalam-trial-start', DAY = 864e5;
   var online = !!(TAALAM_CONFIG.url && TAALAM_CONFIG.anonKey);
   var FREE = TAALAM_CONFIG.launchFree === true, FREE_TEXT = 'التطبيق مجاني خلال فترة الإطلاق';
-  var sb = null, user = null, profile = null, ready = false, listeners = [];
+  var sb = null, user = null, profile = null, ready = false, listeners = [], loading = null;   // loading: the sign-in files are on their way
 
   function lsGet(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
   function lsSet(k, v) { try { localStorage.setItem(k, v) } catch (e) {} }
@@ -104,6 +104,7 @@
   function authScreen() {
     if (!online) return soonScreen();
     if (window.MTAuth && MTAuth.configured()) { if (bg) { locked = false; close() } return MTAuth.open() }
+    if (loading) { done(IC.clock, 'لحظة…', 'نفتح صفحة الدخول.', 'متابعة التعلّم', null, true); var shown = bg; return void loading.then(function () { if (bg === shown && bg) authScreen() }) }
     done(IC.clock, 'تعذّر فتح الحسابات', 'تأكّد من الاتصال بالإنترنت، ثم أعد تحميل الصفحة. يمكنك متابعة التعلّم الآن.', 'متابعة التعلّم', null, true);
   }
   function planScreen(lockedNow) {
@@ -147,7 +148,7 @@
     }
     needCss();
     /* our own copy of the SDK (brand/vendor/VERSIONS.md), then consent and sign-in; the order is kept */
-    Promise.all([load(SDK), load('brand/consent.js'), load('brand/auth.js')]).then(function () {
+    loading = Promise.all([load(SDK), load('brand/consent.js'), load('brand/auth.js')]).then(function () {
       MTConsent.init({ analytics: TAALAM_CONFIG.analytics === true, firstRun: TAALAM_CONFIG.termsNotice });
       sb = window.supabase.createClient(TAALAM_CONFIG.url, TAALAM_CONFIG.anonKey, MTAuth.clientOptions);
       MTAuth.onChange(function (u) {               // also called for every sync step: only a change of person matters here
@@ -156,8 +157,9 @@
         (user ? loadProfile() : Promise.resolve()).then(function () { emit(); enforce() });
       });
       MTAuth.init({ client: sb, providers: TAALAM_CONFIG.providers });
+      load('brand/start.js').catch(function () {});   // the card "save your progress"; only ever loaded while accounts are on
       sb.auth.getSession().then(function () { return user ? loadProfile() : null }).then(function () { ready = true; emit(); enforce() }, function () {});
-    }).catch(function () { emit() });              // no connection: nobody is locked out
+    }).catch(function () { emit() }).then(function () { loading = null });              // no connection: nobody is locked out
   }
 
   window.Taalam = {
