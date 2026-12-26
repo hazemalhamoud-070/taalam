@@ -63,7 +63,7 @@ function clearTimer(){if(timerId){clearInterval(timerId);timerId=null}}
 function applyShell(){
   const h=document.documentElement;h.lang=L;h.dir=LANGS[L].dir;document.body.dir=LANGS[L].dir;
   document.body.classList.toggle('sz2',st.set.size==2);document.body.classList.toggle('sz3',st.set.size==3);document.body.classList.toggle('ease',!!st.set.ease);
-  document.getElementById('brand-name').textContent=T('brand');document.title=T('brand');
+  document.getElementById('brand-name').textContent=T('brand');document.title=(L==='ar'?'امتحان القيادة النظري بالعربية':T('heroT'))+' | '+T('brand');
   const lg=document.getElementById('langs');lg.setAttribute('role','group');lg.setAttribute('aria-label',T('lang'));
   lg.innerHTML=Object.keys(LANGS).map(k=>`<button class="hbtn ${k===L?'on':''}" data-l="${k}" lang="${k}" title="${LANGS[k].n}" aria-label="${LANGS[k].n}" aria-pressed="${k===L}">${LANGS[k].s}</button>`).join('');
   document.getElementById('hdr-set').setAttribute('aria-label',T('tab_set'));document.getElementById('hdr-set').title=T('tab_set');

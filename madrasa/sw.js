@@ -2,7 +2,7 @@
    Works fully offline after the first visit. To ship an update: run `node tools/sw-update.mjs`
    (refreshes ASSETS and VERSION below), upload, and the app shows an "update" banner. */
 /* @generated-start (tools/sw-update.mjs) */
-const VERSION = '95a0c0222a';
+const VERSION = '95a0c0222c';
 const ASSETS = [
   './',
   './index.html',
