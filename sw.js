@@ -31,7 +31,7 @@ const SHELL = [
   './brand/fonts/plex-arabic-600-arabic.woff2',
   './brand/fonts/plex-arabic-600-latin.woff2',
   './kalimat/',
-  './kalimat/kalimat.css',
+  './kalimat/kalimat.css','./kalimat/kalimat.js',
   './kalimat/beleefd/',
   './kalimat/dagen/',
   './kalimat/doc/',

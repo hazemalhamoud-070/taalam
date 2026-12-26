@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' 'sha256-bXHu43B+tbsOpEjvuNVxh9f/uVS4t05vnN7yVWVaDcY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' 'sha256-+s4ffiSs/e5RijeRK+XqrybcsQvk8mLEyi0aPtYBl44='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display='none'}}</script>
 <meta charset="utf-8">
@@ -51,7 +51,10 @@ h2{font-size:1.3em;line-height:1.4}
 .nlw{font-family:var(--f-display);font-weight:700}
 
 /* Bands: full width, content in one column */
-.sign,.work,.sec{padding-inline:max(16px,env(safe-area-inset-left,0px),(100% - 720px)/2)}
+.sign,.work,.sec{padding-left:max(16px,env(safe-area-inset-left,0px),(100% - 720px)/2);padding-right:max(16px,env(safe-area-inset-right,0px),(100% - 720px)/2)}
+/* until the first view is drawn, the links at the bottom start below the screen, so that they do not jump */
+#app:empty{min-height:100vh}
+h1:focus,.xt:focus{outline:none}
 .sign{background:var(--sign);color:var(--on-sign)}
 .sec{padding-top:40px}
 .sec>.lead{margin-top:4px}
@@ -165,11 +168,11 @@ details>ul{padding-inline-start:20px}
 body.in-view .ft{display:none}
 
 /* Exercise screens: the question on the blue sign, the answers on the road surface below */
-.xh{display:grid;grid-template-columns:auto 1fr auto;gap:4px;align-items:center;min-height:56px}
+.xh{display:grid;grid-template-columns:auto minmax(min-content,1fr) auto;gap:4px;align-items:center;min-height:56px}
 .xq{display:grid;place-items:center;width:48px;height:48px;margin-inline-start:-12px;border:0;border-radius:var(--r);background:none;color:inherit;cursor:pointer;transition:background-color .14s}
 .xq:hover{background:#083a7a}
 .xt{font:600 1em/1.4 var(--f-body);text-wrap:initial}
-.xc{font-size:.94em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xc{font-size:.94em;font-variant-numeric:tabular-nums;text-align:end}
 .pr{padding-block:28px 32px;text-align:center}
 .pr .q{margin-top:8px;font-size:1.06em}
 .th{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.94em}
@@ -253,7 +256,7 @@ mark{background:none;color:inherit;text-decoration:underline;text-decoration-col
 .badgenew{margin-bottom:24px}
 
 /* Games */
-.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
 .pcol{display:grid;grid-auto-rows:1fr;gap:8px;min-width:0}
 .pbtn{justify-content:center;text-align:center;padding:8px;min-height:64px;gap:6px}
 .pbtn .lbl{flex:0 1 auto}
@@ -288,6 +291,10 @@ mark{background:none;color:inherit;text-decoration:underline;text-decoration-col
 .gt td{padding:12px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .gt td:first-child{direction:ltr;text-align:right;font-family:var(--f-display);font-weight:600}
 .gt td+td{padding-inline-end:16px;width:50%}
+.gt.snd td{vertical-align:middle;padding-block:8px}
+.gt.snd td+td{width:auto}
+.gt.snd td:last-child{padding:4px 0;width:52px}
+.gt small{display:block;font:400 .88em/1.5 var(--f-body);color:var(--muted)}
 .gwarn{margin-top:32px;padding:16px;border-radius:var(--r-lg);background:var(--field)}
 .gx{display:grid;gap:4px;margin-top:10px;direction:ltr;text-align:left;font-family:var(--f-display);font-weight:600}
 .gx span{display:flex;gap:8px;align-items:center}
@@ -309,7 +316,7 @@ mark{background:none;color:inherit;text-decoration:underline;text-decoration-col
 .st.s1{border-color:var(--action);background:linear-gradient(90deg,var(--action) 50%,transparent 50%)}
 .st.s2{border-color:var(--ok);background:var(--ok)}
 .cnt{margin-top:12px;font-size:.88em;color:var(--muted)}
-.it{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.55}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;overflow-wrap:anywhere;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.55}
 .it .nlw{font-size:1.12em}
 .it small{font-size:.88em;color:var(--muted)}
 .it .wa{display:block}
@@ -334,9 +341,12 @@ mark{background:none;color:inherit;text-decoration:underline;text-decoration-col
 .certimg{display:block;width:100%;height:auto;margin-top:20px;border:1px solid var(--line)}
 
 /* Small dialog and message */
-.askbg{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(10,14,20,.7);overscroll-behavior:contain}
+.askbg{overflow:auto;position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(10,14,20,.7);overscroll-behavior:contain}
 .askbox{width:100%;max-width:400px;padding:24px;border-radius:var(--r-lg);background:var(--ground);color:var(--ink)}
 .askbox p{font-weight:600;font-size:1.06em}
+.askbox ul{margin:12px 0 0;padding-inline-start:20px}
+.askbox li{margin-bottom:8px}
+.askbox .d{margin-top:12px;font-weight:400;font-size:1em}
 .askbox .btn{flex:1 1 130px;padding-inline:12px}
 .toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;width:fit-content;margin-inline:auto;padding:12px 20px;border-radius:var(--r);background:var(--ink);color:var(--ground);font-weight:600;font-size:.94em;text-align:center;opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s}
 .toast.on{opacity:1;visibility:visible}
@@ -351,10 +361,62 @@ mark{background:none;color:inherit;text-decoration:underline;text-decoration-col
 .pr.s{padding-block:16px}
 @media (min-width:760px){.blist{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}}
 @media (min-width:760px){
-  .sec,.hero{padding-inline:max(16px,(100% - 1048px)/2)}
+  .sec,.hero{padding-left:max(16px,env(safe-area-inset-left,0px),(100% - 1048px)/2);padding-right:max(16px,env(safe-area-inset-right,0px),(100% - 1048px)/2)}
   .hero{padding-top:40px}.trial{padding-top:24px}
   .twi:not(.done) .big{font-size:min(3.8em,calc(430px/(var(--n)*.66)))}
   .now{padding-block:24px}
+}
+/* Lessons, games and tests on a small phone: word, meaning and sentence (or the answers) above the yellow button */
+@media (max-height:640px) and (max-width:559px){
+  .in-sub .sh .sw{display:none}
+  .in-sub .xh{min-height:48px}
+  .in-sub .pr{padding-block:10px 14px}
+  .in-sub .word{margin-top:0;font-size:clamp(28px,calc((100vw - 40px)/(var(--n,8)*.7)),46px)}
+  .in-sub .pron{margin-top:0}
+  .in-sub .tools{margin-top:8px}
+  .in-sub .pr .q{margin-top:6px}
+  .in-sub .work{padding-top:12px}
+  .in-sub .ex.one{margin-top:4px}
+  .in-sub .ex{padding-block:8px}
+  .in-sub .opt{min-height:52px;padding-block:6px}
+  .in-sub .opts.two .opt{min-height:64px}
+  .in-sub .act{margin-top:8px;padding-block:8px calc(8px + env(safe-area-inset-bottom,0px))}
+  .in-sub .score{font-size:56px}
+}
+/* The same on a phone on its side: the question on the right half, the answers on the left half */
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px){
+  .in-sub .sh .sw{display:none}
+  .in-sub #app:has(>.sign>.pr){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .in-sub #app:has(>.sign>.pr)>.sign{position:sticky;top:0;align-self:start;min-height:100vh;min-height:100dvh;padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .in-sub #app:has(>.sign>.pr)>.work{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;padding-block:12px 0}
+  .in-sub .pr{padding-block:10px 16px}
+  .in-sub .word{margin-top:0;font-size:clamp(28px,calc((50vw - 40px)/(var(--n,8)*.7)),52px)}
+  .in-sub .pr .mean{font-size:clamp(24px,4vw,34px)}
+  .in-sub .tools{margin-top:12px}
+  .in-sub .ex.one{margin-top:4px}
+  .in-sub .opt{min-height:52px;padding-block:6px}
+  .in-sub .opts.two .opt{min-height:64px}
+  .in-sub .act{margin-top:8px;padding-block:8px calc(8px + env(safe-area-inset-bottom,0px))}
+  .in-sub .score{font-size:64px}
+  .in-sub .slot{width:min(44px,calc((50vw - 40px)/var(--n,6) - 4px));height:48px}
+}
+/* High contrast (Windows): colours are replaced, so choices, answers and dots get a shape of their own */
+@media (forced-colors:active){
+  .seg button.on,.opt.pick{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  .opt.pick .kn{background:HighlightText;color:Highlight}
+  .opt.ok{border:4px solid CanvasText}
+  .opt.bad{border:4px dashed CanvasText}
+  .fb,.sline,.type{border:2px solid CanvasText}
+  .is-bad.fb,.sline.bad,.type.bad{border-style:dashed}
+  .st{forced-color-adjust:none;border-color:CanvasText;background:Canvas}
+  .st.s1{background:linear-gradient(90deg,CanvasText 50%,Canvas 50%)}
+  .st.s2{background:CanvasText}
+  .road,.bar{height:8px;border:1px solid CanvasText}
+  .road i,.bar i,.lvl i.on{forced-color-adjust:none;background:Highlight}
+  .lvl i{height:6px;border:1px solid CanvasText}
+  .gap,.slot{border-color:CanvasText}
+  .bic,.plate{border:2px solid CanvasText}
+  .badge:not(.got) .bic{border-style:dashed}
 }
 </style>
 </head>
@@ -393,7 +455,7 @@ const THEMES=[
   ['goedenavond','','مساء الخير','خودِن-آفونت','Goedenavond, buurman!','مساء الخير يا جار!'],
   ['doei','','مع السلامة (باي)','دوي','Doei, tot morgen!','مع السلامة، إلى الغد!']]},
  {id:'num',n:'الأرقام',w:[
-  ['een','','واحد','إين','Ik heb een zus.','عندي أخت واحدة.'],
+  ['een','','واحد','إين','Ik heb één zus.','عندي أخت واحدة.'],
   ['twee','','اثنان','تْويه','Ik heb twee kinderen.','عندي طفلان.'],
   ['drie','','ثلاثة','دري','Bus drie gaat naar het station.','الحافلة رقم ثلاثة تذهب إلى المحطة.'],
   ['vier','','أربعة','فير','Het kost vier euro.','ثمنه أربعة يورو.'],
@@ -406,7 +468,7 @@ const THEMES=[
   ['twintig','','عشرون','تْوِنتِخ','Ik ben twintig jaar oud.','عمري عشرون سنة.'],
   ['honderd','','مئة','هوندِرت','Dat kost honderd euro.','ثمن هذا مئة يورو.']]},
  {id:'fam',n:'العائلة',w:[
-  ['man','de','رجل / زوج','مَن','Mijn man werkt in Utrecht.','زوجي يعمل في أوتريخت.'],
+  ['man','de','رجل / زوج','مَن','Mijn man werkt in Utrecht.','زوجي يعمل في أوترخت.'],
   ['vrouw','de','امرأة / زوجة','فْراو','Zijn vrouw is lerares.','زوجته معلّمة.'],
   ['kind','het','طفل','كِنت','Het kind gaat naar school.','الطفل يذهب إلى المدرسة.'],
   ['moeder','de','أم','مودِر','Mijn moeder woont in Syrië.','أمي تسكن في سوريا.'],
@@ -716,6 +778,13 @@ function ask(msg,yes,yesL,noL){const back=document.activeElement;const d=documen
   d.onclick=e=>{if(e.target===d)close()};no.onclick=close;ye.onclick=()=>{close();yes()};
   document.addEventListener('keydown',key);document.body.appendChild(d);no.focus()}
 
+/* A message with one button. html is our own text. */
+function tell(title,html,ok){const back=document.activeElement,d=document.createElement('div');d.className='askbg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','ask-t');
+  d.innerHTML=`<div class="askbox"><h2 id="ask-t">${title}</h2>${html}<div class="row"><button class="btn" data-a="0">${ok}</button></div></div>`;
+  const b=d.querySelector('button'),close=()=>{d.remove();document.removeEventListener('keydown',key);if(back&&back.isConnected)back.focus({preventScroll:true})};
+  const key=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){e.preventDefault();b.focus()}};
+  d.onclick=e=>{if(e.target===d)close()};b.onclick=close;document.addEventListener('keydown',key);document.body.appendChild(d);b.focus({preventScroll:true})}
+
 const app=document.getElementById('app');
 const $=id=>document.getElementById(id);
 const ic=(n,c)=>TI.svg(n,c);
@@ -725,7 +794,9 @@ const art=w=>w.a?`<span class="art ${w.a}"><span>${w.a}</span></span>`:'';
 const full=w=>(w.a?w.a+' ':'')+w.nl;
 const nlS=(t,cls)=>`<span${cls?` class="${cls}"`:''} lang="nl" dir="ltr">${esc(t)}</span>`;
 const SPK=ic('speaker'),SLOW=ic('slow');
-const mark=(ex,nl)=>{const i=ex.toLowerCase().indexOf(nl.toLowerCase().replace('?',''));return i<0?esc(ex):esc(ex.slice(0,i))+'<mark>'+esc(ex.slice(i,i+nl.replace('?','').length))+'</mark>'+esc(ex.slice(i+nl.replace('?','').length))};
+/* small letters without accents, same length: één is found as een */
+const flat=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const mark=(ex,nl)=>{const i=flat(ex).indexOf(flat(nl).replace('?',''));return i<0?esc(ex):esc(ex.slice(0,i))+'<mark>'+esc(ex.slice(i,i+nl.replace('?','').length))+'</mark>'+esc(ex.slice(i+nl.replace('?','').length))};
 const themeOf=id=>THEMES.find(t=>t.id===id);
 
 /* Arabic counting: 1 كلمة واحدة, 2 كلمتان, 3-10 كلمات, 11+ كلمة (nominative, for labels) */
@@ -734,7 +805,20 @@ const newW=n=>n===1?'كلمة جديدة':n===2?'كلمتان جديدتان':nW
 /* when a word comes back, from the review gap in days */
 const when=d=>d<=1?'غداً':d===3?'بعد 3 أيام':d===7?'بعد أسبوع':d===30?'بعد شهر':d===90?'بعد 3 أشهر':'بعد '+d+' يوماً';
 const lvl=b=>`<span class="lvl" role="img" aria-label="قوة الحفظ: ${b} من 5">${[1,2,3,4,5].map(k=>`<i class="${k<=b?'on':''}"></i>`).join('')}</span>`;
-const normAr=s=>s.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+/* Arabic for searching: no vowel signs, no «الـ», one form for hamza, ة/ه and ى/ي */
+const normAr=s=>s.toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/[ئى]/g,'ي').replace(/ء/g,'').replace(/ة/g,'ه')
+  .replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/(^|[\s(/،])ال/g,'$1').trim();
+/* other words people type, also from spoken Arabic. Key = the word in the list */
+const ALSO=Object.fromEntries(`telefoon=تلفون موبايل جوال نقال خليوي محمول|huisarts=دكتور حكيم طبيب|tandarts=دكتور أسنان|ziekenhuis=مشفى إسعاف|medicijn=دوا علاج حبوب|recept=روشتة راشيتة|koorts=سخونة حرارة|pijn=وجع|ziek=مرض تعبان|apotheek=فارماسي|hoofd=راس
+bus=باص أتوبيس|auto=سيارة عربية|fiets=بسكليت بسكليتة عجلة سيكل|trein=ترين|kaartje=تكت بطاقة|OV-chipkaart=كرت المواصلات|halte=موقف الباص|weg=شارع|links=شمال|rechts=يمين
+huis=منزل دار|kamer=أوضة|badkamer=تواليت دورة المياه|raam=شباك|tafel=طربيزة|sleutel=مفاتيح|verwarming=شوفاج دفاية|huur=أجار كراء|buurman=جيران|bed=تخت فراش
+man=زوج جوز|vrouw=زوجة مرة|kind=ولد أولاد|zoon=ولد|dochter=بنت|vader=والد بابا|moeder=والدة ماما|baby=بيبي طفل|familie=أهل عيلة|broer=أخو|zus=أخوات
+supermarkt=بقالة دكان ماركت|kassa=كاشير محاسبة|brood=عيش رغيف|melk=لبن|kaas=جبنة|water=مي موية|kip=فراخ جاج فروج|vlees=لحمة|ei=بيض|groente=خضرة خضروات|lekker=طيب زاكي|appel=تفاح|tas=شنطة كيس|ontbijt=ترويقة|lunch=غدا|avondeten=عشا|goedkoop=رخيصة|duur=غالي
+werk=شغل وظيفة|werken=يشتغل شغل|baas=رئيس معلم|collega=زملاء|salaris=معاش أجرة|cursus=كورس|afspraak=ميعاد مواعيد|agenda=تقويم روزنامة|contract=كونتراكت|rekening=بنك حساب|belasting=ضرائب|toeslag=مساعدة
+gemeente=البلديه|formulier=فورم نموذج|handtekening=إمضاء|paspoort=باسبور|verblijfsvergunning=إقامة|brief=مكتوب بريد|DigiD=ديجيد ديجي دي
+broek=بنطلون|jas=جاكيت كوت|trui=بلوزة سترة|shirt=تيشيرت بلوزة|schoen=جزمة بوط كندرة|sok=جرابات كلسات شراب|muts=طاقية|kleren=ثياب تياب هدوم|maat=قياس|paraplu=شمسية|bruin=أسمر|roze=وردي|grijs=رصاصي
+bericht=مسج رسائل|e-mail=إيميل|app=برنامج أبلكيشن|bellen=مكالمة اتصال تلفون|praten=يحكي كلام|sorry=عفوا معذرة|dank u wel=شكرا ممنون|alstublieft=لو سمحت|doei=باي|hallo=سلام أهلا هاي|hoe gaat het?=كيفك شلونك
+een=1|twee=2 اتنين|drie=3 تلاتة|vier=4|vijf=5|zes=6|zeven=7|acht=8 تمانية|negen=9|tien=10|twintig=20 عشرين|honderd=100 مية`.split(/[|\n]/).map(x=>{const i=x.indexOf('=');return [x.slice(0,i),x.slice(i+1)]}));
 const PRAISE=['أحسنت!','ممتاز!','رائع!','إجابة صحيحة!','عمل جميل!'];
 
 /* Small interface memory (first-visit tips). Separate key, so the progress format stays the same. */
@@ -773,6 +857,13 @@ function savedTest(t){
 }
 const openTest=()=>TESTS.map(t=>({t,r:savedTest(t)})).filter(x=>x.r).sort((a,b)=>b.r.at-a.r.at)[0];
 const goOnLesson=r=>r.q?quiz(r.f,r.v,r.x,r):lesson(r.f,r.v,r.x,r);
+
+/* Typed answers: messages stand right under the field, never over the button. Arabic letters are a keyboard matter, not a mistake. */
+const isAr=s=>/[\u0600-\u06ff]/.test(s);
+const typeSay=(ti,m)=>{let n=$('tn');if(!n){n=document.createElement('p');n.id='tn';n.className='warn';n.setAttribute('role','status');ti.after(n)}n.textContent=m};
+const KBD='هذه حروف عربية. غيّر لوحة المفاتيح إلى الهولندية أو الإنجليزية، ثم اكتب الكلمة.';
+const typeWatch=ti=>ti.addEventListener('input',()=>{if(isAr(ti.value))typeSay(ti,KBD);else if($('tn'))typeSay(ti,'')});
+const typeOK=ti=>{const v=ti.value.trim();if(v&&!isAr(v))return true;ti.focus();typeSay(ti,v?KBD:'اكتب الكلمة أولاً، أو اضغط «أول حرف» للمساعدة.');return false};
 
 let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 /* de/het explained in plain words; open the first time, folded after that */
@@ -813,7 +904,7 @@ function pickVoice(){if(!canSpeak)return;const v=speechSynthesis.getVoices().fil
 if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 /* Recorded Dutch audio (Azure neural voices, made by أدوات/make_audio.py). If a file is missing, the browser voice speaks instead. */
 let AUD=null,curAudio=null;
-try{fetch('audio/manifest.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.n){AUD=j;if(typeof rerender==='function'&&rerender===settings)settings()}}).catch(()=>{})}catch(e){}
+try{fetch('audio/manifest.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.n){AUD=j;if(typeof rerender==='function'&&rerender===settings)hush(settings)}}).catch(()=>{})}catch(e){}
 const hasRec=t=>!!(AUD&&AUD.n[t]);
 const voiceOK=()=>!!AUD||(canSpeak&&!!nlVoice);
 function ttsSay(t,slow){if(!canSpeak)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';u.rate=slow?.6:.85;if(nlVoice)u.voice=nlVoice;speechSynthesis.speak(u)}
@@ -823,21 +914,34 @@ function say(t,slow){
   curAudio=new Audio('audio/'+f);if(slow&&!AUD.slow[t])curAudio.playbackRate=.7;
   curAudio.play().catch(()=>ttsSay(t,slow));
 }
+/* No Dutch voice on this device: say so at the first tap on a sound button, once per visit, with the way to add one */
+const VOICE_HELP={
+  ios:'<li>افتح إعدادات الجهاز، ثم «تسهيلات الاستخدام».</li><li>افتح القسم الخاص بنطق المحتوى، ثم «الأصوات».</li><li>اختر الهولندية (<bdi lang="nl">Nederlands</bdi>) ونزّل صوتاً.</li>',
+  android:'<li>افتح إعدادات الهاتف، وابحث عن «تحويل النص إلى كلام».</li><li>افتح إعدادات محرّك الصوت، ثم «تثبيت بيانات الصوت».</li><li>اختر الهولندية (<bdi lang="nl">Nederlands</bdi>) ونزّلها.</li>',
+  mac:'<li>افتح إعدادات النظام، ثم «تسهيلات الاستخدام».</li><li>افتح القسم الخاص بنطق المحتوى، ثم اختر إدارة الأصوات.</li><li>نزّل صوتاً هولندياً (<bdi lang="nl">Nederlands</bdi>).</li>',
+  pc:'<li>الأسهل: افتح الموقع في متصفح <bdi>Edge</bdi>، ففيه أصوات هولندية.</li><li>أو افتح إعدادات ويندوز، ثم «الوقت واللغة»، ثم «الكلام»، وأضف صوتاً هولندياً.</li>'};
+let told=false;try{told=sessionStorage.getItem('nl-voice-told')==='1'}catch(e){}
+function noVoice(){
+  if(told||voiceOK())return;pickVoice();if(voiceOK())return;told=true;try{sessionStorage.setItem('nl-voice-told','1')}catch(e){}
+  const u=navigator.userAgent,k=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(u)?'android':/Macintosh/.test(u)?'mac':'pc';
+  tell('لا يوجد صوت هولندي على جهازك',`<p class="d">لذلك قد لا تسمع شيئاً، أو تسمع نطقاً غير صحيح. يمكنك إضافة صوت هولندي:</p><ul>${VOICE_HELP[k]}</ul><p class="d">بعد ذلك أغلق الموقع وافتحه من جديد. وحتى ذلك الوقت يساعدك اللفظ المكتوب بالعربية.</p>`,'فهمت');
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app button');if(b&&b.querySelector('.ti-speaker,.ti-slow'))noVoice()});
 const stopSay=()=>{if(curAudio){curAudio.pause();curAudio=null}if(canSpeak)speechSynthesis.cancel()};
 
 let rerender=()=>home();
 /* ---------- Views, addresses and the phone's back button ----------
    Every view is one history entry; its state is {t:[view keys from the first entry to this one]}. A key is one of KEYS,
    'words:<theme>', or 'sub' for a lesson, game or test, which is never reopened by back or forward: its parent is shown.
-   Only the addresses in KEYS exist; any other hash opens the home screen. */
+   Only the addresses in KEYS exist, and #words:<theme> (used by kalimat/); any other hash opens the home screen. */
 const KEYS=['home','words','grammar','tests','games','badges','settings'];
-const viewOf=k=>{const [n,a]=String(k).split(':');
+const viewOf=k=>{const [n,a]=String(k).replace(/%3a/i,':').split(':');
   return n==='words'?wordsV(a&&THEMES.some(t=>t.id===a)?a:''):{grammar:gramPage,tests:testsPage,games:gamesPage,badges:badgesPage,settings}[KEYS.includes(n)?n:'']||home};
 const keyed=(k,f)=>{f.k=k;return f};
 const wordsV=th=>keyed(th?'words:'+th:'words',()=>words(th||undefined));
 const gramV=lv=>keyed('grammar',()=>gramPage(lv));
 [[home,'home'],[gramPage,'grammar'],[testsPage,'tests'],[gamesPage,'games'],[badgesPage,'badges'],[settings,'settings']].forEach(([f,k])=>keyed(k,f));
-const urlOf=k=>location.pathname+location.search+(k==='home'?'':'#'+k.split(':')[0]);
+const urlOf=k=>location.pathname+location.search+(k==='home'?'':'#'+k);
 const hashKey=()=>location.hash.slice(1);
 let stack=['home'],testing=false,pend=false,pendT=0;const queue=[],scrolls=[];
 const mine=()=>{const t=history.state&&history.state.t;return Array.isArray(t)&&t.length?t:null};
@@ -847,8 +951,18 @@ function flush(n=0){if(pend||!queue.length)return;if(!mine()&&n<25){setTimeout((
 const settled=()=>{clearTimeout(pendT);pend=false;flush()};
 const step=n=>{pend=true;clearTimeout(pendT);pendT=setTimeout(settled,600);history.go(n)};
 const put=(how,t,k,run)=>{const s={t};if(run)s.run=run;try{k==='sub'?history[how](s,''):history[how](s,'',urlOf(k))}catch(e){}};
+/* A new screen moves the focus to its heading, and the heading is read with the question. A view that puts the focus somewhere
+   itself keeps it there. quiet = the same screen is only drawn again. */
+let quiet=true;
+function toHead(){
+  const h=app.querySelector('h1,.xt'),pr=app.querySelector('.sign>.pr'),ti=$('ti');
+  if(h&&pr){pr.id='pr';if(!pr.contains(h))h.setAttribute('aria-describedby','pr');if(ti)ti.setAttribute('aria-describedby','pr')}
+  if(quiet||!h||document.querySelector('.askbg,.tl-bg,dialog[open]')||(app.contains(document.activeElement)&&document.activeElement!==app))return;
+  h.tabIndex=-1;h.focus({preventScroll:true})}
+const hush=f=>{const q=quiet;quiet=true;f();setTimeout(()=>{quiet=q},0)};
+new MutationObserver(()=>{const a=document.activeElement;if(!a||a===document.body)toHead()}).observe(app,{childList:true});
 function show(fn,y){testing=false;rerender=fn;stopSay();$('toast').classList.remove('on');
-  document.body.classList.toggle('in-view',fn!==home);fn();window.scrollTo(0,y||0)}
+  const c=document.body.classList;c.toggle('in-view',fn!==home);c.toggle('in-sub',!fn.k);fn();toHead();window.scrollTo(0,y||0)}
 function go(fn){
   const k=fn.k||'sub',d=stack.length-1,at=k==='sub'?-1:stack.lastIndexOf(k);scrolls[d]=window.scrollY;
   if(at===d||(k==='sub'&&stack[d]==='sub')){}
@@ -862,9 +976,11 @@ const leave=(then,no)=>{if(!testing)return then();if(document.querySelector('.as
 function openLesson(){pull();uiPull();freshDay();const on=savedLesson();if(on)return goOnLesson(on);const nw=nextNew(Math.max(0,st.set.per-st.day.fresh)),d=due();
   if(nw.length||d.length)return lesson(nw,d);
   go(home);toast('أنهيت درس اليوم. ارجع غداً لدرس جديد.')}
+/* The dialog puts the focus on its button, which on a low screen scrolls the title away: back to the top */
+function openAcc(){if(!window.Taalam)return;Taalam.account();setTimeout(()=>{const b=document.querySelector('.tl-bg');if(b)b.scrollTop=0},40)}
 /* The one entrance for an address: side menu, typed address, link from another page */
 function route(h){
-  if(h==='account'){if(window.Taalam)Taalam.account();return}   // a dialog: the view under it goes on
+  if(h==='account'){openAcc();return}   // a dialog: the view under it goes on
   leave(()=>{gStop();
   if(h==='lesson')return openLesson();
   go(viewOf(h))})}
@@ -898,7 +1014,7 @@ function start(){
     if(cut==='test'){const o=openTest();if(o)runTest(o.t,o.r)}if(cut==='lesson'){const o=savedLesson();if(o)goOnLesson(o)}return}
   const k=h==='lesson'||h==='account'?'home':viewOf(h).k;
   stack=[k];put('replaceState',stack.slice(),k);show(viewOf(k));
-  if(h==='lesson')openLesson();if(h==='account'&&window.Taalam)Taalam.account();
+  if(h==='lesson')openLesson();if(h==='account')openAcc();
 }
 /* ---------- Two tabs and a new day ---------- */
 let shownDay=today();
@@ -906,7 +1022,7 @@ const LIVE=['home','tests','games','badges','settings'];      /* views that are 
 function redraw(){document.body.classList.toggle('big',!!st.set.big);
   if(!LIVE.includes(rerender.k)||document.querySelector('.askbg,.tl-bg,dialog[open]'))return;
   const f=document.activeElement&&app.contains(document.activeElement)&&document.activeElement.id,y=window.scrollY;
-  rerender();window.scrollTo(0,y);if(f&&$(f))$(f).focus({preventScroll:true})}
+  hush(rerender);window.scrollTo(0,y);if(f&&$(f))$(f).focus({preventScroll:true})}
 function lookAgain(){const a=pull(),b=uiPull(),c=gPull(),d=shownDay!==today();shownDay=today();if(a||b||c||d)redraw()}
 /* the progress was erased in another tab: a running lesson or test stops, so that it writes nothing back */
 function erased(){const r=rerender.run;if(r){testing=false;const n=document.querySelector('.askbg');if(n)n.remove();go(home)}else redraw();
@@ -967,7 +1083,7 @@ function home(){
       ${rowB({attr:'id="n-gram"',icon:ic('lessons'),nm:'القواعد خطوة خطوة',meta:gp&&nx?`أتقنت ${gp} من ${GRAM.length} · التالي: ${bidi(esc(nx.t))}`:`${GRAM.length} درساً قصيراً، من A0 إلى C1`})}
       ${rowB({attr:'id="n-games"',icon:ic('puzzle'),nm:'ألعاب للتدريب',meta:nm<4?'6 ألعاب، تُفتح بعد أن تتعلّم 4 كلمات':wk>=4&&!weekDone()?'مراجعة الأسبوع جاهزة: '+nW(wk):'6 ألعاب بالكلمات التي بدأتها'})}
       ${rowB({attr:'id="n-tests"',icon:ic('exam'),nm:'اختبارات المستوى',meta:tOpen?'جاهز: '+esc(tOpen.n):'اختبار آخر كل شهر، ومع النجاح شهادة'})}
-      ${rowB({attr:'id="g-badges"',icon:ic('medal'),nm:'شاراتي',meta:badgeCount()?`${badgeCount()} من ${BADGES.length}`:'كل شارة تخبرك بشيء أتقنته'})}
+      ${rowB({attr:'id="g-badges"',icon:ic('medal'),nm:'الإنجازات',meta:badgeCount()?`${badgeCount()} من ${BADGES.length}`:'كل شارة تخبرك بشيء أتقنته'})}
     </div></section>
   <section class="sec"><h2>المواضيع</h2>
     <div class="rows two" id="themes">${(allThemes?THEMES:THEMES.slice(0,6)).map(themeRow).join('')}</div>
@@ -1081,7 +1197,8 @@ function quiz(fresh,reviews,extra,run,id){
     };
     app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;answer(t==='art'?k===w.a:k===w.id,k)});
     if($('chk')){const norm=s=>s.trim().toLowerCase().replace(/^(de|het)\s+/,'').replace(/[?!.]/g,'').replace(/\s+/g,' ');
-      const check=()=>{const v=$('ti').value;if(!v.trim()){$('ti').focus();toast('اكتب الكلمة أولاً، أو اضغط «أول حرف» للمساعدة.');return}answer(norm(v)===norm(w.nl),v)};
+      typeWatch($('ti'));
+      const check=()=>{const v=$('ti').value;if(!typeOK($('ti')))return;answer(norm(v)===norm(w.nl),v)};
       $('chk').onclick=check;$('ti').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
       $('hint').onclick=()=>{$('ti').value=w.nl[0];$('ti').focus()};
       if(!got[i])setTimeout(()=>$('ti')&&$('ti').focus(),50)}
@@ -1109,7 +1226,7 @@ function quiz(fresh,reviews,extra,run,id){
     if($('gp'))$('gp').onclick=()=>pairs();
     $('h').onclick=()=>go(home);
     if($('more'))$('more').onclick=()=>{const n=nextNew(2);if(n.length)lesson(n,[],true);else go(home)};
-    $('h').focus({preventScroll:true});
+    window.scrollTo(0,0);
   };
   /* extra words do not use up tomorrow's words: count them as today's anyway */
   if(extra&&!run){pull();freshDay();st.day.fresh=Math.max(st.day.fresh,st.set.per);save()}
@@ -1159,6 +1276,7 @@ function pairs(P0,next){
       if(a.dataset.k===c.dataset.k){
         [a,c].forEach(x=>{x.classList.remove('bad');x.classList.add('ok');x.disabled=true;x.insertAdjacentHTML('beforeend',`<span class="mk">${ic('check')}</span>`)});left--;
         const pc=Math.round((1-left/set.length)*100),bar=$('pbar');bar.style.width=pc+'%';bar.parentElement.setAttribute('aria-valuenow',pc);
+        const nf=btns.find(x=>!x.disabled&&x.dataset.side===side);if(nf)nf.focus({preventScroll:true});
         fb.textContent=praise();
         if(!left){r++;setTimeout(()=>{if(rerender===round)r<ROUNDS?round():finish()},450)}
       }else{
@@ -1184,7 +1302,7 @@ function pairs(P0,next){
     $('again').onclick=()=>pairs();
     if($('other'))$('other').onclick=()=>order();
     $('h').onclick=()=>go(home);
-    $('again').focus({preventScroll:true});window.scrollTo(0,0);
+    window.scrollTo(0,0);
   };
   go(round);
 }
@@ -1193,35 +1311,72 @@ function pairs(P0,next){
 const QW=['waar','wat','hoe','wie','wanneer','welke','hoeveel','waarom','waarvoor'];
 const IMP=new Set(['doe','neem','vul','zet','log','ga','bel','haal','stap','check','lees','kijk','kom','wacht','eet','stuur','spreek']);
 const SUBJ=new Set(['ik','je','jij','hij','zij','ze','we','wij','u','het']);
-const FIN=new Set(['ben','bent','is','zijn','was','heb','hebt','heeft','hebben','ga','gaat','gaan','kom','komt','komen','wil','wilt','willen','kan','kunt','kunnen','moet','moeten','mag','woon','woont','eet','eten','drink','drinken','werk','werkt','leer','leert','koop','kook','betaal','zoek','sta','staat','begint','kost','speelt','slaapt','stuurt','helpt','duurt','voel','schrijft','krijg','vraag','heet','begrijp','volg','doet','ligt','schijnt','valt','regent','draagt','vindt','zit','wacht','kijk','slaap','trek','zet','kookt','drink','waren','had','ging','kwam','zag','zei','deed','kocht','at','werkte','woonde','neemt','stuur','krijg','lees','bent','zegt','help','doe']);
-const PART=new Set(['in','uit','mee','dicht','op','aan']);
+const FIN=new Set(['ben','bent','is','zijn','was','heb','hebt','heeft','hebben','ga','gaat','gaan','kom','komt','komen','wil','wilt','willen','kan','kunt','kunnen','moet','moeten','mag','woon','woont','eet','eten','drink','drinken','werk','werkt','leer','leert','koop','kook','betaal','zoek','sta','staat','begint','kost','speelt','slaapt','stuurt','helpt','duurt','voel','schrijft','krijg','vraag','heet','begrijp','volg','doet','ligt','schijnt','valt','regent','draag','draagt','vindt','zit','wacht','kijk','slaap','trek','zet','kookt','waren','had','ging','kwam','zag','zei','deed','kocht','at','werkte','woonde','neem','neemt','stuur','lees','zegt','help','doe']);
+const BE=new Set(['ben','bent','is','zijn','was','waren']);
+const PART=new Set(['in','uit','mee','dicht','op','aan','open']);
 const MOD=new Set(['kan','kunt','wil','wilt','moet','mag','ga','gaat','gaan']);
+/* a sentence that starts with one of these starts with a time or a place, not with who does it */
+const FIRST=new Set(['op','in','bij','na','om','vandaag','morgen','gisteren','zaterdag','volgende']);
 function orderTip(w){
   const t=sentTokens(w),cl=x=>(x||'').toLowerCase().replace(/[.,!?]/g,''),q=/\?$/.test(w.ex.trim());
-  const last=cl(t[t.length-1]);
-  const sep=PART.has(last)?` وانتبه: الجزء الثاني من الفعل (${nlS(last)}) يذهب إلى آخر الجملة.`:'';
+  const last=cl(t.filter(x=>cl(x)!=='alstublieft').pop());
+  const sepOf=v=>PART.has(last)&&!BE.has(v)?` وانتبه: الجزء الثاني من الفعل (${nlS(last)}) يذهب إلى آخر الجملة.`:'';
   const q0=/,$/.test(t[0])?1:0,qi=[q0,q0+1].find(k=>QW.includes(cl(t[k])));
-  const qe=qi!==undefined&&['lang','oud','laat','vaak'].includes(cl(t[qi+1]))?qi+1:qi;
+  /* the question part can be longer than one word: «Hoe laat», «Welke bus» */
+  let qe=qi;if(qi!==undefined&&!FIN.has(cl(t[qi+1]))&&t.length>qi+2)qe=qi+1;
   if(q&&qi!==undefined)return `في السؤال الذي يبدأ بكلمة استفهام (${nlS(t.slice(q0,qe+1).join(' '))})، يأتي الفعل بعدها مباشرة.`;
   if(q)return `في سؤال الجواب عنه «نعم» أو «لا»، يبدأ السؤال بالفعل: ${nlS(t[q0])}…؟`;
-  if(IMP.has(cl(t[0])))return `هذه جملة أمر: يأتي الفعل أولاً بلا فاعل: ${nlS(t[0])}…`+sep;
-  const comma=/,$/.test(t[0]),s=comma?t.slice(1):t;
-  const vi=s.findIndex((x,k)=>FIN.has(cl(x))&&!(['het','de','een'].includes(cl(s[k-1]))&&/en$/.test(cl(x))));
-  if(vi<0)return 'هذه عبارة ثابتة يقولها الهولنديون هكذا، فاحفظها كما هي.';
-  const pre=comma?`الكلمة قبل الفاصلة (${nlS(t[0].replace(',',''))}) تقف وحدها. `:'';
-  const inf=MOD.has(cl(s[vi]))&&/en$/.test(last)&&last!==cl(s[vi])?` والفعل الثاني (${nlS(last)}) يذهب إلى آخر الجملة.`:'';
-  if(vi>=1&&!SUBJ.has(cl(s[0]))&&!SUBJ.has(cl(s[vi-1]))&&SUBJ.has(cl(s[vi+1])))
-    return pre+`عندما تبدأ الجملة بالوقت أو بكلمة أخرى (${nlS(s.slice(0,vi).join(' '))})، يبقى الفعل ثانياً ويأتي الفاعل بعده: ${nlS(s.slice(0,vi+2).join(' '))}…`+inf+sep;
-  return pre+`في الجملة العادية يأتي الفعل في المكان الثاني، بعد الفاعل: ${nlS(s.slice(0,vi+1).join(' '))}…`+inf+sep;
+  if(IMP.has(cl(t[0])))return `هذه جملة أمر: يأتي الفعل أولاً بلا فاعل: ${nlS(t[0])}…`+sepOf('');
+  const ci=t.slice(0,2).findIndex(x=>/,$/.test(x)),s=t.slice(ci+1);   /* «Hallo, …», «Geen probleem, …» */
+  /* never the first word («Zijn vrouw is…»: zijn = his), nor a noun after de/het/een («Het eten is…») */
+  const vi=s.findIndex((x,k)=>k>0&&FIN.has(cl(x))&&!(['het','de','een'].includes(cl(s[k-1]))&&/en$/.test(cl(x))));
+  if(vi<0)return 'هذه عبارة جاهزة لا تتبع ترتيب الجملة العادية. احفظها كما هي.';
+  const v=cl(s[vi]),sep=sepOf(v);
+  const pre=ci>=0?`${ci?'الكلمتان':'الكلمة'} قبل الفاصلة (${nlS(t.slice(0,ci+1).join(' ').replace(',',''))}) ${ci?'تقفان وحدهما':'تقف وحدها'}. `:'';
+  const inf=MOD.has(v)&&/en$/.test(last)&&last!==v&&!PART.has(last)?` والفعل الثاني (${nlS(last)}) يذهب إلى آخر الجملة.`:'';
+  if(cl(s[0])==='er')return pre+`تبدأ هذه الجملة بكلمة ${nlS('er')}، ثم يأتي الفعل، وبعده الفاعل: ${nlS(s.slice(0,vi+1).join(' '))}…`+inf+sep;
+  if(FIRST.has(cl(s[0])))
+    return pre+`عندما تبدأ الجملة بالوقت أو المكان أو نحوهما (${nlS(s.slice(0,vi).join(' '))})، يبقى الفعل ثانياً ويأتي الفاعل بعده: ${nlS(s.slice(0,vi+(SUBJ.has(cl(s[vi+1]))?2:1)).join(' '))}…`+inf+sep;
+  return pre+`في الجملة العادية يأتي الفعل في المكان الثاني، بعد الفاعل: ${nlS(s.slice(0,vi+1).join(' ').replace(/\.$/,''))}…`+inf+sep;
+}
+/* Words in the example sentences that are not words of the course themselves. FORM: a form of a course word (then its own
+   meaning is clear once that word is learned). GLOSS: what it means, shown in «رتّب الجملة» when it is not learned yet. */
+const FORM={ben:'zijn',bent:'zijn',is:'zijn',heb:'hebben',hebt:'hebben',heeft:'hebben',werkt:'werken',werk:'werken',kinderen:'kind',kamers:'kamer',ga:'gaan',gaat:'gaan',kom:'komen',komt:'komen',kook:'koken',woon:'wonen',woont:'wonen',
+  doe:'deed',doet:'deed',dagen:'dag',eet:'eten',kunt:'kunnen',kun:'kunnen',kan:'kunnen',begrijp:'begrijpen',moet:'moeten',wil:'willen',nederlands:'taal',leer:'leren',eieren:'ei',drink:'drinken',rode:'rood',stuur:'sturen',stuurt:'sturen',
+  bel:'bellen',regent:'regenen',trek:'aantrekken',neemt:'opnemen',mag:'mag ik',zegt:'zei',koop:'kocht'};
+const GLOSS=Object.fromEntries(`ben=أكون|bent=تكون|is=يكون|zijn=يكونون|was=كان|heb=عندي|heeft=عنده / عندك|werk=عمل / أعمل|werkt=يعمل|in=في|wij=نحن|we=نحن|nieuw=جديد|nieuwe=جديدة|de=الـ|het=الـ / هو|een=أداة نكرة، مثل «بيتٌ»|om=في الساعة…|open=مفتوح
+moet=يجب|naar=إلى|bel=اتصل|eerst=أولاً|ga=أذهب / اذهب|gaat=يذهب|met=مع / بـ|zoek=أبحث عن|moe=متعب|kinderen=أطفال|lerares=معلّمة|kamers=غرف|koop=أشتري|volgende=القادم|vertraging=تأخير|fabriek=مصنع|vraag=سؤال / أطلب
+uw=ـكَ (باحترام)|u=حضرتك|hulp=مساعدة|kook=أطبخ|staat=يقف / موجود|koelkast=ثلاجة|betaal=أدفع|elke=كل|vul=املأ|dit=هذا|rug=ظهر|neem=خذ / آخذ|neemt=يأخذ|aardig=لطيف|kost=ثمنه|euro=يورو|woon=أسكن|woont=يسكن
+doe=افعل / أفعل|doet=يفعل|dicht=مغلق|nederlandse=هولندي|al=منذ / بدأ فعلاً|zet=ضع / أضع|hier=هنا|helpt=يساعد|help=أساعد|helpen=يساعد|mij=ـني (أنا)|me=ـني (أنا)|kom=أنا من / تعال|komt=يأتي|uit=من / خارج|dat=ذلك|goed=جيد
+dagen=أيام|per=في كل|glas=كأس|mooi=جميل|stap=اخطُ|bij=عند|begint=يبدأ|wil=أريد|koffie=قهوة|heet=اسمه|kwijt=ضائع مني|eet=آكل / كُل|mee=معك / معي|hij=هو|kunt=تستطيع|kun=تستطيع|kan=أستطيع|begrijp=أفهم|niet=لا (نفي)
+halal=حلال|nog=ما زال|geldig=ساري|haal=أحضر|nederlands=الهولندية|moeilijke=صعبة|sta=أقف|log=سجّل الدخول|je=أنتَ / ـكَ|keer=مرة|leer=أتعلّم|winkel=محل|winkels=محلات|onze=ـنا (لنا)|speelt=يلعب|buiten=في الخارج|betalen=يدفع
+duurt=يستغرق|belastingdienst=مصلحة الضرائب|stuurt=يرسل|schrijft=يكتب|stoplicht=إشارة ضوئية|volg=أتابع|eieren=بيضات|bezoek=زيارة|nodig=بحاجة إلى|te=أكثر من اللازم|huurtoeslag=إعانة الإيجار|aan=على / إلى|thee=شاي
+slaapt=ينام|kapot=معطّل|dichtbij=قريب|lees=اقرأ / أقرأ|heel=جداً|erg=جداً|boven=فوق|deze=هذه|voel=أشعر|check=سجّل|schijnt=تشرق|licht=ضوء / مضيء|stoppen=يتوقف|groot=كبير|broodje=سندويشة|er=هناك (يوجد)|valt=يسقط|veel=كثير
+rijden=يقود|andere=آخر|draag=ألبس|draagt=يلبس|wacht=انتظر / أنتظر|muur=جدار|ze=هي|rode=أحمر|slager=جزّار|vanavond=هذا المساء|zit=يوجد|gat=ثقب|drink=أشرب|voetbal=كرة القدم|gezond=صحّي|soms=أحياناً|gekookt=مسلوق|kijk=انظر / أشاهد
+tv=التلفاز|en=و|lucht=سماء|zonder=بدون|slaap=أنام|vindt=يرى / يجد|soep=حساء|na=بعد|trek=أسحب (trek … aan = ألبس)|leeg=فارغ|thuis=في البيت|zegt=تقول|binnenkomen=يدخل|zwemmen=يسبح|vakantie=إجازة|stuur=أرسل|markt=سوق
+foto=صورة|spreek=تكلّم|moskee=مسجد|dokter=طبيب|boodschappen=مشتريات|nemen=يأخذ|fijne=سعيد|via=عبر|reis=رحلة|uitgang=مخرج|koningsdag=يوم الملك|krijg=أحصل على|zomervakantie=عطلة الصيف|vroeger=سابقاً|restaurant=مطعم
+ik=أنا|mijn=ـي (لي)|van=من|voor=لـ / أمام|over=بعد (في الساعة)|tot=إلى / حتى|ziens=(tot ziens = إلى اللقاء)|dank=شكر|wel=(dank u wel = شكراً جزيلاً)|naam=اسم|lang=طويل|oud=عمره|tijd=وقت|geen=لا / بدون|probleem=مشكلة|mag=يُسمح
+kwart=ربع|gedaan=(graag gedaan = عفواً)|verkeerd=خطأ|verbonden=موصول|op=على / في|hoe=كيف / كم`.split(/[|\n]/).map(x=>{const i=x.indexOf('=');return [x.slice(0,i),x.slice(i+1)]}));
+const PLAIN=new Set(['de','het','ahmed','utrecht','syrië','omar','sara','amsterdam','nederland','duitsland','turkije','1','800','27','digid']);
+const clT=t=>t.toLowerCase().replace(/[.,!?]/g,'');
+/* the words of a sentence that this learner has not met: [Dutch, Arabic] */
+function newIn(w){
+  const met1=new Set(met().flatMap(x=>x.nl.toLowerCase().replace(/\?/g,'').split(' '))),out=new Map();
+  sentTokens(w).map(clT).forEach(t=>{if(PLAIN.has(t)||met1.has(flat(t))||met1.has(t)||(FORM[t]&&st.w[FORM[t]]))return;
+    const x=byId[t]||byId[t.toUpperCase()]||W.find(y=>y.nl.toLowerCase()===t);out.set(t,w.id==='vrouw'&&t==='zijn'?'ـه (له)':GLOSS[t]||(x?x.ar.replace(/ \(ماضي.*$/,''):''))});
+  return [...out];
 }
 function order(){
   gStop();const P=met().filter(sentOK);if(!P.length)return go(home);
-  const items=shuffle(weakFirst(P).slice(0,12)).slice(0,Math.min(5,P.length));
+  /* sentences with the fewest new words first */
+  const easy=shuffle(P).map(w=>({w,n:newIn(w).length})).sort((a,b)=>a.n-b.n).slice(0,12).map(x=>x.w);
+  const items=shuffle(weakFirst(easy).slice(0,Math.min(5,P.length)));
   let i=0,first=0;const tries={};
   const render=()=>{
     rerender=render;
     if(i>=items.length)return finish();
-    const w=items[i],toks=sentTokens(w);
+    const w=items[i],toks=sentTokens(w),fresh=newIn(w);
+    const at=q=>{const e=[...app.querySelectorAll(q)].find(x=>!x.disabled);if(e)e.focus({preventScroll:true})};
     let tiles=toks.map((t,k)=>({t,k}));
     for(let n=0;n<6;n++){tiles=shuffle(tiles);if(tiles.map(x=>x.t).join(' ')!==toks.join(' '))break}
     let placed=[],done=false;
@@ -1231,17 +1386,17 @@ function order(){
         `<p>رتّب الكلمات لتكتب هذه الجملة بالهولندية:</p><p class="mean s">${esc(w.exAr)}</p>`,
         `<div class="sline${done?(done==='ok'?' ok':' bad'):''}" lang="nl" dir="ltr" role="group" aria-label="جملتك">${placed.length?placed.map((x,n)=>`<button class="tile" data-p="${n}" ${done?'disabled':''} aria-label="أزل ${esc(x.t)}">${esc(x.t)}</button>`).join(''):'<span class="ph" lang="ar" dir="rtl">اضغط الكلمات بالترتيب…</span>'}</div>
         <div class="tiles" lang="nl" dir="ltr">${left.map(x=>`<button class="tile" data-k="${x.k}" ${done?'disabled':''}>${esc(x.t)}</button>`).join('')}</div>
-        ${done?'':`<div class="row"><button class="btn" id="chk" ${left.length?'disabled':''}>تحقّق</button><button class="tbtn" id="hint">${ic('bulb')}الكلمة التالية</button><button class="tbtn" id="clr" ${placed.length?'':'disabled'}>${ic('repeat')}من جديد</button></div>`}
+        ${done?'':`<div class="row"><button class="btn" id="chk" ${left.length?'disabled':''}>تحقّق</button><button class="tbtn" id="hint">${ic('bulb')}ساعدني بكلمة</button><button class="tbtn" id="clr" ${placed.length?'':'disabled'}>${ic('repeat')}من جديد</button></div>${fresh.length?`<p class="note" style="margin-top:16px">كلمات لم تتعلّمها بعد: ${fresh.map(x=>nlS(x[0],'nlw')+' '+esc(x[1])).join('، ')}.</p>`:''}`}
         <div id="fb"></div>`);
       $('q').onclick=()=>go(home);
       if(!done){
-        app.querySelectorAll('.tiles .tile').forEach(b=>b.onclick=()=>{placed.push(tiles.find(x=>x.k===+b.dataset.k));draw();const c=$('chk');if(c&&!c.disabled)c.focus()});
-        app.querySelectorAll('.sline .tile').forEach(b=>b.onclick=()=>{placed.splice(+b.dataset.p,1);draw()});
-        $('clr').onclick=()=>{placed=[];draw()};
+        app.querySelectorAll('.tiles .tile').forEach(b=>b.onclick=()=>{placed.push(tiles.find(x=>x.k===+b.dataset.k));draw();at(placed.length<tiles.length?'.tiles .tile':'#chk')});
+        app.querySelectorAll('.sline .tile').forEach(b=>b.onclick=()=>{placed.splice(+b.dataset.p,1);draw();at('.tiles .tile')});
+        $('clr').onclick=()=>{placed=[];draw();at('.tiles .tile')};
         $('hint').onclick=()=>{
           /* keep the correct start, then add the next right word */
           let n=0;while(n<placed.length&&placed[n].t===toks[n])n++;placed=placed.slice(0,n);
-          const nx=tiles.find(x=>!placed.includes(x)&&x.t===toks[n]);if(nx)placed.push(nx);tries[i]=(tries[i]||0)+1;draw()};
+          const nx=tiles.find(x=>!placed.includes(x)&&x.t===toks[n]);if(nx)placed.push(nx);tries[i]=(tries[i]||0)+1;draw();at(placed.length<tiles.length?'#hint':'#chk')};
         $('chk').onclick=()=>{
           const ok=placed.map(x=>x.t).join(' ')===toks.join(' ');
           if(ok&&!tries[i])first++;
@@ -1269,7 +1424,7 @@ function order(){
     $('again').onclick=()=>order();
     if($('other'))$('other').onclick=()=>pairs();
     $('h').onclick=()=>go(home);
-    $('again').focus({preventScroll:true});
+    window.scrollTo(0,0);
   };
   go(render);
 }
@@ -1327,7 +1482,7 @@ const badgeCount=()=>Object.keys(gs.badges||{}).length;
 function badgesPage(){
   rerender=badgesPage;checkBadges();
   const li=[...BADGES].sort((a,b)=>!!(gs.badges||{})[b.id]-!!(gs.badges||{})[a.id]);
-  app.innerHTML=page('شاراتي',`حصلت على ${badgeCount()} من ${BADGES.length}. كل شارة تخبرك بشيء أتقنته، والمقفلة تقول لك كيف تحصل عليها.`,
+  app.innerHTML=page('الإنجازات',`حصلت على ${badgeCount()} من ${BADGES.length}. كل شارة تخبرك بشيء أتقنته، والمقفلة تقول لك كيف تحصل عليها.`,
     `<div class="blist">${li.map(b=>{const g=(gs.badges||{})[b.id];return `<div class="badge${g?' got':''}"><span class="bic" aria-hidden="true">${ic(b.ic)}</span><span><b>${esc(b.n)}</b><small>${esc(b.d)}</small><small class="bst">${g?ic('check')+'حصلت عليها':ic('lock')+'لم تحصل عليها بعد'}</small></span></div>`}).join('')}</div>`);
   $('b').onclick=()=>go(home);
 }
@@ -1363,7 +1518,7 @@ function speed(P0,next){
       `${badgeHtml(nb)}${missWords(res.missed)}`,
       `<button class="btn" id="again">جولة جديدة</button><button class="btn ghost" id="h">الرئيسية</button>`);
     $('again').onclick=()=>speed(P0);$('h').onclick=()=>go(home);
-    $('again').focus({preventScroll:true});window.scrollTo(0,0);
+    window.scrollTo(0,0);
   };
   gTimer=setInterval(tick,250);go(q);
 }
@@ -1384,7 +1539,7 @@ function weekly(){
       ${act('<button class="btn" id="go">ابدأ المراجعة</button>')}`,'gh');
     $('q').onclick=()=>go(home);
     $('go').onclick=()=>pairs(shuffle(P).slice(0,5),r1=>speed(P,r2=>summary(r1,r2)));
-    $('go').focus({preventScroll:true});
+    window.scrollTo(0,0);
   };
   const summary=(r1,r2)=>{
     rerender=()=>go(home);
@@ -1393,9 +1548,9 @@ function weekly(){
     app.innerHTML=result('مراجعة الأسبوع',`<div class="score">${ic('check')}</div><p>${weak.size?'أحسنت! راجع الكلمات التالية مرة أخرى قبل نهاية الأسبوع.':'ممتاز! كلمات هذا الأسبوع ثابتة في ذاكرتك.'}</p>`,
       `${badgeHtml(nb)}<div class="nums"><div><b>${mmss(r1.s)}</b><small>وصّل الأزواج${r1.miss?' · '+errW(r1.miss):''}</small></div><div><b>${r2.right}</b><small>إجابات صحيحة في دقيقة</small></div><div><b>${P.length}</b><small>كلمات هذا الأسبوع</small></div></div>
       ${missWords([...weak.values()])}`,
-      `<button class="btn" id="h">الرئيسية</button><button class="btn ghost" id="bd">${ic('medal')}شاراتي</button>`);
+      `<button class="btn" id="h">الرئيسية</button><button class="btn ghost" id="bd">${ic('medal')}الإنجازات</button>`);
     $('h').onclick=()=>go(home);$('bd').onclick=()=>go(badgesPage);
-    $('h').focus({preventScroll:true});window.scrollTo(0,0);
+    window.scrollTo(0,0);
   };
   go(intro);
 }
@@ -1454,7 +1609,7 @@ function runTest(t,run){
       <p class="lead">خذ وقتك، فلا يوجد مؤقّت.</p>
       ${act('<button class="btn" id="go">ابدأ الاختبار</button>')}`,'gh');
     $('go').onclick=begin;$('q').onclick=()=>go(testsPage);
-    $('go').focus({preventScroll:true});
+    window.scrollTo(0,0);
   };
   const q=()=>{
     if(i>=items.length)return done();
@@ -1472,7 +1627,7 @@ function runTest(t,run){
     $('q').onclick=()=>leave(()=>go(testsPage));
     if($('sw')){$('sw').onclick=()=>say(full(w));$('slow').onclick=()=>say(full(w),1);setTimeout(()=>say(full(w)),250)}
     app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{app.querySelectorAll('.opt').forEach(x=>{x.classList.remove('pick');x.setAttribute('aria-pressed','false')});b.classList.add('pick');b.setAttribute('aria-pressed','true');val=b.dataset.k;nx.disabled=false;nx.focus({preventScroll:true})});
-    const ti=$('ti');if(ti){ti.oninput=()=>{val=ti.value;nx.disabled=!ti.value.trim()};ti.onkeydown=e=>{if(e.key==='Enter'&&!nx.disabled)nx.click()};setTimeout(()=>ti.focus(),50)}
+    const ti=$('ti');if(ti){typeWatch(ti);ti.oninput=()=>{val=ti.value;nx.disabled=!ti.value.trim()};ti.onkeydown=e=>{if(e.key==='Enter'&&!nx.disabled)nx.click()};setTimeout(()=>ti.focus(),50)}
     if(it.k==='order'){
       const draw=()=>{
         const sl=$('sl'),tl=$('tl');
@@ -1510,7 +1665,7 @@ function runTest(t,run){
       `<button class="btn${pass?' ghost':''}" id="h">الرئيسية</button>${pass?'':'<button class="btn ghost" id="again">أعد الاختبار</button>'}`);
     $('h').onclick=()=>go(home);if($('again'))$('again').onclick=()=>runTest(t);
     if(pass)certWire(t,score,items.length);
-    $('h').focus({preventScroll:true});window.scrollTo(0,0);
+    window.scrollTo(0,0);
   };
   q.run='test';if(run)return begin();
   /* the shared sheet (brand/notify.js) asks first; without it the test has its own opening page */
@@ -1533,7 +1688,7 @@ function testsPage(){
 
 /* ---------- «أكمل الفراغ»: the word disappears from its real sentence ---------- */
 function clozeOf(w){
-  const key=w.nl.replace(/\?$/,''),ex=w.ex,i=ex.toLowerCase().indexOf(key.toLowerCase());
+  const key=w.nl.replace(/\?$/,''),ex=w.ex,i=flat(ex).indexOf(flat(key));
   if(i<0||key.length<2)return null;
   const L=/[A-Za-zÀ-ÿ]/;if(L.test(ex[i-1]||'')||L.test(ex[i+key.length]||''))return null;
   return {before:ex.slice(0,i),ans:ex.slice(i,i+key.length),after:ex.slice(i+key.length)};
@@ -1552,7 +1707,7 @@ function cloze(){
       <p class="q">${esc(w.exAr)}</p>`,
       `<p class="lbl0">${typing?'اكتب الكلمة الناقصة:':'اختر الكلمة الناقصة:'}</p>
       ${typing?`<input class="type" id="ti" lang="nl" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="اكتب الكلمة الناقصة بالهولندية"><div class="row"><button class="btn" id="chk">تحقّق</button><button class="tbtn" id="hint">${ic('bulb')}أول حرف</button></div>`
-      :`<div class="opts">${opts.map((o,k)=>optBtn(o.id,esc(capLike(o.nl.replace(/\?$/,''),c.ans)),k,1)).join('')}</div>`}
+      :`<div class="opts">${opts.map((o,k)=>optBtn(o.id,esc(o.id===w.id?c.ans:capLike(o.nl.replace(/\?$/,''),c.ans)),k,1)).join('')}</div>`}
       <div id="fb"></div>`);
     $('q').onclick=()=>go(home);
     const answer=(right,picked)=>{
@@ -1569,8 +1724,9 @@ function cloze(){
     };
     app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b.dataset.k===w.id,b.dataset.k));
     const ti=$('ti');
-    if(ti){const norm=s=>s.trim().toLowerCase().replace(/[?!.]/g,'').replace(/\s+/g,' ');
-      const chk=()=>{if(!ti.value.trim()){ti.focus();toast('اكتب الكلمة أولاً، أو اضغط «أول حرف» للمساعدة.');return}answer(norm(ti.value)===norm(c.ans),ti.value)};
+    if(ti){const norm=s=>flat(s.trim()).replace(/[?!.]/g,'').replace(/\s+/g,' ');
+      typeWatch(ti);
+      const chk=()=>{if(!typeOK(ti))return;answer(norm(ti.value)===norm(c.ans),ti.value)};
       $('chk').onclick=chk;ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();chk()}};
       $('hint').onclick=()=>{ti.value=c.ans[0];ti.focus()};setTimeout(()=>ti.focus(),50)}
   };
@@ -1581,7 +1737,7 @@ function cloze(){
       `${badgeHtml(nb)}${missWords([...missed.values()])}`,
       `<button class="btn" id="again">جمل جديدة</button><button class="btn ghost" id="other">${ic('shuffle')}حزّورة الحروف</button><button class="btn ghost" id="h">الرئيسية</button>`);
     $('again').onclick=()=>cloze();$('other').onclick=()=>anagram();$('h').onclick=()=>go(home);
-    $('again').focus({preventScroll:true});
+    window.scrollTo(0,0);
   };
   go(q);
 }
@@ -1609,12 +1765,13 @@ function anagram(){
         <div id="fb"></div>`);
       $('q').onclick=()=>go(home);
       if(solved)return;
-      app.querySelectorAll('.tiles .tile').forEach(b=>b.onclick=()=>{placed.push(tiles.find(x=>x.k===+b.dataset.k));after()});
-      $('back').onclick=()=>{placed.pop();draw()};
+      app.querySelectorAll('.tiles .tile').forEach(b=>b.onclick=()=>{placed.push(tiles.find(x=>x.k===+b.dataset.k));after();at('.tiles .tile,#back')});
+      $('back').onclick=()=>{placed.pop();draw();at('#back,.tiles .tile')};
       $('hint').onclick=()=>{
         let n=0;while(n<placed.length&&placed[n].t===L[n])n++;placed=placed.slice(0,n);
-        const nx=tiles.find(x=>!placed.includes(x)&&x.t===L[n]);if(nx){placed.push(nx);hints++}after()};
+        const nx=tiles.find(x=>!placed.includes(x)&&x.t===L[n]);if(nx){placed.push(nx);hints++}after();at('#hint')};
     };
+    const at=q=>{if(solved)return;const e=[...app.querySelectorAll(q)].find(x=>!x.disabled);if(e)e.focus({preventScroll:true})};
     const after=()=>{
       if(placed.length<L.length)return draw();
       if(placed.map(x=>x.t).join('')===w.nl){
@@ -1638,7 +1795,7 @@ function anagram(){
       `${badgeHtml(nb)}<p><b>لماذا هذه اللعبة؟</b> عندما تبني الكلمة حرفاً حرفاً تحفظ طريقة كتابتها، وهذا يساعدك في امتحان الكتابة.</p>`,
       `<button class="btn" id="again">حزازير جديدة</button>${met().filter(clozeOf).length>=4?`<button class="btn ghost" id="other">${ic('pencil')}أكمل الفراغ</button>`:''}<button class="btn ghost" id="h">الرئيسية</button>`);
     $('again').onclick=()=>anagram();if($('other'))$('other').onclick=()=>cloze();$('h').onclick=()=>go(home);
-    $('again').focus({preventScroll:true});
+    window.scrollTo(0,0);
   };
   go(q);
 }
@@ -1695,7 +1852,9 @@ function certWire(t,score,total){
   const name=()=>{const n=inp.value.trim().replace(/\s+/g,' ');if(!n){out.innerHTML='<p class="warn" role="alert">اكتب اسمك أولاً، ثم اضغط الزر مرة أخرى.</p>';inp.focus();return ''}uiSet('certName',n);return n};
   $('cimg').onclick=async()=>{const n=name();if(!n)return;
     const c=await certCanvas(t,n,score,total,date);
-    out.innerHTML=`<img class="certimg" src="${c.toDataURL('image/png')}" alt="شهادة نجاح باسم ${esc(n)}"><p class="note">لحفظ الصورة: اضغط عليها مطوّلاً على الموبايل، أو بالزر الأيمن على الكمبيوتر.</p>`};
+    out.innerHTML=`<img class="certimg" src="${c.toDataURL('image/png')}" alt="شهادة نجاح باسم ${esc(n)}"><p class="note">لحفظ الصورة: اضغط عليها مطوّلاً على الموبايل، أو بالزر الأيمن على الكمبيوتر.</p>`;
+    const im=out.querySelector('img');try{await im.decode()}catch(e){}
+    im.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
   $('cpdf').onclick=async()=>{const n=name();if(!n)return;
     const b=$('cpdf'),lab=b.innerHTML;b.disabled=true;b.textContent='لحظة…';
     try{const c=await certCanvas(t,n,score,total,date);await loadJsPDF();
@@ -1718,7 +1877,7 @@ function certPage(t){
 const GRAM=[
  {id:'g01',lvl:'A0',t:'الضمائر: أنا، أنت، هو…',nl:'Persoonlijke voornaamwoorden',
   p:['في العربية يكفي الفعل وحده: «أعمل». أما في الهولندية فلا بدّ من الضمير قبل الفعل دائماً: <b>Ik</b> werk.','لكل ضمير شكلان أحياناً: شكل مشدّد (jij، zij، wij) وشكل خفيف يُستعمل أكثر في الكلام (je، ze، we).'],
-  tb:[['ik','أنا'],['jij / je','أنتَ، أنتِ'],['u','حضرتك (للاحترام)'],['hij','هو'],['zij / ze','هي'],['het','هو/هي لغير العاقل (het huis)'],['wij / we','نحن'],['jullie','أنتم'],['zij / ze','هم، هنّ']],
+  tb:[['ik','أنا','إِك'],['jij / je','أنتَ، أنتِ','ياي / يِه'],['u','حضرتك (للاحترام)','يو'],['hij','هو','هاي'],['zij / ze','هي','زاي / زِه'],['het','هو/هي لغير العاقل (het huis)','هِت'],['wij / we','نحن','واي / وِه'],['jullie','أنتم','يُولي'],['zij / ze','هم، هنّ','زاي / زِه']],
   ex:[['Ik woon in Utrecht.','أسكن في أوترخت.'],['Woont u hier?','هل تسكن هنا؟ (باحترام)'],['We gaan naar huis.','نحن ذاهبون إلى البيت.']],
   x:[['Woon in Utrecht.','Ik woon in Utrecht.']],
   tip:'استعمل u مع الموظفين والطبيب ومن لا تعرفه، و jij مع الأصدقاء والعائلة.',
@@ -1860,7 +2019,7 @@ const GRAM=[
      ['Sara en ___ man.','سارة وزوجها.',['haar','zijn','hun'],'لها = haar.'],
      ['De kinderen spelen met ___ vrienden.','الأولاد يلعبون مع أصدقائهم.',['hun','haar','ons'],'لهم = hun.']]},
  {id:'g14',lvl:'A1',t:'الماضي: ik heb gewerkt',nl:'Het perfectum',
-  p:['الماضي الأكثر استعمالاً في الكلام: <b>hebben أو zijn</b> + اسم المفعول في <b>آخر الجملة</b>.','اسم المفعول: ge + الجذر + t أو d. إذا انتهى الجذر بأحد حروف <b>‘t kofschip</b> (t، k، f، s، ch، p) نضع t: gewerkt. وإلا نضع d: gewoond.','أغلب الأفعال مع hebben. أفعال الحركة إلى مكان والتغيّر مع zijn: Ik <b>ben</b> naar huis gegaan.'],
+  p:['الماضي الأكثر استعمالاً في الكلام: <b>hebben أو zijn</b> + اسم المفعول في <b>آخر الجملة</b>.','اسم المفعول: ge + الجذر + t أو d. إذا انتهى الجذر بأحد حروف <b>‘t kofschip</b> (t، k، f، s، ch، p) نضع t: gewerkt. وإلا نضع d: gewoond.','انتبه: انظر إلى الحرف قبل en في المصدر، لا إلى كتابة الجذر. في reizen (يسافر) و leven (يعيش) هو z و v، فنضع d مع أن الجذر يُكتب reis و leef: gereis<b>d</b>، geleef<b>d</b>.','أغلب الأفعال مع hebben. أفعال الحركة إلى مكان والتغيّر مع zijn: Ik <b>ben</b> naar huis gegaan.'],
   tb:[['werken → ik heb gewerkt','عملتُ'],['wonen → ik heb gewoond','سكنتُ'],['eten → ik heb gegeten','أكلتُ'],['zien → ik heb gezien','رأيتُ'],['gaan → ik ben gegaan','ذهبتُ'],['komen → ik ben gekomen','أتيتُ']],
   ex:[['Ik heb in Syrië gewoond.','سكنتُ في سوريا.'],['Wij zijn in 2022 naar Nederland gekomen.','أتينا إلى هولندا سنة 2022.']],
   x:[['Ik heb gewerkt gisteren.','Ik heb gisteren gewerkt.']],
@@ -1935,7 +2094,7 @@ const GRAM=[
      ['Thee is ___ dan koffie. (goed)','الشاي أفضل من القهوة.',['beter','goeder','meer goed'],'goed شاذة ← beter.'],
      ['Hij is ouder ___ ik.','هو أكبر سناً مني.',['dan','als','van'],'للفرق ← dan.']]},
  {id:'g21',lvl:'A2',t:'الماضي البسيط: werkte، woonde',nl:'Het imperfectum (regelmatig)',
-  p:['الماضي البسيط (imperfectum) يُستعمل كثيراً في القصص والكتابة: Gisteren <b>werkte</b> ik.','الأفعال المنتظمة: الجذر + <b>te</b> أو <b>de</b>، وفي الجمع <b>ten</b> أو <b>den</b>.','القاعدة نفسها: إذا انتهى الجذر بأحد حروف <b>‘t kofschip</b> (t، k، f، s، ch، p) نضع te، وإلا نضع de.'],
+  p:['الماضي البسيط (imperfectum) يُستعمل كثيراً في القصص والكتابة: Gisteren <b>werkte</b> ik.','الأفعال المنتظمة: الجذر + <b>te</b> أو <b>de</b>، وفي الجمع <b>ten</b> أو <b>den</b>.','القاعدة نفسها: إذا انتهى الجذر بأحد حروف <b>‘t kofschip</b> (t، k، f، s، ch، p) نضع te، وإلا نضع de.','انتبه: انظر إلى الحرف قبل en في المصدر، لا إلى كتابة الجذر. في reizen (يسافر) و leven (يعيش) هو z و v، فنضع de مع أن الجذر يُكتب reis و leef: ik reis<b>de</b>، ik leef<b>de</b>.'],
   tb:[['werken → ik werkte / wij werkten','عملتُ / عملنا'],['wonen → ik woonde / wij woonden','سكنتُ / سكنّا'],['fietsen → ik fietste','ركبتُ الدرّاجة'],['spelen → ik speelde','لعبتُ'],['maken → hij maakte','صنعَ']],
   ex:[['Vroeger woonde ik in Damascus.','في الماضي كنت أسكن في دمشق.'],['Gisteren werkte hij tot zes uur.','أمس عمل حتى الساعة السادسة.']],
   x:[['Ik werkde gisteren.','Ik werkte gisteren.'],['Wij woonde in Homs.','Wij woonden in Homs.']],
@@ -2175,7 +2334,7 @@ const GRAM=[
      ['','اختر الجملة الصحيحة: أتعلّم الهولندية لكي أجد عملاً.',['Ik leer Nederlands om werk te vinden.','Ik leer Nederlands voor werk te vinden.','Ik leer Nederlands om te werk vinden.'],'om + الكلمات + te + المصدر.'],
      ['','اختر الجملة الصحيحة: تحتاج إلى DigiD لكي تسجّل الدخول.',['Je hebt DigiD nodig om in te loggen.','Je hebt DigiD nodig om te inloggen.','Je hebt DigiD nodig voor in te loggen.'],'فعل منفصل ← om in te loggen.']]},
  {id:'g44',lvl:'B1',t:'لذلك، ومع ذلك: daarom، toch',nl:'Verbindingswoorden: daarom, toch, bovendien',
-  p:['هذه الكلمات تربط بين جملتين، لكنها <b>ليست</b> أدوات جملة تابعة: إذا جاءت أولاً، يأتي الفعل بعدها مباشرة.','<b>daarom</b> لذلك، <b>toch</b> ومع ذلك، <b>bovendien</b> وفوق ذلك، <b>daarna</b> بعد ذلك، <b>eerst</b> أولاً، <b>tenslotte</b> أخيراً.'],
+  p:['هذه الكلمات تربط بين جملتين، لكنها <b>ليست</b> أدوات جملة تابعة: إذا جاءت أولاً، يأتي الفعل بعدها مباشرة.','<b>daarom</b> لذلك، <b>toch</b> ومع ذلك، <b>bovendien</b> وفوق ذلك، <b>daarna</b> بعد ذلك، <b>eerst</b> أولاً، <b>ten slotte</b> أخيراً (كلمتان). أما tenslotte بكلمة واحدة فمعناها «فبعد كل شيء».'],
   tb:[['Ik was ziek. Daarom ben ik thuisgebleven.','كنت مريضاً، لذلك بقيت في البيت.'],['Het regende. Toch gingen we wandelen.','كانت تمطر، ومع ذلك ذهبنا نتمشّى.'],['De woning is groot. Bovendien is de huur laag.','البيت كبير، وفوق ذلك الإيجار منخفض.']],
   ex:[['Eerst doe ik boodschappen, daarna kook ik.','أولاً أتسوّق، ثم أطبخ.']],
   x:[['Daarom ik ben thuisgebleven.','Daarom ben ik thuisgebleven.']],
@@ -2200,17 +2359,17 @@ const GRAM=[
   ex:[['Uw paspoort moet binnen twee weken worden verlengd.','يجب أن يُجدَّد جوازك خلال أسبوعين.']],
   x:[['Het formulier moet zijn ingevuld worden.','Het formulier moet worden ingevuld.']],
   tip:'هذه الجمل كثيرة في رسائل المؤسسات: …moet worden betaald، …kan worden aangevraagd.',
-  q:[['Het formulier moet vóór 1 mei ___ ingevuld.','يجب أن تُملأ الاستمارة قبل 1 أيار.',['worden','zijn','hebben'],'فعل ناقص + مجهول ← worden.'],
-     ['De rekening kan online ___ betaald.','يمكن دفع الفاتورة عبر الإنترنت.',['worden','zijn','word'],'بعد kan ← المصدر worden.'],
+  q:[['Het formulier moet vóór 1 mei ___ ingevuld.','يجب أن تُملأ الاستمارة قبل 1 أيار.',['worden','wordt','hebben'],'فعل ناقص + مجهول ← worden.'],
+     ['De rekening kan online ___ betaald.','يمكن دفع الفاتورة عبر الإنترنت.',['worden','wordt','word'],'بعد kan ← المصدر worden.'],
      ['Dit ___ eerder moeten worden opgelost.','كان يجب أن يُحَلّ هذا قبل ذلك.',['had','was','is'],'كان يجب ولم يحدث ← had moeten worden.'],
      ['Mag hier gerookt ___?','هل يُسمح بالتدخين هنا؟',['worden','zijn','hebben'],'mag + مجهول ← worden.']]},
  {id:'g47',lvl:'B2',t:'المجهول بلا فاعل: er wordt gezegd',nl:'Onpersoonlijk passief met er',
   p:['عندما لا يهمّ من يفعل، ولا يوجد شيء مفعول به، نقول: <b>Er wordt</b> + اسم المفعول: Er wordt hier veel gefietst.','الفعل wordt يبقى مفرداً دائماً في هذه الجملة.','عبارة مهمّة: <b>Er wordt gezegd dat…</b> = يُقال إنّ…'],
-  tb:[['Er wordt hier veel gefietst.','يُكثَر من ركوب الدرّاجة هنا.'],['Er wordt gezegd dat de huren stijgen.','يُقال إن الإيجارات سترتفع.'],['Er werd lang vergaderd.','استمرّ الاجتماع طويلاً.']],
+  tb:[['Er wordt hier veel gefietst.','يُكثَر من ركوب الدرّاجة هنا.'],['Er wordt gezegd dat de huren stijgen.','يُقال إن الإيجارات ترتفع.'],['Er werd lang vergaderd.','استمرّ الاجتماع طويلاً.']],
   ex:[['In de bibliotheek wordt er niet hard gepraat.','لا يُتكلَّم بصوت عالٍ في المكتبة.']],
   x:[['Het wordt hier hard gewerkt.','Er wordt hier hard gewerkt.']],
   tip:'إذا بدأت الجملة بالمكان أو الزمن، يمكن أن يأتي er بعد الفعل: Hier wordt er veel gefietst.',
-  q:[['___ wordt gezegd dat de huren stijgen.','يُقال إن الإيجارات سترتفع.',['Er','Het','Hij'],'المجهول بلا فاعل ← Er wordt.'],
+  q:[['___ wordt gezegd dat de huren stijgen.','يُقال إن الإيجارات ترتفع.',['Er','Het','Hij'],'المجهول بلا فاعل ← Er wordt.'],
      ['Er ___ in Nederland veel gefietst.','يُكثَر من ركوب الدرّاجة في هولندا.',['wordt','worden','is'],'بلا فاعل ← wordt مفرد دائماً.'],
      ['','اختر الجملة الصحيحة: يُعمل هنا بجدّ.',['Er wordt hier hard gewerkt.','Het wordt hier hard gewerkt.','Er is hier hard werken.'],'Er wordt + اسم المفعول.'],
      ['Tijdens de les ___ er niet gepraat.','لا يُتكلَّم أثناء الدرس.',['wordt','worden','heeft'],'بلا فاعل ← wordt.']]},
@@ -2264,7 +2423,7 @@ const GRAM=[
   q:[['Ik kom morgen, ___ ik ziek ben.','سآتي غداً إلا إذا كنت مريضاً.',['tenzij','mits','zowel'],'إلا إذا ← tenzij.'],
      ['Je mag mee, ___ je op tijd bent.','يمكنك أن تأتي بشرط أن تكون في الوقت.',['mits','tenzij','noch'],'بشرط أن ← mits.'],
      ['Hij spreekt ___ Arabisch als Nederlands.','يتكلّم العربية والهولندية كلتيهما.',['zowel','noch','niet'],'كلٌّ من … و… ← zowel … als.'],
-     ['Ik heb ___ tijd noch geld.','ليس عندي لا وقت ولا مال.',['noch','zowel','geen'],'لا … ولا… ← noch … noch.'],
+     ['Ik heb ___ tijd noch geld.','ليس عندي لا وقت ولا مال.',['noch','zowel','niet'],'لا … ولا… ← noch … noch.'],
      ['Zij is niet alleen slim, ___ ook aardig.','ليست ذكية فقط، بل لطيفة أيضاً.',['maar','want','dus'],'niet alleen … maar ook.']]},
  {id:'g53',lvl:'B2',t:'دون أن، بدلاً من أن، بأن…',nl:'Zonder te, in plaats van te, door te',
   p:['<b>zonder te</b> + المصدر = دون أن: Hij ging weg zonder iets te zeggen.','<b>in plaats van te</b> + المصدر = بدلاً من أن.','<b>door te</b> + المصدر = عن طريق، بأن: Door elke dag te oefenen, leer je snel.'],
@@ -2486,13 +2645,14 @@ function gramLesson(g){
     app.innerHTML=sheet({t:'القواعد · المستوى '+g.lvl,tag:'span',quit:'رجوع إلى القواعد',r:`${gramNo(g)} من ${GRAM.length}`},
       `<h1>${bidi(esc(g.t))}</h1><span lang="nl" dir="ltr">${esc(g.nl)}</span>`,
       `<div class="txt">${g.p.map(t=>`<p>${bidi(t)}</p>`).join('')}</div>
-      <div class="gtw"><table class="gt">${g.tb.map(r=>`<tr><td lang="nl" dir="ltr">${esc(r[0])}</td><td>${bidi(esc(r[1]))}</td></tr>`).join('')}</table></div>
+      <div class="gtw"><table class="gt${g.tb[0][2]?' snd':''}">${g.tb.map((r,k)=>`<tr><td lang="nl" dir="ltr">${esc(r[0])}${r[2]&&st.set.pron?`<small lang="ar" dir="rtl">${esc(r[2])}</small>`:''}</td><td>${bidi(esc(r[1]))}</td>${r[2]?`<td><button class="tbtn" type="button" data-tb="${k}" aria-label="اسمع: ${esc(r[0])}">${SPK}</button></td>`:''}</tr>`).join('')}</table></div>
       <h2 style="margin-top:32px">أمثلة</h2>
       ${g.ex.map((e,k)=>`<div class="ex"><div class="nl" lang="nl" dir="ltr">${esc(e[0])}</div><div class="ar">${esc(e[1])}</div><button class="tbtn" data-e="${k}" aria-label="اسمع: ${esc(e[0])}">${SPK}</button></div>`).join('')}
       <div class="gwarn"><b>انتبه: خطأ شائع عند العرب</b>${g.x.map(x=>`<div class="gx"><span class="bad">${ic('cross')}<span class="sr" lang="ar">خطأ:</span><s lang="nl">${esc(x[0])}</s></span><span class="good">${ic('check')}<span class="sr" lang="ar">الصحيح:</span><span lang="nl">${esc(x[1])}</span></span></div>`).join('')}</div>
       <p class="tip">${ic('bulb')}<span>${bidi(g.tip)}</span></p>
       ${act(`<button class="btn" id="go">تدرّب الآن (${g.q.length} أسئلة)</button>`)}`,'gh');
     app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>say(g.ex[+b.dataset.e][0]));
+    app.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>say(g.tb[+b.dataset.tb][0].replace(' / ',', ')));
     $('go').onclick=()=>gramQuiz(g);$('q').onclick=()=>go(gramV(g.lvl));
   };
   go(L);
@@ -2527,7 +2687,7 @@ function gramQuiz(g){
       `${r<.8?'<button class="btn" id="les">اقرأ الشرح مرة أخرى</button>':nx?'<button class="btn" id="nxt">الدرس التالي</button>':''}<button class="btn ghost" id="again">أعد التمرين</button><button class="btn ghost" id="gl">كل القواعد</button><button class="btn ghost" id="h">الرئيسية</button>`);
     if($('les'))$('les').onclick=()=>gramLesson(g);if($('nxt'))$('nxt').onclick=()=>gramLesson(nx);
     $('again').onclick=()=>gramQuiz(g);$('h').onclick=()=>go(home);$('gl').onclick=()=>go(gramV(g.lvl));
-    ($('les')||$('nxt')||$('again')).focus({preventScroll:true});
+    window.scrollTo(0,0);
   };
   go(q);
 }
@@ -2547,8 +2707,8 @@ function words(th){
     <div class="legend"><span><i class="st s2"></i>ثابتة</span><span><i class="st s1"></i>بدأت تعلّمها</span><span><i class="st"></i>لم تبدأها بعد</span></div>
     <div class="cnt" id="cnt" aria-live="polite"></div>
     <div id="L"></div>`);
-  const draw=q=>{q=(q||'').trim();const ql=q.toLowerCase(),qa=normAr(q);
-    const hits=list.filter(w=>!q||full(w).toLowerCase().includes(ql)||normAr(w.ar).includes(qa));
+  const draw=q=>{q=(q||'').trim();const ql=flat(q),qa=normAr(q);
+    const hits=list.filter(w=>!qa||flat(full(w)).includes(ql)||normAr(w.ar).includes(qa)||normAr(ALSO[w.id]||'').split(' ').some((x,k,a)=>a.slice(k).join(' ').startsWith(qa)));
     $('cnt').textContent=q?(hits.length?'النتائج: '+hits.length:''):'عدد الكلمات: '+list.length;
     $('L').innerHTML=hits.map(w=>{const b=box(w.id),s=st.w[w.id]?(b>=2?'s2':'s1'):'';
       return `<div class="it"><span class="st ${s}" role="img" aria-label="${stName[s]}"></span><div><span class="nlw" lang="nl" dir="ltr">${esc(full(w))}</span>${st.set.pron?` <small>${esc(w.p)}</small>`:''}<span class="wa">${esc(w.ar)}</span></div><button class="tbtn" data-s="${esc(w.id)}" aria-label="اسمع: ${esc(full(w))}">${SPK}</button></div>`}).join('')
@@ -2570,12 +2730,12 @@ function settings(){
     <div class="set"><strong>اللفظ بالحروف العربية</strong><p class="d">مفيد في البداية. اللفظ تقريبي، والأدق دائماً هو الصوت.</p>${seg('pron','اللفظ بالحروف العربية',onoff)}</div>
     <div class="set"><strong>خط كبير</strong>${seg('big','خط كبير',onoff)}</div>
     <div class="set"><strong>الصوت الهولندي</strong><p class="d">${AUD?'أصوات هولندية مسجّلة مسبقاً (فينّا ومارتن)، فتسمع النطق نفسه على كل الأجهزة.':!canSpeak?'هذا المتصفح لا يدعم الصوت.':nlVoice?'صوت المتصفح: '+esc(nlVoice.name)+'. النطق قد يختلف من جهاز إلى آخر.':'لا يوجد صوت هولندي في هذا المتصفح. جرّب Edge أو Chrome.'}</p><button class="tbtn" id="t">${SPK}جرّب: ${nlS('Goedemorgen!')}</button></div>
-    <div class="set"><strong>البدء من جديد</strong><p class="d">يمسح كل تقدّمك في الكلمات.</p><button class="btn ghost" id="reset">${ic('trash')}امسح التقدّم</button></div>`);
+    <div class="set"><strong>البدء من جديد</strong><p class="d">يمسح كل ما تعلّمته: الكلمات، والاختبارات، والقواعد، ونتائج الألعاب، والشارات. تبقى إعدادات العرض كما هي.</p><button class="btn ghost" id="reset">${ic('trash')}امسح التقدّم</button></div>`);
   app.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{const key=s.dataset.key,v=b.dataset.v;
     pull();st.set[key]=+v;save();document.body.classList.toggle('big',!!st.set.big);settings();toast('تم الحفظ');
     const nb=app.querySelector(`.seg[data-key="${key}"] [data-v="${v}"]`);if(nb)nb.focus()}));
   $('t').onclick=()=>say('Goedemorgen!');
-  $('reset').onclick=()=>ask('هل تريد حقاً مسح كل تقدّمك؟ لا يمكن التراجع عن ذلك.',()=>{pull();dropRuns();st.w={};st.day={d:'',fresh:0,done:0};st.streak={last:'',n:0};save();if(window.MTAuth)MTAuth.resetProgress('lang');go(home);toast('تم مسح التقدّم. يمكنك البدء من جديد.')},'نعم، امسح','إلغاء');
+  $('reset').onclick=()=>ask('هل تريد حقاً مسح كل تقدّمك؟ تُمسح الكلمات والاختبارات والقواعد والشارات. لا يمكن التراجع عن ذلك.',()=>{pull();ui={};writeKey(UIKEY,ui);gs={};gSave();st.w={};st.day={d:'',fresh:0,done:0};st.streak={last:'',n:0};save();if(window.MTAuth)['lang','games'].forEach(k=>MTAuth.resetProgress(k));go(home);toast('تم مسح التقدّم. يمكنك البدء من جديد.')},'نعم، امسح','إلغاء');
   $('b').onclick=()=>go(home);
 }
 
@@ -2588,14 +2748,14 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.askbg,.tl-bg'))return;
   const tag=e.target.tagName;
   if(/^[1-4]$/.test(e.key)&&tag!=='INPUT'){const b=app.querySelectorAll('.opt:not([disabled])')[+e.key-1];if(b){e.preventDefault();b.click()}return}
-  if(e.key==='Enter'&&!/^(INPUT|BUTTON|A|TEXTAREA|SELECT|SUMMARY)$/.test(tag)){const n=document.getElementById('nx');if(n&&!n.disabled){e.preventDefault();n.click()}}
+  if(e.key==='Enter'&&!/^(INPUT|BUTTON|A|TEXTAREA|SELECT|SUMMARY)$/.test(tag)){const n=$('nx')||app.querySelector('.res')&&app.querySelector('.work>.row:last-child>.btn');if(n&&!n.disabled){e.preventDefault();n.click()}}
 });
 /* Account: header button + trial banner */
 (function(){const b=document.getElementById('hdr-acc'),l=document.getElementById('acc-l');if(!window.Taalam||!b)return;
-  b.onclick=()=>Taalam.account();
+  b.onclick=openAcc;
   const upd=()=>{const u=Taalam.user();l.textContent=u?'حسابي':'دخول';b.setAttribute('aria-label',u?'حسابي: '+u.email:'تسجيل الدخول أو إنشاء حساب')};
-  Taalam.onChange(()=>{upd();if(rerender===home)home()});upd()})();
-start();
+  Taalam.onChange(()=>{upd();if(rerender===home)hush(home)});upd()})();
+start();setTimeout(()=>{quiet=false},0);   // the first screen of a visit does not take the focus
 </script>
 </body>
 </html>
