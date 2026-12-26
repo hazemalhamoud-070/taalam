@@ -2,7 +2,7 @@
    Works fully offline after the first visit. Also holds the shared ../brand files (same origin). To ship an update: run `node tools/sw-update.mjs`
    (refreshes ASSETS and VERSION below), upload, and the app shows an "update" banner. */
 /* @generated-start (tools/sw-update.mjs) */
-const VERSION = 'cb3ba5f29a';
+const VERSION = 'b6c71b33b7';
 const ASSETS = [
   './',
   './index.html',
@@ -28,7 +28,6 @@ const ASSETS = [
   '../brand/art/hero-driving.svg',
   './css/app.css',
   './js/app.js',
-  './js/boot.js',
   './js/data/index.js',
   './js/data/lazy.js',
   './js/data/legacy-ids.js',

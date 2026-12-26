@@ -20,9 +20,9 @@ Object.assign(UI.nl,{tab_home:'Home',tab_lessons:'Lessen',tab_exam:'Examen',tab_
  lessonsT:'Lessen',lessonsL:'Lees de gouden regels per onderwerp met plaatjes en oefen ze daarna.',openLesson:'Open de les'});
 
 /* A11Y role: labels for screen readers (icon buttons, pictures, landmarks) */
-Object.assign(UI.ar,{aSkip:'تخطَّ إلى المحتوى',aNav:'الأقسام',aSign:'إشارة مرور: {n}',aScene:'صورة الموقف من الأعلى',aTime:'الوقت المتبقي',aGrid:'أجبت عن {a} من {n} — افتح قائمة الأسئلة'});
-Object.assign(UI.tr,{aSkip:'İçeriğe geç',aNav:'Bölümler',aSign:'Trafik işareti: {n}',aScene:'Durumun yukarıdan görünümü',aTime:'Kalan süre',aGrid:'{n} sorudan {a} cevaplandı — soru listesini aç'});
-Object.assign(UI.nl,{aSkip:'Naar de inhoud',aNav:'Onderdelen',aSign:'Verkeersbord: {n}',aScene:'Situatie van bovenaf gezien',aTime:'Resterende tijd',aGrid:'{a} van {n} beantwoord — open de vragenlijst'});
+Object.assign(UI.ar,{aSkip:'تخطَّ إلى المحتوى',aNav:'الأقسام',aSign:'إشارة مرور: {n}',aScene:'صورة الموقف من الأعلى',aTime:'الوقت المتبقي',aGrid:'أجبت عنها'});
+Object.assign(UI.tr,{aSkip:'İçeriğe geç',aNav:'Bölümler',aSign:'Trafik işareti: {n}',aScene:'Durumun yukarıdan görünümü',aTime:'Kalan süre',aGrid:'cevaplandı'});
+Object.assign(UI.nl,{aSkip:'Naar de inhoud',aNav:'Onderdelen',aSign:'Verkeersbord: {n}',aScene:'Situatie van bovenaf gezien',aTime:'Resterende tijd',aGrid:'beantwoord'});
 
 /* Number + noun, correct in each language (Arabic: 1, 2, 3-10, 11-99, hundreds) */
 const countQ={ar:n=>{const m=n%100;return n===1?'سؤال واحد':n===2?'سؤالان':m>=3&&m<=10?n+' أسئلة':m>=11?n+' سؤالاً':n+' سؤال'},tr:n=>n+' soru',nl:n=>n+(n===1?' vraag':' vragen')};
