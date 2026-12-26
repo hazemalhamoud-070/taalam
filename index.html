@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' 'sha256-+s4ffiSs/e5RijeRK+XqrybcsQvk8mLEyi0aPtYBl44='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SiVa8EWPNWLi+AF7O3WtsR0x0dBnLUfu2Thv67cEu+M=' 'sha256-um/izasR4fXch/sUWkNnPsJFKaABeUUFcXDvHayE5OY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display='none'}}</script>
 <meta charset="utf-8">
@@ -78,7 +78,7 @@ h1:focus,.xt:focus{outline:none}
 .linkbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 0;border:0;background:none;color:var(--action);font:600 1em/1.4 var(--f-body);cursor:pointer;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .linkbtn:hover{text-decoration-thickness:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;align-items:center}
-.row [hidden],.row[hidden]{display:none}
+.row [hidden],.row[hidden],.opt[hidden],.hs[hidden]{display:none}
 .act{position:sticky;bottom:0;z-index:2;margin-top:16px;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));background:var(--ground)}
 .act>.btn:first-child{flex:1 1 200px}
 
@@ -94,6 +94,7 @@ h1:focus,.xt:focus{outline:none}
 .hero small{display:block;margin-bottom:4px;font-size:.94em;font-weight:600}
 .hero h1{font-size:clamp(30px,8vw,46px);line-height:1.25}
 .hero p{margin-top:8px;max-width:38ch;font-size:1.06em}
+.hero .hn{margin-top:8px;font-size:.94em}
 .hero .btn{margin-top:20px;min-height:56px;padding-inline:32px;font-size:1.1em}
 .hero picture{display:block;margin:24px calc(50% - 50vw) 0}
 .hero img{display:block;width:100%;height:auto}
@@ -187,7 +188,8 @@ body.in-view .ft{display:none}
 .pr .mean{font-size:clamp(26px,7.5vw,40px)}
 .pr .mean.s{font-size:1.35em;font-family:var(--f-body);font-weight:600}
 .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
-.ex{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}
+.fb,.gs,.cz{overflow-wrap:anywhere}
+.ex{overflow-wrap:anywhere;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}
 .ex .nl{direction:ltr;text-align:right;font:600 1.12em/1.5 var(--f-display)}
 .ex .ar{color:var(--muted)}
 .ex .tbtn{grid-column:2;grid-row:1/3}
@@ -276,6 +278,16 @@ mark{background:none;color:inherit;text-decoration:underline;text-decoration-col
 .cz{direction:ltr;text-align:center;font:600 clamp(22px,6vw,32px)/1.6 var(--f-display)}
 .gap{display:inline-block;min-width:3em;border-bottom:4px solid var(--yellow);text-align:center;padding:0 4px}
 .gap.ok,.gap.bad{border-color:#fff}
+.gs{margin-top:12px;direction:ltr;text-align:center;font:600 1.18em/1.5 var(--f-display)}
+.gs mark{background:none;color:inherit;border-bottom:3px solid var(--yellow)}
+.gr{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;text-align:center;color:var(--muted)}
+.gr.ok{color:var(--ok)}.gr .ti{width:20px;height:20px}
+.hs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px}
+.hs:empty{display:none}
+.hp{font:700 1.3em/1.4 var(--f-display);letter-spacing:.06em}
+.work .row+.note{margin-top:16px}
+.path{margin:0;padding:0;list-style:none}
+.path li[aria-current] .r{border-inline-start:4px solid var(--action);padding-inline-start:12px}
 .slots{display:flex;justify-content:center;gap:4px;margin-top:20px}
 .slot{flex:none;display:grid;place-items:center;width:min(48px,calc((100vw - 32px)/var(--n,6) - 4px));height:56px;border-bottom:4px solid #7ea6d8;font:700 1.6em/1 var(--f-display)}
 .slot.on{border-color:var(--yellow)}
@@ -375,6 +387,9 @@ mark{background:none;color:inherit;text-decoration:underline;text-decoration-col
   .in-sub .pron{margin-top:0}
   .in-sub .tools{margin-top:8px}
   .in-sub .pr .q{margin-top:6px}
+  .in-sub .pr:has(.gs) .th{display:none}
+  .in-sub .gs{margin-top:6px;font-size:1.04em;line-height:1.4}
+  .in-sub .pr:has(.gs) .q{margin-top:2px}
   .in-sub .work{padding-top:12px}
   .in-sub .ex.one{margin-top:4px}
   .in-sub .ex{padding-block:8px}
@@ -765,6 +780,8 @@ const lvStarted=l=>lvWords(l).filter(w=>st.w[w.id]).length, lvKnown=l=>lvWords(l
 const due=()=>W.filter(w=>st.w[w.id]&&(st.w[w.id].due||0)<=Date.now());
 function grade(w,ok){const r=st.w[w.id]||(st.w[w.id]={b:0,due:0,seen:0,wrong:0,s:Date.now()});r.seen++;
   r.b=ok?Math.min(r.b+1,GAP.length-1):0; if(!ok)r.wrong++; r.due=ok?midnight(GAP[r.b]):Date.now();save()}
+/* right, but with a hint: it is not mastered, and it comes back tomorrow */
+function gradeHelp(w){const r=st.w[w.id]||(st.w[w.id]={b:0,due:0,seen:0,wrong:0,s:Date.now()});r.seen++;r.b=Math.min(r.b||0,1);r.due=midnight(1);save()}
 function nextNew(n){return W.filter(w=>!st.w[w.id]).slice(0,n)}
 
 /* ---------- Helpers ---------- */
@@ -838,10 +855,9 @@ function savedLesson(){
   const r=ui.run;if(!isO(r)||typeof r.id!=='string'||r.d!==today())return null;
   const f=wIds(r.f,50),v=wIds(r.v,12);if(!f||!v||!(f.length+v.length))return null;
   const o={id:r.id,f,v,x:r.x?1:0,i:r.i,s0:upTo(r.s0,W.length)?r.s0:started()};
-  if(!r.q)return upTo(r.i,f.length-1)?o:null;
   if(!Array.isArray(r.q)||!r.q.length||r.q.length>130||!upTo(r.i,r.q.length-1)||!Array.isArray(r.g)||r.g.length<r.i||r.g.length>r.i+1)return null;
-  o.q=r.q.map(q=>{const w=isO(q)&&wId(q.w);if(!w||(q.t&&!['mean','rev','listen','art','type'].includes(q.t))||(q.t==='art'&&!w.a))return null;
-    const it={w};if(q.f)it.fresh=1;if(q.t)it.t=q.t;const op=q.t&&(q.t==='art'?['de','het']:optsOf(q.o,w));if(op)it.opts=op;return it});
+  o.q=r.q.map(q=>{const w=isO(q)&&wId(q.w);if(!w||(!['guess','show','gap','mean','rev','listen','art','type'].includes(q.t))||(q.t==='art'&&!w.a))return null;
+    const it={w,t:q.t};if(q.f)it.fresh=1;if(upTo(q.h,3)&&q.h)it.h=q.h;const op=(q.t==='art'?['de','het']:optsOf(q.o,w));if(op)it.opts=op;return it});
   o.g=r.g.map(g=>isO(g)?{right:!!g.r,picked:typeof g.p==='string'?g.p.slice(0,80):'',re:!!g.e,pr:praise()}:null);
   return o.q.every(Boolean)&&o.g.every(Boolean)?o:null;
 }
@@ -856,14 +872,14 @@ function savedTest(t){
   return q.every(Boolean)?{id:r.id,at:r.at,i:r.i,a:r.a.slice(),q}:null;
 }
 const openTest=()=>TESTS.map(t=>({t,r:savedTest(t)})).filter(x=>x.r).sort((a,b)=>b.r.at-a.r.at)[0];
-const goOnLesson=r=>r.q?quiz(r.f,r.v,r.x,r):lesson(r.f,r.v,r.x,r);
+const goOnLesson=r=>lesson(r.f,r.v,r.x,r);
 
 /* Typed answers: messages stand right under the field, never over the button. Arabic letters are a keyboard matter, not a mistake. */
 const isAr=s=>/[\u0600-\u06ff]/.test(s);
 const typeSay=(ti,m)=>{let n=$('tn');if(!n){n=document.createElement('p');n.id='tn';n.className='warn';n.setAttribute('role','status');ti.after(n)}n.textContent=m};
 const KBD='هذه حروف عربية. غيّر لوحة المفاتيح إلى الهولندية أو الإنجليزية، ثم اكتب الكلمة.';
 const typeWatch=ti=>ti.addEventListener('input',()=>{if(isAr(ti.value))typeSay(ti,KBD);else if($('tn'))typeSay(ti,'')});
-const typeOK=ti=>{const v=ti.value.trim();if(v&&!isAr(v))return true;ti.focus();typeSay(ti,v?KBD:'اكتب الكلمة أولاً، أو اضغط «أول حرف» للمساعدة.');return false};
+const typeOK=ti=>{const v=ti.value.trim();if(v&&!isAr(v))return true;ti.focus();typeSay(ti,v?KBD:'اكتب الكلمة أولاً، أو اضغط «تلميح» للمساعدة.');return false};
 
 let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 /* de/het explained in plain words; open the first time, folded after that */
@@ -894,7 +910,7 @@ const fbt=(ok,t)=>`<p class="fbt">${ic(ok?'check':'cross')}<span>${t}</span></p>
 const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
 const seeFb=()=>{const f=$('fb');if(f)f.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 /* A row with a hairline. o: icon (html), nm, meta, more, attr, off (locked) */
-const rowB=o=>`<button class="r" type="button" ${o.attr||''}${o.off?' disabled':''}><span class="ri" aria-hidden="true">${o.icon}</span><span><span class="nm">${o.nm}</span><span class="meta">${o.meta||''}</span>${o.more||''}</span><span class="ra">${ic(o.off?'lock':'arrow')}</span></button>`;
+const rowB=o=>`<button class="r" type="button" ${o.attr||''}${o.off?' disabled':''}><span class="ri" aria-hidden="true">${o.icon}</span><span><span class="nm">${o.nm}</span><span class="meta">${o.meta||''}</span>${o.more||''}</span><span class="ra">${ic(o.end||(o.off?'lock':'arrow'))}</span></button>`;
 const starsH=(n,lg)=>`<span class="stars${lg?' lg':''}" role="img" aria-label="${n} من 3 نجوم">${[1,2,3].map(k=>ic('star',k<=n?'':'off')).join('')}</span>`;
 const thIc=id=>ic(id==='home'?'home_house':id);
 
@@ -1048,13 +1064,24 @@ function home(){
   const L0=curLv(),LW=lvWords(L0).length,s=lvStarted(L0),k=lvKnown(L0),pct=Math.round(s/LW*100),allDone=!nextNew(1).length;
   const any=started()>0, doneToday=st.day.done>0&&!left&&!dueN, fToday=Math.min(st.day.fresh,per);
   let hero;
-  if(on)hero=`<small>درس اليوم</small><h1>درسك لم ينتهِ بعد</h1><p>${on.q?`وصلت إلى السؤال ${on.i+1} من ${on.q.length}`:`وصلت إلى الكلمة ${on.i+1} من ${on.f.length}`}. إجاباتك محفوظة.</p><button class="btn" id="start">تابع درس اليوم</button>`;
-  else if(!any)hero=`<h1>${per===2?'كلمتان هولنديتان':per+' كلمات هولندية'} كل يوم</h1><p>بالصوت، واللفظ بالعربية، وجملة من حياتك في هولندا.</p><button class="btn" id="start">ابدأ درس اليوم</button>`;
+  if(on)hero=`<small>درس اليوم</small><h1>درسك لم ينتهِ بعد</h1><p>وصلت إلى الخطوة ${on.i+1} من ${on.q.length}. إجاباتك محفوظة.</p><button class="btn" id="start">تابع درس اليوم</button>`;
+  else if(!any)hero=`<h1>${per===2?'كلمتان هولنديتان':per+' كلمات هولندية'} كل يوم</h1><p>لمن يتكلّم العربية ويعيش في هولندا، من الصفر. بالصوت، واللفظ بالعربية، وجمل من الحياة اليومية.</p><button class="btn" id="start">ابدأ درسك الأول</button><p class="hn">نحو 3 دقائق، ولا تحتاج إلى حساب.</p>`;
   else if(allDone&&!dueN)hero=`<small>درس اليوم</small><h1>أنهيت كل الكلمات المتاحة الآن</h1><p>لا توجد مراجعات اليوم. ارجع غداً لتراجع الكلمات في موعدها.</p><button class="btn" id="all2">تصفّح كل الكلمات</button>`;
   else if(doneToday)hero=`<small>درس اليوم</small><h1>أحسنت! أنهيت درس اليوم</h1><p>ارجع غداً لدرس جديد. وإن أردت، تعلّم كلمتين إضافيتين الآن.</p>${allDone?'':'<button class="btn" id="more">كلمتان إضافيتان</button>'}`;
   else hero=`<small>درس اليوم</small><h1>${nw.length?newW(nw.length)+(dueN?` و${nW(dueN)} للمراجعة`:''):'مراجعة اليوم: '+nW(dueN)}</h1>${fToday&&!allDone?`<p>تعلّمت اليوم ${fToday} من ${per}.</p>`:''}<button class="btn" id="start">${st.day.fresh>0?'تابع درس اليوم':'ابدأ درس اليوم'}</button>`;
   const seen=begunToday(),tw=seen.concat(nw.filter(w=>!seen.includes(w))).slice(0,6);
   const nx=gramNext(),gp=gramPassed(),wk=weekWords().length,nm=met().length,tOpen=TESTS.find(t=>testOpen(t)&&!tState(t.id).passed);
+  /* The way through the course. One step is always marked as the next one. */
+  const canL=!!(on||left&&nw.length),tNext=TESTS.find(t=>!tState(t.id).passed),tl=tNext?testLeft(tNext):0;
+  const cur=canL||on?'lesson':dueN?'review':tOpen?'test':nm>=4?'games':'review';
+  const more1=n=>n===1?'كلمة واحدة أخرى':n===2?'كلمتين أخريين':nW(n)+' أخرى';
+  const nxT=k2=>cur===k2?'<span class="tag sug">الخطوة التالية</span> ':'';
+  const step1=(k2,id,icon,nm1,meta,off,end)=>`<li${cur===k2?' aria-current="step"':''}>${rowB({attr:`id="${id}"`,icon:ic(icon),nm:nm1,meta:nxT(k2)+meta,off,end})}</li>`;
+  const path=`<section class="sec"><h2>طريقك في التعلّم</h2><ol class="rows path">
+    ${step1('lesson','p-lesson','book','1. درس اليوم',on?'لم ينتهِ بعد. اضغط لتتابع.':canL?newW(nw.length)+': تخمّن، ثم تتعلّم، ثم تتذكّر':allDone?'تعرّفت على كل الكلمات المتاحة':'أنهيته. الدرس التالي غداً.',!canL,canL?'':'check')}
+    ${step1('review','p-review','repeat','2. المراجعة',dueN?nW(dueN)+(canL?' اليوم، داخل الدرس':' اليوم'):any?'تعود الكلمات في موعدها: غداً، ثم بعد 3 أيام، ثم بعد أسبوع':'تبدأ غداً: نسألك عمّا تعلّمته اليوم',!dueN,dueN?'':'clock')}
+    ${step1('games','p-games','puzzle','3. الألعاب',nm>=4?'6 ألعاب بالكلمات التي بدأتها':'تُفتح بعد أن تتعلّم '+(nm?more1(4-nm):'4 كلمات'),nm<4)}
+    ${step1('test','p-test','exam','4. اختبار المستوى',!tNext?'نجحت في كل الاختبارات':tOpen?'جاهز: '+esc(tOpen.n):`${esc(tNext.n)}: يُفتح بعد أن تتعلّم ${any?more1(tl):nW(tl)}`,!!tNext&&!tOpen)}</ol></section>`;
   app.innerHTML=`
   <section class="sign hero">
     <div class="ht">${hero}</div>
@@ -1069,13 +1096,16 @@ function home(){
       <li><b>للمراجعة اليوم:</b> كلمات حان موعد تذكّرها، قبل أن تنساها.</li>
       <li><b>أيام متتالية:</b> عدد الأيام التي تعلّمت فيها دون انقطاع.</li></ul></details>
   </section>`:''}
+  ${path}
+  <div id="mt-start"></div>
   ${tw.length?`<section class="sec"><h2>${tw.length===2?'كلمتا اليوم':tw.length===1?'كلمة اليوم':'كلمات اليوم'}</h2>
-    <div class="tw">${tw.map(w=>`<div class="twi${st.w[w.id]?' done':''}"><div class="big" lang="nl" dir="ltr" style="--n:${full(w).length}">${esc(full(w))}</div><div class="ar">${esc(w.ar)}${st.w[w.id]?` <span class="tag">${ic('check')}تعلّمتها</span>`:''}</div><button class="tbtn" type="button" data-say="${esc(w.id)}" aria-label="اسمع: ${esc(full(w))}">${SPK}</button></div>`).join('')}</div></section>`:''}
+    ${tw.some(w=>!st.w[w.id])?'<p class="lead">اسمعها وخمّن معناها. الجواب في الدرس.</p>':''}
+    <div class="tw">${tw.map(w=>`<div class="twi${st.w[w.id]?' done':''}"><div class="big" lang="nl" dir="ltr" style="--n:${full(w).length}">${esc(full(w))}</div><div class="ar">${st.w[w.id]?`${esc(w.ar)} <span class="tag">${ic('check')}تعلّمتها</span>`:'<span class="note">ما معناها؟</span>'}</div><button class="tbtn" type="button" data-say="${esc(w.id)}" aria-label="اسمع: ${esc(full(w))}">${SPK}</button></div>`).join('')}</div></section>`:''}
   ${window.Taalam?`<div class="sec trial">${Taalam.banner()}</div>`:''}
-  <section class="sec"><details class="how" id="how"${!any&&!ui.how?' open':''}><summary><h2>كيف تعمل الطريقة؟</h2></summary>
+  <section class="sec"><details class="how" id="how"><summary><h2>كيف تعمل الطريقة؟</h2></summary>
     <ol class="steps">
-      <li><span><b>تعلّم.</b> ${newW(per)} كل يوم: الصوت والمعنى وجملة.</span></li>
-      <li><span><b>اختبر نفسك.</b> أسئلة قصيرة بعدها مباشرة، فمحاولة التذكّر هي ما يثبّت الكلمة.</span></li>
+      <li><span><b>خمّن، ثم تعلّم.</b> ${newW(per)} كل يوم: تسمع الكلمة وتخمّن معناها، ثم ترى الشرح وجملة.</span></li>
+      <li><span><b>تذكّر.</b> نسألك عنها بعد قليل، بين كلمات أخرى، وفي جملة جديدة. وفي اليوم التالي تكتبها بنفسك.</span></li>
       <li><span><b>راجع في الوقت المناسب.</b> تعود الكلمة غداً، ثم بعد 3 أيام، ثم أسبوع، ثم شهر. والخطأ يعيدها إليك قريباً.</span></li>
     </ol></details></section>
   <section class="sec"><h2>تدرّب أكثر</h2>
@@ -1093,9 +1123,10 @@ function home(){
   <section class="sec"><h2>تعلّم مع صديق</h2>
     <p class="lead">قريباً: كلمتا اليوم كل صباح على واتساب وبالبريد الإلكتروني.</p>
     <a class="linkbtn" id="share" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('أتعلّم الهولندية كلمتين كل يوم، مجاناً وبالعربية. جرّبه معي: '+location.origin+location.pathname)}">${ic('share')}شارك على واتساب</a>
-    <p class="note" style="margin-top:16px">المستوى A0: ${A0N} كلمة، والمستوى A1: ${lvWords('A1').length} كلمة حتى الآن. بعدهما بقية A1 ثم A2 حتى امتحان الاندماج. تقدّمك محفوظ في هذا المتصفح فقط.${!voiceOK()?' <span class="warn">لا يوجد صوت هولندي في هذا المتصفح. جرّب Edge أو Chrome.</span>':''}</p>
+    <p class="note" style="margin-top:16px">المستوى A0: ${A0N} كلمة، والمستوى A1: ${lvWords('A1').length} كلمة حتى الآن. بعدهما بقية A1 ثم A2 حتى امتحان الاندماج.${window.Taalam&&Taalam.user()?'':' تقدّمك محفوظ في هذا المتصفح فقط.'}${!voiceOK()?' <span class="warn">لا يوجد صوت هولندي في هذا المتصفح. جرّب Edge أو Chrome.</span>':''}</p>
   </section>`;
   if($('start'))$('start').onclick=openLesson;
+  [['p-lesson',openLesson],['p-review',openLesson],['p-games',()=>go(gamesPage)],['p-test',()=>go(testsPage)]].forEach(([k2,f])=>{$(k2).onclick=f});
   if($('t-on'))$('t-on').onclick=()=>{uiPull();const o=openTest();o?runTest(o.t,o.r):home()};
   if($('more'))$('more').onclick=()=>{const m=nextNew(2);if(m.length)lesson(m,[],true)};
   $('how').ontoggle=()=>{if($('how')&&!$('how').open)uiSet('how',1)};
@@ -1107,106 +1138,462 @@ function home(){
   $('n-gram').onclick=()=>go(gramPage);$('n-games').onclick=()=>go(gamesPage);$('n-tests').onclick=()=>go(testsPage);$('g-badges').onclick=()=>go(badgesPage);
 }
 
-/* ---------- Lesson: learn new words, then a short quiz on new + due words ---------- */
+/* EX2: word | second sentence | Arabic */
+const EX2=Object.fromEntries(`hallo|Hallo, hoe gaat het?|مرحباً، كيف حالك؟
+een|Ik heb maar één kind.|عندي ولد واحد فقط.
+man|De man wacht op de bus.|الرجل ينتظر الحافلة.
+huis|Het huis heeft een tuin.|البيت فيه حديقة.
+supermarkt|Ik koop melk in de supermarkt.|أشتري الحليب من السوبرماركت.
+dag|Een dag heeft 24 uur.|اليوم فيه 24 ساعة.
+gemeente|Ik krijg een brief van de gemeente.|تصلني رسالة من البلدية.
+huisarts|De huisarts heeft vandaag geen tijd.|طبيب العائلة ليس عنده وقت اليوم.
+fiets|Mijn fiets is kapot.|دراجتي معطّلة.
+werk|Mijn werk begint om acht uur.|يبدأ عملي الساعة الثامنة.
+zijn|Wij zijn nieuw in Nederland.|نحن جدد في هولندا.
+goedemorgen|Goedemorgen, ik kom voor een pakje.|صباح الخير، جئت من أجل طرد.
+twee|Wij hebben twee fietsen.|عندنا دراجتان.
+vrouw|De vrouw leest een boek.|المرأة تقرأ كتاباً.
+kamer|Mijn kamer is klein.|غرفتي صغيرة.
+brood|Het brood is nog warm.|الخبز ما زال ساخناً.
+week|Ik werk deze week niet.|لا أعمل هذا الأسبوع.
+brief|De brief is van mijn school.|الرسالة من مدرستي.
+ziek|Ik blijf thuis, want ik ben ziek.|أبقى في البيت لأنني مريض.
+trein|De trein naar Utrecht is te laat.|القطار إلى أوترخت متأخر.
+werken|Wij werken in een restaurant.|نعمل في مطعم.
+hebben|Wij hebben geen auto.|ليس عندنا سيارة.
+dank u wel|Dank u wel, mevrouw.|شكراً جزيلاً يا سيدتي.
+drie|Ik blijf drie dagen in Parijs.|أبقى ثلاثة أيام في باريس.
+kind|Het kind speelt met een bal.|الطفل يلعب بالكرة.
+keuken|De keuken is naast de kamer.|المطبخ بجانب الغرفة.
+melk|Ik drink koffie met melk.|أشرب القهوة مع الحليب.
+maand|Volgende maand begin ik met werken.|أبدأ العمل الشهر القادم.
+formulier|Waar vind ik het formulier?|أين أجد الاستمارة؟
+pijn|Mijn been doet pijn.|رجلي تؤلمني.
+bus|De bus stopt voor het station.|تقف الحافلة أمام المحطة.
+baas|Ik praat morgen met mijn baas.|أتكلّم غداً مع مديري.
+gaan|Wij gaan morgen naar de markt.|نذهب غداً إلى السوق.
+alstublieft|Een kaartje, alstublieft.|تذكرة من فضلك.
+vier|De tafel heeft vier poten.|الطاولة لها أربع أرجل.
+moeder|Zijn moeder kookt elke dag.|أمه تطبخ كل يوم.
+deur|Er staat iemand voor de deur.|يقف أحدٌ أمام الباب.
+kaas|Ik wil brood met kaas.|أريد خبزاً مع جبن.
+jaar|Volgend jaar doe ik examen.|السنة القادمة أتقدّم للامتحان.
+handtekening|De handtekening staat onderaan de brief.|التوقيع في أسفل الرسالة.
+hoofd|Hij heeft een muts op zijn hoofd.|على رأسه قبّعة.
+station|De trein staat op het station.|القطار واقف في المحطة.
+collega|Mijn collega is vandaag vrij.|زميلي في عطلة اليوم.
+komen|Mijn ouders komen morgen.|يأتي والداي غداً.
+ja|Ja, ik spreek een beetje Nederlands.|نعم، أتكلّم الهولندية قليلاً.
+vijf|Wij wonen op nummer vijf.|نسكن في رقم خمسة.
+vader|Haar vader is buschauffeur.|أبوها سائق حافلة.
+raam|Doe het raam dicht, het is koud.|أغلق النافذة، الجو بارد.
+water|Het water is te heet.|الماء ساخن أكثر من اللازم.
+vandaag|Ik heb vandaag een afspraak.|عندي موعد اليوم.
+adres|Schrijf hier uw nieuwe adres.|اكتب هنا عنوانك الجديد.
+buik|De baby slaapt op zijn buik.|ينام الرضيع على بطنه.
+halte|De bus stopt niet bij deze halte.|لا تقف الحافلة عند هذا الموقف.
+school|Mijn kinderen gaan met de fiets naar school.|يذهب أولادي إلى المدرسة بالدراجة.
+willen|Wij willen graag betalen.|نريد أن ندفع من فضلك.
+nee|Nee, ik heb geen tijd.|لا، ليس عندي وقت.
+zes|Mijn dochter is zes jaar.|عمر ابنتي ست سنوات.
+broer|Mijn broer werkt in de haven.|أخي يعمل في الميناء.
+sleutel|De sleutel ligt op tafel.|المفتاح على الطاولة.
+appel|Deze appel is groen.|هذه التفاحة خضراء.
+morgen|Tot morgen, ik ga nu naar huis.|إلى الغد، أنا ذاهب إلى البيت الآن.
+paspoort|Mijn paspoort is verlopen.|انتهت مدة جواز سفري.
+koorts|Met koorts moet je in bed blijven.|مع الحُمّى يجب أن تبقى في السرير.
+kaartje|Een kaartje kost drie euro.|ثمن التذكرة ثلاثة يورو.
+les|Na de les ga ik naar huis.|بعد الدرس أذهب إلى البيت.
+kunnen|Wij kunnen vandaag niet komen.|لا نستطيع أن نأتي اليوم.
+sorry|Sorry, ik spreek geen Turks.|آسف، لا أتكلّم التركية.
+zeven|De winkel is zeven dagen open.|المحل مفتوح سبعة أيام.
+zus|Zijn zus studeert in Leiden.|أخته تدرس في لايدن.
+tafel|Wij zitten aan tafel.|نحن جالسون إلى الطاولة.
+vlees|Zij eet geen vlees.|هي لا تأكل اللحم.
+gisteren|Ik heb gisteren hard gewerkt.|عملت بجدّ أمس.
+verblijfsvergunning|Zonder verblijfsvergunning mag je hier niet werken.|بدون تصريح إقامة لا يُسمح لك بالعمل هنا.
+apotheek|De apotheek is naast het ziekenhuis.|الصيدلية بجانب المستشفى.
+links|De keuken is links van de deur.|المطبخ على يسار الباب.
+taal|Arabisch is mijn eerste taal.|العربية لغتي الأولى.
+moeten|Wij moeten nu naar huis.|يجب أن نذهب إلى البيت الآن.
+mijn naam is|Goedemiddag, mijn naam is Omar.|نهارك سعيد، اسمي عمر.
+acht|De bus komt over acht minuten.|تأتي الحافلة بعد ثماني دقائق.
+zoon|Hun zoon zit op voetbal.|ابنهم يلعب في نادي كرة القدم.
+stoel|Deze stoel is vrij.|هذا الكرسي فارغ.
+rijst|Ik kook rijst met groente.|أطبخ الأرز مع الخضار.
+afspraak|Ik wil graag een afspraak maken.|أودّ أن أحدّد موعداً.
+DigiD|Voor deze website heb je een DigiD nodig.|لهذا الموقع تحتاج إلى الهوية الرقمية.
+medicijn|Dit medicijn is voor mijn moeder.|هذا الدواء لأمي.
+rechts|Sla bij de kerk rechts af.|انعطف يميناً عند الكنيسة.
+leren|Wij leren samen Nederlands.|نتعلّم الهولندية معاً.
+wonen|Mijn ouders wonen in Turkije.|يسكن والداي في تركيا.
+hoe gaat het?|Hoi Sara, hoe gaat het?|أهلاً سارة، كيف حالك؟
+negen|De les duurt tot negen uur.|يستمر الدرس حتى الساعة التاسعة.
+dochter|Haar dochter leert snel.|ابنتها تتعلّم بسرعة.
+bed|Het kind ligt al in bed.|الطفل في السرير الآن.
+kassa|Er staat een rij bij de kassa.|يوجد طابور عند صندوق الدفع.
+uur|Ik wacht al een uur.|أنتظر منذ ساعة.
+belasting|Iedereen in Nederland betaalt belasting.|كل الناس في هولندا يدفعون الضريبة.
+recept|U krijgt dit alleen met een recept.|تحصل على هذا بوصفة طبية فقط.
+rechtdoor|Bij het kruispunt gaat u rechtdoor.|عند التقاطع تتابع إلى الأمام مباشرةً.
+cursus|De cursus duurt drie maanden.|مدة الدورة ثلاثة أشهر.
+eten|Wat gaan we vanavond eten?|ماذا سنأكل هذا المساء؟
+goedemiddag|Goedemiddag, kan ik u helpen?|نهارك سعيد، هل أستطيع مساعدتك؟
+tien|Ik heb tien euro bij me.|معي عشرة يورو.
+familie|Mijn familie woont in Homs.|عائلتي تسكن في حمص.
+huur|Wij betalen te veel huur.|ندفع إيجاراً مرتفعاً أكثر من اللازم.
+tas|Mijn telefoon zit in mijn tas.|هاتفي في حقيبتي.
+laat|Het is al laat, ik ga slapen.|الوقت متأخر، سأذهب إلى النوم.
+toeslag|Met een laag loon krijg je soms een toeslag.|مع الراتب المنخفض تحصل أحياناً على إعانة مالية.
+tandarts|De tandarts kijkt naar mijn tanden.|طبيب الأسنان ينظر إلى أسناني.
+weg|Deze weg gaat naar het dorp.|هذا الطريق يؤدّي إلى القرية.
+salaris|Ik krijg mijn salaris op de 25e.|أستلم راتبي في يوم 25.
+drinken|De kinderen drinken melk.|الأولاد يشربون الحليب.
+goedenavond|Goedenavond, wij hebben een tafel gereserveerd.|مساء الخير، حجزنا طاولة.
+twintig|Het is twintig minuten lopen.|المسافة عشرون دقيقة مشياً.
+baby|De baby drinkt melk.|الرضيع يشرب الحليب.
+verwarming|Zet de verwarming aan, het is koud.|شغّل التدفئة، الجو بارد.
+duur|Vlees is duur in Nederland.|اللحم غالٍ في هولندا.
+vroeg|De bakker begint heel vroeg.|يبدأ الخبّاز عمله باكراً جداً.
+rekening|Mag ik de rekening, alstublieft?|هل يمكنني أن أحصل على الفاتورة من فضلك؟
+ziekenhuis|Mijn oma ligt in het ziekenhuis.|جدّتي في المستشفى.
+auto|Hij wast zijn auto op zaterdag.|يغسل سيارته يوم السبت.
+contract|Ik heb een contract voor een jaar.|عندي عقد لمدة سنة.
+praten|Wij praten thuis Arabisch.|نتكلّم العربية في البيت.
+doei|Ik moet gaan, doei!|يجب أن أذهب، باي!
+honderd|Een euro is honderd cent.|اليورو مئة سنت.
+buurman|Onze buurman heeft een hond.|جارنا عنده كلب.
+badkamer|De handdoek hangt in de badkamer.|المنشفة معلّقة في الحمّام.
+goedkoop|Op de markt is fruit goedkoop.|الفاكهة رخيصة في السوق.
+maandag|De winkel is op maandag gesloten.|المحل مغلق يوم الاثنين.
+loket|Bij het loket kunt u een kaartje kopen.|عند الشبّاك يمكنك شراء تذكرة.
+beter|Met de auto is het beter.|بالسيارة أفضل.
+OV-chipkaart|Er staat geen geld op mijn OV-chipkaart.|لا يوجد رصيد في بطاقة المواصلات.
+vrij|Morgen ben ik de hele dag vrij.|غداً عندي عطلة طوال اليوم.
+begrijpen|Ik kan u niet goed begrijpen.|لا أستطيع أن أفهمك جيداً.
+weer|Het weer is vandaag slecht.|الطقس سيئ اليوم.
+kleur|Deze kleur vind ik mooi.|هذا اللون يعجبني.
+jas|Mijn jas hangt in de gang.|معطفي معلّق في الممر.
+ontbijt|Bij het ontbijt drink ik thee.|أشرب الشاي مع الفطور.
+hoe laat?|Hoe laat komt de bus?|في أي ساعة تأتي الحافلة؟
+zon|Ik zit graag in de zon.|أحبّ أن أجلس في الشمس.
+rood|Een tomaat is rood.|الطماطم حمراء.
+broek|Mijn broek is te lang.|بنطالي طويل أكثر من اللازم.
+lunch|Na de lunch werk ik verder.|بعد وجبة الظهر أتابع العمل.
+half|Ik kom om half zes thuis.|أصل إلى البيت الساعة الخامسة والنصف.
+regen|Door de regen ben ik nat.|أنا مبلّل بسبب المطر.
+groen|Het gras is groen.|العشب أخضر.
+shirt|Hij draagt een wit shirt.|يلبس قميصاً أبيض.
+avondeten|Wij maken samen het avondeten.|نحضّر العشاء معاً.
+kwart over|De film begint om kwart over acht.|يبدأ الفيلم الساعة الثامنة والربع.
+koud|Mijn handen zijn koud.|يداي باردتان.
+blauw|De zee is blauw.|البحر أزرق.
+schoen|Er zit een steen in mijn schoen.|في حذائي حجر.
+honger|De kinderen hebben altijd honger.|الأولاد جائعون دائماً.
+kwart voor|Mijn trein gaat om kwart voor zeven.|قطاري ينطلق الساعة السابعة إلا ربعاً.
+warm|De soep is nog warm.|الحساء ما زال دافئاً.
+geel|Een banaan is geel.|الموزة صفراء.
+trui|Het is koud, ik trek een trui aan.|الجو بارد، سألبس كنزة.
+lekker|Jouw eten is altijd lekker.|طعامك لذيذ دائماً.
+kwartier|De bus komt over een kwartier.|تأتي الحافلة بعد ربع ساعة.
+wind|Fietsen met veel wind is zwaar.|ركوب الدراجة مع ريح قوية متعب.
+wit|Sneeuw is wit.|الثلج أبيض.
+jurk|Mijn dochter wil een nieuwe jurk.|ابنتي تريد فستاناً جديداً.
+kip|Vandaag eten we kip met rijst.|نأكل اليوم الدجاج مع الأرز.
+minuut|De pauze is over een minuut voorbij.|تنتهي الاستراحة بعد دقيقة.
+regenen|Morgen gaat het weer regenen.|ستمطر غداً من جديد.
+zwart|Ik drink mijn koffie zwart.|أشرب قهوتي سوداء، بلا حليب.
+sok|Waar is mijn andere sok?|أين فردة جوربي الأخرى؟
+groente|Op de markt koop ik verse groente.|أشتري خضاراً طازجة من السوق.
+ochtend|Elke ochtend loop ik naar het werk.|كل صباح أمشي إلى العمل.
+paraplu|Het regent, waar is mijn paraplu?|إنها تمطر، أين مظلّتي؟
+oranje|Een sinaasappel is oranje.|لون البرتقالة برتقالي.
+muts|Zij draagt een warme muts.|تلبس قبّعة صوفية دافئة.
+fruit|Kinderen krijgen op school fruit.|يحصل الأولاد على الفاكهة في المدرسة.
+middag|Vanaf twaalf uur is het middag.|من الساعة الثانية عشرة يبدأ وقت بعد الظهر.
+sneeuw|De kinderen spelen in de sneeuw.|يلعب الأولاد في الثلج.
+bruin|Mijn schoenen zijn bruin.|حذائي بنّي.
+maat|Deze schoenen zijn mijn maat niet.|هذا الحذاء ليس مقاسي.
+ei|Wilt u een ei bij het ontbijt?|هل تريد بيضة مع الفطور؟
+avond|Elke avond bel ik mijn moeder.|أتصل بأمي كل مساء.
+winter|Deze winter was niet koud.|لم يكن هذا الشتاء بارداً.
+grijs|Mijn opa heeft grijs haar.|شعر جدّي رمادي.
+passen|Deze schoenen passen mij niet.|هذا الحذاء لا يناسبني.
+suiker|Ik drink thee met suiker.|أشرب الشاي مع السكّر.
+nacht|Hij werkt in de nacht.|يعمل في الليل.
+zomer|Deze zomer gaan we naar zee.|نذهب إلى البحر هذا الصيف.
+roze|Zij heeft een roze tas.|عندها حقيبة زهرية.
+kleren|De kleren zijn nog nat.|الملابس ما زالت مبلّلة.
+zout|Mag ik het zout even?|هل تعطيني الملح لحظة؟
+op tijd|De trein is vandaag op tijd.|القطار اليوم في الوقت المحدّد.
+weerbericht|Volgens het weerbericht gaat het sneeuwen.|حسب النشرة الجوية سيسقط الثلج.
+donker|Fiets met licht als het donker is.|اركب الدراجة مع الضوء عندما يكون الجو مظلماً.
+aantrekken|Je moet je schoenen aantrekken.|يجب أن تلبس حذاءك.
+koken|Vandaag gaat mijn man koken.|زوجي سيطبخ اليوم.
+agenda|Ik kijk even in mijn agenda.|أنظر لحظة في مفكّرتي.
+telefoon|Waar ligt mijn telefoon?|أين هاتفي؟
+wie|Wie woont hier?|مَن يسكن هنا؟
+graag|Ja, graag!|نعم، بكل سرور!
+dinsdag|Na maandag komt dinsdag.|بعد الاثنين يأتي الثلاثاء.
+was|Het eten was lekker.|كان الطعام لذيذاً.
+bellen|Ik ga de huisarts bellen.|سأتصل بطبيب العائلة.
+wat|Wat eet je graag?|ماذا تحب أن تأكل؟
+mag ik|Mag ik hier zitten?|هل يمكنني أن أجلس هنا؟
+woensdag|Op woensdag zijn de kinderen vroeg vrij.|يوم الأربعاء ينتهي دوام الأولاد باكراً.
+waren|De winkels waren gisteren dicht.|كانت المحلات مغلقة أمس.
+bericht|Heb je mijn bericht gelezen?|هل قرأت رسالتي؟
+waar|Waar is de wc?|أين الحمّام؟
+herhalen|Wilt u de vraag herhalen?|هل تكرّر السؤال من فضلك؟
+donderdag|Donderdag heb ik een examen.|عندي امتحان يوم الخميس.
+had|Zij had vroeger een hond.|كان عندها كلب في الماضي.
+sturen|Ik zal u een e-mail sturen.|سأرسل لك بريداً إلكترونياً.
+wanneer|Wanneer ben je jarig?|متى عيد ميلادك؟
+langzaam|De bus rijdt heel langzaam.|تسير الحافلة ببطء شديد.
+vrijdag|Op vrijdag stop ik vroeg met werken.|يوم الجمعة أنهي العمل باكراً.
+ging|Zij ging met de trein.|ذهبت بالقطار.
+nummer|Mijn nummer is nul zes…|رقمي هو صفر ستة…
+waarom|Waarom leer je Nederlands?|لماذا تتعلّم الهولندية؟
+even|Mag ik even iets vragen?|هل يمكنني أن أسأل شيئاً للحظة؟
+zaterdag|Zaterdag is er een feest.|يوم السبت توجد حفلة.
+kwam|Gisteren kwam mijn broer.|جاء أخي أمس.
+antwoord|Ik weet het antwoord niet.|لا أعرف الجواب.
+hoe|Hoe kom ik bij het station?|كيف أصل إلى المحطة؟
+geen probleem|Je bent iets te laat, maar geen probleem.|تأخّرت قليلاً، لكن لا مشكلة.
+zondag|Zondag blijf ik thuis.|يوم الأحد أبقى في البيت.
+zag|Gisteren zag ik een mooie film.|رأيت أمس فيلماً جميلاً.
+opnemen|Kun jij de telefoon even opnemen?|هل يمكنك أن تردّ على الهاتف؟
+hoeveel|Hoeveel kinderen heeft u?|كم طفلاً عندك؟
+graag gedaan|Bedankt! — Graag gedaan.|شكراً! — عفواً.
+weekend|In het weekend slaap ik lang.|في عطلة نهاية الأسبوع أنام طويلاً.
+zei|Hij zei niets.|لم يقل شيئاً.
+e-mail|Ik krijg elke dag veel e-mail.|يصلني بريد إلكتروني كثير كل يوم.
+welke|Welke dag is het vandaag?|أيّ يوم اليوم؟
+tot ziens|Bedankt voor uw hulp en tot ziens.|شكراً على مساعدتك، وإلى اللقاء.
+januari|Het jaar begint in januari.|تبدأ السنة في يناير.
+deed|Hij deed de deur open.|فتح الباب.
+app|Met deze app leer ik Nederlands.|بهذا التطبيق أتعلّم الهولندية.
+hoe lang|Hoe lang woon je al hier?|منذ كم من الوقت تسكن هنا؟
+excuseer|Excuseer, mag ik er even langs?|عفواً، هل يمكنني المرور؟
+april|In april bloeien de tulpen.|في أبريل يزهر التوليب.
+kocht|Gisteren kocht ik nieuwe schoenen.|اشتريت أمس حذاءً جديداً.
+voicemail|Spreek een bericht in op de voicemail.|اترك رسالة في البريد الصوتي.
+hoe oud|Hoe oud ben jij?|كم عمرك؟
+meneer|Kan ik u helpen, meneer?|هل أستطيع مساعدتك يا سيّدي؟
+juli|In juli is de school dicht.|في يوليو تكون المدرسة مغلقة.
+at|Hij at gisteren bij ons.|أكل عندنا أمس.
+verkeerd verbonden|Met wie spreek ik? O, dan ben ik verkeerd verbonden.|مع مَن أتكلّم؟ آه، إذن اتصلت برقم خطأ.
+van wie|Van wie is deze fiets?|لِمَن هذه الدراجة؟
+mevrouw|Goedemorgen, mevrouw De Jong.|صباح الخير يا سيّدة دي يونغ.
+december|In december vieren veel mensen Kerst.|في ديسمبر يحتفل كثير من الناس بعيد الميلاد.
+werkte|Mijn vader werkte in een fabriek.|كان أبي يعمل في مصنع.
+bereikbaar|De dokter is nu niet bereikbaar.|لا يمكن الاتصال بالطبيب الآن.
+waarvoor|Waarvoor gebruik je dit?|لأي غرض تستعمل هذا؟
+beurt|Nu is het mijn beurt.|الآن جاء دوري.
+datum|Schrijf hier de datum.|اكتب التاريخ هنا.
+woonde|Zij woonde bij haar ouders.|كانت تسكن عند والديها.`.split('\n').map(x=>{const p=x.split('|');return [p[0],[p[1],p[2]]]}));
+
+/* ---------- Wrong options that could be true ----------
+   Same kind of word first (noun, verb, past tense, number, colour, month, question word, polite phrase, adjective, time or place),
+   then the same topic, words the learner has met, and a similar length. TWIN: words so close in meaning that both would be right. */
+const CLASS=(()=>{const o={},put=(c,l)=>l.split('|').forEach(k=>{o[k]=c});
+  put('verb','zijn|hebben|gaan|komen|willen|kunnen|moeten|wonen|eten|drinken|praten|begrijpen|werken|leren|regenen|passen|aantrekken|koken|bellen|sturen|opnemen|herhalen');
+  put('adj','duur|goedkoop|ziek|beter|vrij|koud|warm|lekker|donker|bereikbaar|langzaam|laat|vroeg');
+  put('when','vandaag|morgen|gisteren|links|rechts|rechtdoor|op tijd|half|kwart over|kwart voor|even');
+  put('month','januari|april|juli|december');put('ask','hoe laat?');put('say','verkeerd verbonden');return o})();
+const kindOf=w=>CLASS[w.id]||(w.a?'noun':{num:'num',verl:'past',vraag:'ask',kleur:'col'}[w.th]||'say');
+const TWIN='doei,tot ziens|sorry,excuseer,graag gedaan|alstublieft,graag|man,meneer|vrouw,mevrouw|brief,bericht,e-mail|hoe laat?,hoe lang|wat,welke|kind,baby|kaartje,OV-chipkaart|dank u wel,graag gedaan|loket,kassa|huisarts,ziekenhuis|kwartier,uur'.split('|').map(x=>x.split(','));
+const twins=(a,b)=>a.ar===b.ar||TWIN.some(t=>t.includes(a.id)&&t.includes(b.id));
+/* show: 'nl' or 'ar', the language of the options. met1: ids seen in this lesson. from: only these words */
+function near(w,n,show,met1,from){
+  const k=kindOf(w),txt=x=>show==='ar'?x.ar.replace(/ \(.*$/,''):x.nl,len=txt(w).length,al=/^ال/.test(w.ar),seen=x=>!!st.w[x.id]||!!(met1&&met1.has(x.id));
+  const l=(from||W).filter(x=>x.id!==w.id&&!twins(x,w)).map(x=>({x,s:(kindOf(x)===k?9:0)+(x.th===w.th?5:0)+(seen(x)?4:0)+(show==='ar'?/^ال/.test(x.ar)===al:x.a===w.a?1.5:0)-Math.min(4,Math.abs(txt(x).length-len)*.5)+Math.random()*2.5})).sort((a,b)=>b.s-a.s).map(o=>o.x);
+  const out=[];l.forEach(x=>{if(out.length<n&&!out.some(y=>twins(x,y)))out.push(x)});
+  /* a word that is the only known one among strangers gives itself away: put one more known word next to it */
+  if(show==='nl'&&seen(w)&&!out.some(seen)){const m=l.filter(seen).sort((a,b)=>(kindOf(b)===k)-(kindOf(a)===k)||Math.abs(a.nl.length-w.nl.length)-Math.abs(b.nl.length-w.nl.length))[0];if(m)out[out.length-1]=m}
+  return out}
+
+/* Typed answers are compared without capitals, accents, hyphens, the article and end marks */
+const normNl=s=>flat(String(s||'').trim()).replace(/^(de|het)\s+/,'').replace(/[?!.…-]/g,'').replace(/\s+/g,' ').trim();
+/* Hints for a typed word, never the word itself: 1 the number of letters, 2 the first letter, 3 (long words) the last letter */
+const hintMax=s=>s.replace(/[^A-Za-zÀ-ÿ]/g,'').length>=6?3:2;
+const letW=n=>n===2?'حرفان':n<=10?n+' حروف':n+' حرفاً';
+function hintText(s,h){const c=[...s.replace(/\?$/,'')],L=x=>/[A-Za-zÀ-ÿ]/.test(x),n=c.filter(L).length,a=c.findIndex(L),z=c.length-1-[...c].reverse().findIndex(L);
+  return `<span class="hp" lang="nl" dir="ltr" aria-hidden="true">${c.map((x,i)=>!L(x)?(x===' '?'&nbsp;&nbsp;':esc(x)):(h>=2&&i===a)||(h>=3&&i===z)?esc(x):'_').join(' ')}</span><span>${letW(n)}${h>=2?`، وأولها ${nlS(c[a],'nlw')}`:''}${h>=3?`، وآخرها ${nlS(c[z],'nlw')}`:''}.</span>`}
+const hintBtn=`<button class="tbtn" id="hint" type="button">${ic('bulb')}تلميح</button>`;
+/* h = hints used so far. Typed: text in #hs. Choice: one wrong option less for each hint, two options always stay. */
+function putHint(answer,typed,h){
+  if(typed){$('hs').innerHTML=h?hintText(answer.t,h):'';if(h>=hintMax(answer.t)){$('hint').disabled=true}return}
+  const bad=[...app.querySelectorAll('.opt')].filter(b=>b.dataset.k!==answer.k);bad.slice(0,h).forEach(b=>{b.disabled=true;b.hidden=true});
+  if(h>=bad.length-1)$('hint').disabled=true}
+
+/* Why an answer is wrong, in one or two short sentences */
+function whyNot(w,t,picked){
+  if(t==='art')return `${nlS(w.nl,'nlw')} من كلمات ${nlS(w.a)}. ${/je$/.test(w.nl)?'كل كلمة تنتهي بـ '+nlS('-je')+' تأخذ '+nlS('het')+'.':'لا توجد هنا قاعدة، فاحفظها مع أداتها: '+nlS(full(w),'nlw')+'.'}`;
+  if(t==='type'){const v=normNl(picked),a=normNl(w.nl),o=W.find(x=>x.id!==w.id&&normNl(x.nl)===v);
+    if(o)return `كتبت ${nlS(o.nl,'nlw')}، وهي تعني «${esc(o.ar)}».`;
+    const pre=`كتبت ${nlS(picked,'nlw')}. `;let d=0;while(d<v.length&&v[d]===a[d])d++;
+    if(d===v.length)return pre+'البداية صحيحة، لكن الكلمة لم تكتمل.';
+    if([...v].sort().join('')===[...a].sort().join(''))return pre+'الحروف صحيحة، لكن ترتيبها مختلف.';
+    if(d>=2||(d&&Math.abs(v.length-a.length)<2))return pre+`البداية صحيحة، ويبدأ الخطأ بعد ${nlS(w.nl.slice(0,d),'nlw')}.`;
+    return pre+'قارنها بالكلمة الصحيحة حرفاً حرفاً، واسمعها مرة أخرى.'}
+  const o=hasK(byId,picked)?byId[picked]:null;if(!o)return '';
+  if(t==='mean')return `«${esc(o.ar)}» بالهولندية: ${nlS(full(o),'nlw')}.`;
+  if(t==='gap')return `${nlS(full(o),'nlw')} تعني «${esc(o.ar)}»، والجملة تحتاج إلى «${esc(w.ar)}».`;
+  return `${nlS(full(o),'nlw')} تعني «${esc(o.ar)}».`}
+
+/* A second sentence for every word (EX2): the word is asked in a sentence the learner has not read in the lesson */
+const ex2=w=>EX2[w.id]||[w.ex,w.exAr];
+const gapOf=w=>{const e=ex2(w);return clozeOf(w,e[0])||clozeOf(w)};
+
+/* ---------- Lesson ----------
+   One row of steps. A new word: guess (not counted) → card with meaning, sentence and sound → something else → two or three recalls,
+   each in another way and further apart. Due words are mixed in between. A word answered wrong comes back a few steps later. */
+const NEWCAP=n=>n<=2?12:n<=3?10:8;
+const typeFor=(w,last)=>{const b=box(w.id),long=w.nl.length>12,v=voiceOK();
+  const l=b===0?['rev','gap',v?'listen':'mean']:b===1?[long?'gap':'type',long?'rev':'type','gap',v?'listen':'rev']:[long?'gap':'type','type','gap',v?'listen':'type',...(w.a?['art','art']:[])];
+  const c=l.filter(t=>t!==last&&(t!=='gap'||gapOf(w)));return c.length?c[Math.floor(Math.random()*c.length)]:'rev'};
+function planLesson(fresh,reviews){
+  const v=voiceOK(),far=fresh.length>3,steps=[],lastAt={},rec=[];
+  const third=w=>gapOf(w)?'gap':'mean';
+  const recalls=(w,n)=>far?(n%2?[v?'listen':'mean','rev']:['rev',third(w)]):['rev',v?'listen':'mean',third(w)];
+  const intros=fresh.map((w,n)=>({w,ts:recalls(w,n)}));let rev=reviews.slice(),lastT='';
+  /* nothing due: a few words from before keep the new ones apart */
+  if(fresh.length&&rev.length<2){const in1=new Set([...fresh,...rev].map(w=>w.id));rev=rev.concat(shuffle(weakFirst(W.filter(w=>st.w[w.id]&&!in1.has(w.id))).slice(0,6)).slice(0,2-rev.length))}
+  const add=(w,t,f)=>{steps.push(f?{w,t,fresh:1}:{w,t});lastAt[w.id]=steps.length-1;lastT=t};
+  const addRev=()=>{const w=rev.shift();add(w,typeFor(w,lastT))};
+  if(rev.length>2)addRev();
+  let sinceNew=0;
+  while(intros.length||rec.length||rev.length){
+    const at=steps.length,gone=r=>at-lastAt[r.w.id]-1,need=r=>[2,3,4][r.n]||4;
+    const r=rec.filter(x=>gone(x)>=need(x)).sort((a,b)=>gone(b)-gone(a))[0];
+    if(r){add(r.w,r.ts[r.n],1);r.n++;if(r.n>=r.ts.length)rec.splice(rec.indexOf(r),1);sinceNew++;continue}
+    if(intros.length&&(sinceNew||!rev.length)&&rec.length<3){const x=intros.shift();add(x.w,'guess',1);add(x.w,'show',1);rec.push({w:x.w,ts:x.ts,n:0});sinceNew=0;continue}
+    if(rev.length){addRev();sinceNew++;continue}
+    if(intros.length){sinceNew++;if(rec.length<3)continue}
+    const f=rec.slice().sort((a,b)=>gone(b)-gone(a))[0];if(!f)continue;
+    /* one word left with two questions: another word of today in between */
+    const o=gone(f)<1&&fresh.filter(w=>w!==f.w).sort((a,b)=>lastAt[a.id]-lastAt[b.id])[0];if(o){add(o,'mean',1);continue}
+    add(f.w,f.ts[f.n],1);f.n++;if(f.n>=f.ts.length)rec.splice(rec.indexOf(f),1);sinceNew++;
+  }
+  return steps}
 function lesson(fresh,reviews,extra,run){
-  if(!run)reviews=shuffle(reviews).slice(0,12);
-  let i=run?run.i:0;const id=run?run.id:newId(),d=today(),ids=l=>l.map(w=>w.id);
-  const keep=first=>keepRun('run',{id,d,x:extra?1:0,f:ids(fresh),v:ids(reviews),i},first);
-  if(!run)keep(1);
-  const intro=()=>{
-    rerender=intro;
-    if(i>=fresh.length)return quiz(fresh,reviews,extra,null,id);
-    keep();
-    const w=fresh[i],th=themeOf(w.th),firstDH=!!w.a&&!ui.dh;
-    app.innerHTML=sheet({t:'كلمة جديدة',r:`${i+1} من ${fresh.length}`,p:Math.round(i/fresh.length*100),pl:'التقدّم في الكلمات الجديدة'},
-      `<p class="th">${thIc(th.id)}${th.n}</p>
-      ${wordBig(w)}
-      ${st.set.pron?`<div class="pron">اللفظ تقريباً: ${esc(w.p)}</div>`:''}
-      <div class="tools"><button class="tbtn" id="sw">${SPK}اسمع</button><button class="tbtn" id="slow">${SLOW}ببطء</button></div>`,
-      `<div class="mean">${esc(w.ar)}</div>
-      <div class="ex one"><div class="nl" lang="nl" dir="ltr">${mark(w.ex,w.nl)}</div><div class="ar">${esc(w.exAr)}</div><button class="tbtn" id="se" aria-label="اسمع الجملة">${SPK}</button></div>
-      ${w.a?dhWhy(w,firstDH):''}
-      ${started()<4&&i===0?'<p class="note" style="margin-top:16px">استمع إلى الكلمة وردّدها بصوت عالٍ. بعد الكلمات الجديدة يأتي اختبار قصير.</p>':''}
-      ${act(`<button class="btn" id="nx">${i+1<fresh.length?'الكلمة التالية':'اختبرني الآن'}</button>${i>0?'<button class="btn ghost" id="pv">السابقة</button>':''}`)}`);
-    if(firstDH)uiSet('dh',1);
-    $('sw').onclick=()=>say(full(w));$('slow').onclick=()=>say(full(w),1);$('se').onclick=()=>say(w.ex);
-    $('nx').onclick=()=>{i++;intro();window.scrollTo(0,0)};$('q').onclick=()=>go(home);
-    if($('pv'))$('pv').onclick=()=>{i--;intro();window.scrollTo(0,0)};
-    if(st.set.auto)setTimeout(()=>say(full(w)),200);
-  };
-  intro.run='lesson';go(intro);
-}
-function quiz(fresh,reviews,extra,run,id){
-  /* one question per word; the type gets harder as the word gets stronger */
-  const items=run?run.q:shuffle([...fresh.map(w=>({w,fresh:1})),...reviews.map(w=>({w}))]);
-  let i=run?run.i:0,ok=0,total=0;const again=new Set(),got={},s0=run?run.s0:started();
-  if(run){id=run.id;run.g.forEach((g,n)=>{got[n]=g;total++;if(g.right)ok++;if(g.re)again.add(items[n].w.id)})}
-  const d=today(),keep=()=>keepRun('run',{id,d,x:extra?1:0,f:fresh.map(w=>w.id),v:reviews.map(w=>w.id),s0,i,
-    q:items.map(q=>({w:q.w.id,f:q.fresh?1:0,t:q.t||'',o:q.opts&&q.t!=='art'?q.opts.map(o=>o.id):[]})),g:Object.keys(got).map(n=>({r:got[n].right?1:0,p:got[n].picked||'',e:got[n].re?1:0}))});
+  if(!run)reviews=shuffle(reviews).slice(0,fresh.length?NEWCAP(fresh.length):16);
+  const items=run?run.q:planLesson(fresh,reviews),d=today(),id=run?run.id:newId();
+  let i=run?run.i:0,ok=0,total=0,helped=0;const again=new Set(),got={},s0=run?run.s0:started();
+  const quizT=t=>t!=='guess'&&t!=='show';
+  if(run)run.g.forEach((g,n)=>{got[n]=g;if(!quizT(items[n].t))return;total++;if(g.right)ok++;if(g.right&&items[n].h)helped++;if(g.re)again.add(items[n].w.id)});
+  const keep=first=>keepRun('run',{id,d,x:extra?1:0,f:fresh.map(w=>w.id),v:reviews.map(w=>w.id),s0,i,
+    q:items.map(q=>({w:q.w.id,f:q.fresh?1:0,t:q.t,h:q.h||0,o:q.opts&&q.t!=='art'?q.opts.map(o=>o.id):[]})),g:Object.keys(got).map(n=>({r:got[n].right?1:0,p:got[n].picked||'',e:got[n].re?1:0}))},first);
   /* how often each word was practised when this lesson started: more than that = answered in another tab meanwhile */
   const seenOf=w=>(st.w[w.id]||{}).seen||0,base={};items.forEach(q=>{base[q.w.id]=seenOf(q.w)});
-  const pool=w=>shuffle(W.filter(x=>x.id!==w.id&&(x.th===w.th||Math.random()<.15))).slice(0,3);
-  const typeFor=it=>{const b=box(it.w.id);if(it.fresh||b===0)return 'mean';if(b===1)return Math.random()<.5?'rev':'listen';
-    if(it.w.a&&Math.random()<.35)return 'art';return Math.random()<.5?'type':'listen'};
+  const typed=t=>t==='type';
+  const optsFor=it=>{const m=new Set(items.slice(0,i).map(q=>q.w.id));
+    return it.t==='art'?['de','het']:it.t==='show'||typed(it.t)?null:shuffle([it.w,...near(it.w,it.t==='guess'?2:3,it.t==='guess'||it.t==='mean'?'ar':'nl',m)])};
+  const next=()=>{i++;render();window.scrollTo(0,0)};
+  const bar=()=>({r:`${i+1} من ${items.length}`,p:Math.round(i/items.length*100),pl:'التقدّم في الدرس'});
+  const wordTools=`<div class="tools"><button class="tbtn" id="sw">${SPK}اسمع</button><button class="tbtn" id="slow">${SLOW}ببطء</button></div>`;
+  const wire=w=>{if($('sw'))$('sw').onclick=()=>say(full(w));if($('slow'))$('slow').onclick=()=>say(full(w),1);
+    $('q').onclick=()=>{go(home);if(total)toast('تقدّمك محفوظ. يمكنك المتابعة لاحقاً.')}};
+
+  /* 1. Guess: the word in its sentence, with the other words explained. Not counted. */
+  const guess=it=>{const w=it.w,own=new Set(w.nl.toLowerCase().replace(/\?/g,'').split(' ')),th=themeOf(w.th);
+    const helpW=newIn(w).filter(([t,a])=>a&&!own.has(flat(t))&&FORM[t]!==w.id).slice(0,4);
+    app.innerHTML=sheet({t:'كلمة جديدة: خمّن أولاً',...bar()},
+      `<p class="th">${thIc(th.id)}${th.n}</p>${wordBig(w)}${st.set.pron?`<div class="pron">اللفظ تقريباً: ${esc(w.p)}</div>`:''}${wordTools}
+      <div class="gs" lang="nl" dir="ltr">${mark(w.ex,w.nl)}</div><p class="q">ما معناها في رأيك؟</p>`,
+      `<div class="opts">${it.opts.map((o,n)=>optBtn(o.id,esc(o.ar),n)).join('')}</div>
+      <div class="row"><button class="tbtn" id="skip" type="button">لا أعرف، اشرحها لي</button></div>
+      ${helpW.length?`<p class="note gh2">من كلمات الجملة: ${helpW.map(x=>nlS(x[0],'nlw')+' '+esc(x[1])).join('، ')}.</p>`:''}
+      ${started()<6?'<p class="note">التخمين لا يُحسب. المحاولة قبل الشرح تساعدك على التذكّر.</p>':''}`);
+    wire(w);
+    const pick=k=>{got[i]={right:k===w.id,picked:k};next()};
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b.dataset.k));$('skip').onclick=()=>pick('');
+    if(st.set.auto)setTimeout(()=>say(full(w)),250)};
+
+  /* 2. The card: meaning, sentence, sound */
+  const card=it=>{const w=it.w,th=themeOf(w.th),firstDH=!!w.a&&!ui.dh,g=items[i-1]&&items[i-1].t==='guess'?got[i-1]:null,o=g&&g.picked&&hasK(byId,g.picked)?byId[g.picked]:null;
+    app.innerHTML=sheet({t:'كلمة جديدة',...bar()},
+      `<p class="th">${thIc(th.id)}${th.n}</p>${wordBig(w)}${st.set.pron?`<div class="pron">اللفظ تقريباً: ${esc(w.p)}</div>`:''}${wordTools}`,
+      `<div class="mean">${esc(w.ar)}</div>
+      ${o?`<p class="gr ${g.right?'ok':''}">${g.right?ic('check')+'<span>تخمينك صحيح.</span>':`<span>خمّنت «${esc(o.ar)}»، وهي بالهولندية ${nlS(full(o),'nlw')}.</span>`}</p>`:''}
+      <div class="ex one"><div class="nl" lang="nl" dir="ltr">${mark(w.ex,w.nl)}</div><div class="ar">${esc(w.exAr)}</div><button class="tbtn" id="se" aria-label="اسمع الجملة">${SPK}</button></div>
+      ${w.a?dhWhy(w,firstDH):''}
+      ${started()<4?'<p class="note" style="margin-top:16px">ردّد الكلمة بصوت عالٍ. سنسألك عنها لاحقاً في هذا الدرس، بعد شيء آخر.</p>':''}
+      ${act('<button class="btn" id="nx">متابعة</button>')}`);
+    if(firstDH)uiSet('dh',1);wire(w);$('se').onclick=()=>say(w.ex);
+    $('nx').onclick=()=>{got[i]={right:true,picked:''};next()};
+    if(st.set.auto)setTimeout(()=>say(full(w)),200)};
+
+  /* 3. Recall */
   const render=()=>{
     rerender=render;stopSay();
     if(i>=items.length)return done();
-    const it=items[i],w=it.w,t=it.t||(it.t=typeFor(it));
-    if(!it.opts)it.opts=t==='art'?['de','het']:shuffle([w,...pool(w)]);
+    const it=items[i],w=it.w,t=it.t;if(!it.opts)it.opts=optsFor(it);
     keep();
-    let pr='',body='';
-    if(t==='mean'){pr=`${wordBig(w)}<div class="tools"><button class="tbtn" id="sw">${SPK}اسمع</button></div><p class="q">ما معناها؟</p>`;
-      body=`<div class="opts">${it.opts.map((o,n)=>optBtn(o.id,esc(o.ar),n)).join('')}</div>`}
-    if(t==='rev'){pr=`<div class="mean">${esc(w.ar)}</div><p class="q">كيف تقولها بالهولندية؟</p>`;
-      body=`<div class="opts">${it.opts.map((o,n)=>optBtn(o.id,esc(full(o)),n,1)).join('')}</div>`}
-    if(t==='listen'){pr=`<div class="tools"><button class="tbtn" id="sw">${SPK}اسمع الكلمة</button><button class="tbtn" id="slow">${SLOW}ببطء</button></div><p class="q">أي كلمة سمعت؟</p>${voiceOK()?'':'<p class="q">لا يوجد صوت هولندي في هذا المتصفح. المعنى المطلوب: <b>'+esc(w.ar)+'</b></p>'}`;
-      body=`<div class="opts">${it.opts.map((o,n)=>optBtn(o.id,esc(full(o)),n,1)).join('')}</div>`}
+    if(t==='guess')return guess(it);if(t==='show')return card(it);
+    const g2=t==='gap'?gapOf(w):null,exs=t==='gap'?ex2(w):[w.ex,w.exAr];
+    let pr='',body='';const opts=(f,nl)=>`<div class="opts">${it.opts.map((o,n)=>optBtn(o.id,esc(f(o)),n,nl)).join('')}</div><div class="row">${hintBtn}</div>`;
+    if(t==='mean'){pr=`${wordBig(w)}<div class="tools"><button class="tbtn" id="sw">${SPK}اسمع</button></div><p class="q">ما معناها؟</p>`;body=opts(o=>o.ar)}
+    if(t==='rev'){pr=`<div class="mean">${esc(w.ar)}</div><p class="q">كيف تقولها بالهولندية؟</p>`;body=opts(full,1)}
+    if(t==='listen'){pr=`<div class="tools"><button class="tbtn" id="sw">${SPK}اسمع الكلمة</button><button class="tbtn" id="slow">${SLOW}ببطء</button></div><p class="q">أي كلمة سمعت؟</p>${voiceOK()?'':'<p class="q">لا يوجد صوت هولندي في هذا المتصفح. المعنى المطلوب: <b>'+esc(w.ar)+'</b></p>'}`;body=opts(full,1)}
+    if(t==='gap'){pr=`<div class="cz" lang="nl" dir="ltr">${esc(g2.before)}<span class="gap" id="gap">&nbsp;</span>${esc(g2.after)}</div><p class="q">${esc(exs[1])}</p>`;body='<p class="lbl0">اختر الكلمة الناقصة:</p>'+opts(o=>o.id===w.id?g2.ans:capLike(o.nl.replace(/\?$/,''),g2.ans),1)}
     if(t==='art'){pr=`<div class="word" lang="nl" dir="ltr" style="--n:${w.nl.length+2}">… ${esc(w.nl)}</div><div class="pron">${esc(w.ar)}</div><p class="q">${nlS('de')} أو ${nlS('het')}؟</p>`;
       body=`<div class="opts two">${['de','het'].map((o,n)=>optBtn(o,o,n,1)).join('')}</div>`}
-    if(t==='type'){pr=`<div class="mean">${esc(w.ar)}</div><p class="q">اكتبها بالهولندية${w.a?' (بدون de/het)':''}</p>`;
+    if(typed(t)){pr=`<div class="mean">${esc(w.ar)}</div><p class="q">اكتبها بالهولندية${w.a?' (بدون de/het)':''}</p>`;
       body=`<input class="type" id="ti" lang="nl" dir="ltr" aria-label="اكتب الكلمة بالهولندية" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="…">
-      <div class="row"><button class="btn" id="chk">تحقّق</button><button class="tbtn" id="hint">${ic('bulb')}أول حرف</button></div>`}
-    app.innerHTML=sheet({t:it.fresh?'كلمة اليوم':'مراجعة',r:`السؤال ${i+1} من ${items.length}`,p:Math.round(i/items.length*100),pl:'التقدّم في الاختبار'},pr,body+'<div id="fb" aria-live="polite"></div>');
-    if($('sw'))$('sw').onclick=()=>say(full(w));if($('slow'))$('slow').onclick=()=>say(full(w),1);
-    $('q').onclick=()=>{go(home);if(total)toast('تقدّمك محفوظ. يمكنك المتابعة لاحقاً.')};
+      <p class="hs" id="hs" role="status"></p><div class="row"><button class="btn" id="chk">تحقّق</button>${hintBtn}</div>`}
+    app.innerHTML=sheet({t:it.fresh?'هل تتذكّرها؟':'مراجعة',...bar()},pr,body+'<div id="fb" aria-live="polite"></div>');
+    wire(w);
     const answer=(right,picked,replay)=>{
+      const h=it.h||0;
       if(!replay){if(pull()===2)return;freshDay();
-        const fresh1=it.fresh&&!extra&&!st.w[w.id],other=seenOf(w)>base[w.id];total++;if(right)ok++;
+        const r=st.w[w.id],fresh1=it.fresh&&!extra&&!r,other=seenOf(w)>base[w.id];total++;if(right)ok++;if(right&&h)helped++;
         if(fresh1)st.day.fresh++;
-        if(!other)grade(w,right);base[w.id]=seenOf(w);let re=false;
-        if(!right&&!again.has(w.id)){again.add(w.id);items.push({w,fresh:it.fresh,t:t==='type'?'mean':t});re=true}
+        /* one step up per day at most: only when the word was due. With a hint it stays weak and comes back tomorrow */
+        if(!other){if(!right)grade(w,false);else if(h)gradeHelp(w);else if(!r||(r.due||0)<=Date.now())grade(w,true);else{r.seen=(r.seen||0)+1}}
+        base[w.id]=seenOf(w);let re=false;
+        if(!right&&!again.has(w.id)){again.add(w.id);re=true;const e={type:'gap',gap:'rev',rev:'mean',listen:'rev',mean:'rev',art:'art'}[t],n={w,t:e==='gap'&&!gapOf(w)?'rev':e};if(it.fresh)n.fresh=1;
+          /* never straight after its own answer or next to another question about it */
+          const others=[...new Set(items.map(q=>q.w).filter(x=>x!==w&&st.w[x.id]))];if(!others.length)others.push(...shuffle(met().filter(x=>x!==w)).slice(0,2));
+          const next2=x=>x&&x.w===w;let at=Math.min(items.length,i+4);while(at<items.length&&(items[at].t==='show'||next2(items[at])||next2(items[at-1])))at++;
+          for(let k=0;at===items.length&&k<others.length&&(at-i-1<2||next2(items[at-1]));k++){items.push({w:others[k],t:['mean','rev'][k%2]});at++}
+          items.splice(at,0,n);
+          items.forEach(q=>{if(!(q.w.id in base))base[q.w.id]=seenOf(q.w)})}
         got[i]={right,picked,re,pr:praise()};bumpStreak();save();keep()}
-      const g=got[i],b=box(w.id);
+      const g=got[i],b=box(w.id),due1=(st.w[w.id]||{}).due||0,left=Math.max(1,Math.round((due1-midnight(0))/DAY));
       app.querySelectorAll('.opt').forEach(el=>{el.disabled=true;const k=el.dataset.k;
-        if(t==='art'?k===w.a:k===w.id)markOpt(el,true);else if(k===picked)markOpt(el,false)});
-      const ti=$('ti');if(ti){ti.disabled=true;ti.value=picked||'';ti.classList.add(right?'ok':'bad');$('chk').disabled=true;$('hint').disabled=true;$('chk').parentElement.hidden=true}
-      const nextLine=right?`${g.pr} تعود إليك هذه الكلمة ${when(GAP[b])}.`
-        :g.re?'لا بأس، هكذا نتعلّم. ستعود إليك هذه الكلمة بعد قليل في هذا الدرس.':'لا بأس. ستعود إليك هذه الكلمة في الدرس القادم.';
-      const srsTip=right&&!ui.srs;if(srsTip&&!replay)uiSet('srs',1);
+        if(t==='art'?k===w.a:k===w.id)markOpt(el,true);else if(k===picked){el.hidden=false;markOpt(el,false)}});
+      const ti=$('ti');if(ti){ti.disabled=true;ti.value=picked||'';ti.classList.add(right?'ok':'bad')}if($('hint'))$('hint').parentElement.hidden=true;if($('hs'))$('hs').hidden=true;
+      if($('gap')){$('gap').textContent=g2.ans;$('gap').classList.add(right?'ok':'bad')}
+      const later=items.slice(i+1).some(q=>q.w===w);
+      const nextLine=right?(h?'أجبت بمساعدة تلميح، لذلك تعود إليك هذه الكلمة غداً.':`${g.pr||praise()} تعود إليك هذه الكلمة ${when(left)}.`)
+        :later?'ستعود إليك هذه الكلمة بعد قليل في هذا الدرس.':'ستعود إليك هذه الكلمة في الدرس القادم.';
+      const srsTip=right&&!h&&!ui.srs;if(srsTip&&!replay)uiSet('srs',1);
       $('fb').innerHTML=`<div class="fb ${right?'is-ok':'is-bad'}">${fbt(right,right?'صحيح':'ليس صحيحاً')}
-        <p>${nlS(full(w),'nlw')} = ${esc(w.ar)}</p>
-        <div class="fx" lang="nl" dir="ltr">${mark(w.ex,w.nl)}</div><p>${esc(w.exAr)}</p>
+        ${right?'':`<p>${whyNot(w,t,picked)}</p>`}
+        <p>${right?'':'الصحيح: '}${nlS(full(w),'nlw')} = ${esc(w.ar)}</p>
+        ${t==='gap'?'':`<div class="fx" lang="nl" dir="ltr">${mark(exs[0],w.nl)}</div><p>${esc(exs[1])}</p>`}
         <p class="next">${lvl(b)}<span>${nextLine}</span></p>
-        ${srsTip?'<p class="note">كلما أجبت إجابةً صحيحة، تأخّر موعد الكلمة التالي: غداً، ثم بعد 3 أيام، ثم بعد أسبوع، ثم بعد شهر. هكذا تنتقل الكلمة إلى ذاكرتك الطويلة.</p>':''}
-        ${t==='art'?`<p class="note">احفظها دائماً مع أداتها: ${nlS(full(w),'nlw')}.</p>`:''}</div>
-        ${act(`<button class="btn" id="nx">${i+1<items.length?'السؤال التالي':'اعرض النتيجة'}</button><button class="tbtn" id="sx" aria-label="اسمع الجملة">${SPK}</button>`)}`;
-      $('nx').onclick=()=>{i++;render();window.scrollTo(0,0)};$('sx').onclick=()=>say(w.ex);
+        ${srsTip?'<p class="note">كلما أجبت إجابةً صحيحة في يوم جديد، تأخّر موعد الكلمة التالي: غداً، ثم بعد 3 أيام، ثم بعد أسبوع، ثم بعد شهر. هكذا تنتقل الكلمة إلى ذاكرتك الطويلة.</p>':''}</div>
+        ${act(`<button class="btn" id="nx">${i+1<items.length?'متابعة':'اعرض النتيجة'}</button><button class="tbtn" id="sx" aria-label="اسمع الجملة">${SPK}</button>`)}`;
+      $('nx').onclick=next;$('sx').onclick=()=>say(exs[0]);
       $('nx').focus({preventScroll:true});
       if(!replay)seeFb();
-      if(st.set.auto&&!replay)say(full(w));
+      if(st.set.auto&&!replay)say(t==='gap'?exs[0]:full(w));
     };
     app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;answer(t==='art'?k===w.a:k===w.id,k)});
-    if($('chk')){const norm=s=>s.trim().toLowerCase().replace(/^(de|het)\s+/,'').replace(/[?!.]/g,'').replace(/\s+/g,' ');
+    if($('hint')){const a={t:w.nl,k:w.id};if(it.h)putHint(a,typed(t),it.h);
+      $('hint').onclick=()=>{it.h=(it.h||0)+1;keep();putHint(a,typed(t),it.h);if($('ti'))$('ti').focus();else if($('hint').disabled){const f=app.querySelector('.opt:not([disabled])');if(f)f.focus({preventScroll:true})}}}
+    if($('chk')){
       typeWatch($('ti'));
-      const check=()=>{const v=$('ti').value;if(!typeOK($('ti')))return;answer(norm(v)===norm(w.nl),v)};
+      const check=()=>{const v=$('ti').value;if(!typeOK($('ti')))return;answer(normNl(v)===normNl(w.nl),v.slice(0,80))};
       $('chk').onclick=check;$('ti').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
-      $('hint').onclick=()=>{$('ti').value=w.nl[0];$('ti').focus()};
       if(!got[i])setTimeout(()=>$('ti')&&$('ti').focus(),50)}
     if(got[i])return answer(got[i].right,got[i].picked,true);
     if(st.set.auto&&(t==='listen'||t==='mean'))setTimeout(()=>say(full(w)),250);
   };
   const done=()=>{
-    dropRun('run',id);if(pull()===2)return;freshDay();rerender=()=>go(home);
+    dropRun('run',id);if(pull()===2)return;freshDay();rerender=()=>go(home);const firstL=!st.day.done&&st.streak.n<=1&&s0===0;
     st.day.done++;save();
     const s1=started(),L1=curLv(),LW1=lvWords(L1).length,sl=lvStarted(L1),pct=Math.round(sl/LW1*100),per=st.set.per;
     const m=[10,25,50,75,100,A0N,W.length].filter(x=>s0<x&&s1>=x).pop();
@@ -1215,13 +1602,14 @@ function quiz(fresh,reviews,extra,run,id){
     const tomorrow=[moreNew?newW(moreNew):'',dueT?nW(dueT)+' للمراجعة':''].filter(Boolean).join(' و');
     const nb=checkBadges();
     app.innerHTML=result('انتهى الدرس',`<div class="score"><span class="sr">الإجابات الصحيحة: </span>${ok}/${total}</div>
-      <p>${ok===total?'ممتاز، كلها صحيحة!':'أحسنت على المحاولة. الكلمات التي أخطأت فيها ستعود إليك قريباً لتثبّتها.'}</p>`,
+      <p>${ok<total?'أحسنت على المحاولة. الكلمات التي أخطأت فيها ستعود إليك قريباً لتثبّتها.':helped?'كلها صحيحة.':'ممتاز، كلها صحيحة!'}${helped?` استعملت تلميحاً في ${helped===1?'إجابة واحدة':helped===2?'إجابتين':helped<=10?helped+' إجابات':helped+' إجابة'}.`:''}</p>`,
       `${badgeHtml(nb)}
       ${m?`<h2>${m===A0N?'أنهيت كل كلمات المستوى A0! المستوى A1 يبدأ الآن.':m===W.length?'تعرّفت على كل الكلمات المتاحة!':'وصلت إلى '+nW(m)+'!'}</h2>`:''}
       ${fresh.length?`<p>كلمات اليوم: ${fresh.map(w=>nlS(full(w),'nlw')).join('، ')}</p>`:''}
       <p>تعرّفت حتى الآن على <b>${sl}</b> من ${LW1} كلمة في المستوى ${L1}، أي ${pct}%.</p>
       ${lane(pct,'التقدّم في المستوى '+L1)}
-      <p class="note" style="margin-top:12px">${tomorrow?`غداً: ${tomorrow}. `:''}أيام التعلّم المتتالية: ${st.streak.n}.</p>`,
+      ${firstL?'<p style="margin-top:16px">أنهيت درسك الأول. غداً نسألك عن كلمات اليوم من جديد، وتكتبها بنفسك.</p>':''}
+      <p class="note" style="margin-top:12px">${tomorrow?`الخطوة التالية غداً: ${tomorrow}. `:''}أيام التعلّم المتتالية: ${st.streak.n}.</p>`,
       `<button class="btn" id="h">الرئيسية</button>${nextNew(1).length?'<button class="btn ghost" id="more">كلمتان إضافيتان</button>':''}${met().length>=4?`<button class="btn ghost" id="gp">${ic('link')}وصّل الأزواج</button>`:''}`);
     if($('gp'))$('gp').onclick=()=>pairs();
     $('h').onclick=()=>go(home);
@@ -1230,7 +1618,7 @@ function quiz(fresh,reviews,extra,run,id){
   };
   /* extra words do not use up tomorrow's words: count them as today's anyway */
   if(extra&&!run){pull();freshDay();st.day.fresh=Math.max(st.day.fresh,st.set.per);save()}
-  render.run='lesson';go(render);
+  render.run='lesson';if(!run)keep(1);go(render);
 }
 
 /* ---------- Games: «وصّل الأزواج» and «رتّب الجملة» (practice only: they never change review dates) ---------- */
@@ -1371,11 +1759,11 @@ function order(){
   /* sentences with the fewest new words first */
   const easy=shuffle(P).map(w=>({w,n:newIn(w).length})).sort((a,b)=>a.n-b.n).slice(0,12).map(x=>x.w);
   const items=shuffle(weakFirst(easy).slice(0,Math.min(5,P.length)));
-  let i=0,first=0;const tries={};
+  let i=0,first=0;const tries={},N0=items.length,back1=new Set();
   const render=()=>{
     rerender=render;
     if(i>=items.length)return finish();
-    const w=items[i],toks=sentTokens(w),fresh=newIn(w);
+    const w=items[i],toks=sentTokens(w),fresh=newIn(w);let miss=0;
     const at=q=>{const e=[...app.querySelectorAll(q)].find(x=>!x.disabled);if(e)e.focus({preventScroll:true})};
     let tiles=toks.map((t,k)=>({t,k}));
     for(let n=0;n<6;n++){tiles=shuffle(tiles);if(tiles.map(x=>x.t).join(' ')!==toks.join(' '))break}
@@ -1399,16 +1787,15 @@ function order(){
           const nx=tiles.find(x=>!placed.includes(x)&&x.t===toks[n]);if(nx)placed.push(nx);tries[i]=(tries[i]||0)+1;draw();at(placed.length<tiles.length?'#hint':'#chk')};
         $('chk').onclick=()=>{
           const ok=placed.map(x=>x.t).join(' ')===toks.join(' ');
-          if(ok&&!tries[i])first++;
+          if(ok&&!tries[i]&&i<N0)first++;let n0=0;while(n0<toks.length&&placed[n0].t===toks[n0])n0++;if(!ok)miss++;const open1=!ok&&miss<2;if(!ok&&!open1&&!back1.has(w.id)){back1.add(w.id);items.push(w)}
           done=ok?'ok':'bad';if(!ok)tries[i]=(tries[i]||0)+1;draw();
           $('fb').innerHTML=`<div class="fb ${ok?'is-ok':'is-bad'}" role="status">${fbt(ok,ok?praise():'ليس بالترتيب الصحيح')}
-            ${ok?'':`<p>الصحيح: ${nlS(w.ex,'nlw')}</p>`}
-            <p>${orderTip(w)}</p></div>
-            ${act(`<button class="btn" id="nx">${ok?(i+1<items.length?'الجملة التالية':'اعرض النتيجة'):'حاول مرة أخرى'}</button><button class="tbtn" id="sx" aria-label="اسمع الجملة">${SPK}</button>`)}`;
-          $('sx').onclick=()=>say(w.ex);
-          $('nx').onclick=()=>{if(ok){i++;render()}else{placed=[];done=false;draw()}window.scrollTo(0,0)};
+            ${open1?`<p>${n0===0?'ابدأ من جديد: ما أول كلمة في الجملة؟':n0===1?'الكلمة الأولى في مكانها. ماذا يأتي بعدها؟':`البداية صحيحة حتى ${nlS(toks[n0-1],'nlw')}. انظر إلى ما بعدها.`}</p>`:`${ok?'':`<p>الصحيح: ${nlS(w.ex,'nlw')}</p>`}<p>${orderTip(w)}</p>${ok?'':'<p>ستعود إليك هذه الجملة في آخر اللعبة.</p>'}`}</div>
+            ${act(`<button class="btn" id="nx">${open1?'حاول مرة أخرى':i+1<items.length?'الجملة التالية':'اعرض النتيجة'}</button>${open1?'':`<button class="tbtn" id="sx" aria-label="اسمع الجملة">${SPK}</button>`}`)}`;
+          if($('sx'))$('sx').onclick=()=>say(w.ex);
+          $('nx').onclick=()=>{if(!open1){i++;render()}else{placed=placed.slice(0,n0);done=false;draw()}window.scrollTo(0,0)};
           $('nx').focus({preventScroll:true});seeFb();
-          if(st.set.auto)say(w.ex);
+          if(st.set.auto&&!open1)say(w.ex);
         };
       }
     };
@@ -1416,9 +1803,9 @@ function order(){
   };
   const finish=()=>{
     rerender=()=>go(home);
-    gPull();gs.orderPlayed=(gs.orderPlayed||0)+1;if(items.length>=5&&first===items.length)gs.order5=1;gSave();const nb=checkBadges();
-    app.innerHTML=result('رتّبتها صحيحة من أول محاولة',`<div class="score">${first}/${items.length}</div>
-      <p>${first===items.length?'ممتاز! ترتيب الكلمات صعب في الهولندية، وأنت أتقنته.':'ترتيب الكلمات من أصعب ما في الهولندية. كل محاولة تقرّبك منه.'}</p>`,
+    gPull();gs.orderPlayed=(gs.orderPlayed||0)+1;if(N0>=5&&first===N0)gs.order5=1;gSave();const nb=checkBadges();
+    app.innerHTML=result('رتّبتها صحيحة من أول محاولة',`<div class="score">${first}/${N0}</div>
+      <p>${first===N0?'ممتاز! ترتيب الكلمات صعب في الهولندية، وأنت أتقنته.':'ترتيب الكلمات من أصعب ما في الهولندية. كل محاولة تقرّبك منه.'}</p>`,
       `${badgeHtml(nb)}<p><b>القاعدة الذهبية:</b> في الجملة العادية يأتي الفعل في المكان الثاني، وفي سؤال «نعم أو لا» يأتي الفعل أولاً.</p>`,
       `<button class="btn" id="again">جمل جديدة</button>${met().length>=4?`<button class="btn ghost" id="other">${ic('link')}وصّل الأزواج</button>`:''}<button class="btn ghost" id="h">الرئيسية</button>`);
     $('again').onclick=()=>order();
@@ -1431,7 +1818,7 @@ function order(){
 const ptsW=n=>n===1?'نقطة واحدة':n===2?'نقطتان':n>=3&&n<=10?n+' نقاط':n+' نقطة';
 function gamesPage(){
   rerender=gamesPage;
-  const n=met().length,okS=met().some(sentOK),wk=weekWords().length,wd=weekDone(),cz=met().filter(clozeOf).length>=4,an=met().filter(anaOK).length>=3;
+  const n=met().length,okS=met().some(sentOK),wk=weekWords().length,wd=weekDone(),cz=met().filter(x=>clozeOf(x)).length>=4,an=met().filter(anaOK).length>=3;
   const g=(id,icon,nm,open,meta,lock,best)=>rowB({attr:`id="${id}"`,icon:ic(icon),nm,off:!open,meta:open?meta+(best?' · '+best:''):lock});
   app.innerHTML=page('ألعاب للتدريب','تدرّب على الكلمات التي بدأتها بطريقة مختلفة. الألعاب لا تغيّر مواعيد المراجعة.',
     `<div class="rows" style="margin-top:0">
@@ -1495,7 +1882,7 @@ function speed(P0,next){
     if(ended||rerender!==q)return;
     if(Date.now()>=END)return end();
     let w;do{w=P[Math.floor(Math.random()*P.length)]}while(P.length>1&&w===last);last=w;
-    const opts=shuffle([w,...shuffle(W.filter(x=>x.id!==w.id&&x.ar!==w.ar&&(x.th===w.th||Math.random()<.2))).slice(0,3)]);
+    const opts=shuffle([w,...near(w,3,'ar')]);
     app.innerHTML=sheet({t:'جولة الـ60 ثانية',r:`<span id="tm">${Math.ceil((END-Date.now())/1000)}</span> ثانية · صحيحة: ${right}`,p:Math.max(0,(END-Date.now())/600),pid:'tbar'},
       wordBig(w),`<div class="opts">${opts.map((o,k)=>optBtn(o.id,esc(o.ar),k)).join('')}</div>`);
     $('q').onclick=()=>{gStop();go(home)};
@@ -1587,7 +1974,7 @@ function makeTest(t){
     const w=take(k==='art'?nouns:k==='order'?sents:words);
     let kind=k;if(kind==='art'&&!w.a)kind='mean';if(kind==='order'&&!sentOK(w))kind='rev';
     const it={k:kind,w};
-    if(kind==='mean'||kind==='rev'||kind==='listen')it.opts=shuffle([w,...shuffle(W.filter(x=>x.id!==w.id&&x.ar!==w.ar&&(x.th===w.th||Math.random()<.2))).slice(0,3)]);
+    if(kind==='mean'||kind==='rev'||kind==='listen')it.opts=shuffle([w,...near(w,3,kind==='mean'?'ar':'nl')]);
     if(kind==='order'){let tl=sentTokens(w).map((x,i)=>({t:x,i}));for(let n=0;n<6;n++){tl=shuffle(tl);if(tl.map(x=>x.t).join(' ')!==w.ex.trim())break}it.tiles=tl}
     items.push(it);
   });
@@ -1687,40 +2074,40 @@ function testsPage(){
 }
 
 /* ---------- «أكمل الفراغ»: the word disappears from its real sentence ---------- */
-function clozeOf(w){
-  const key=w.nl.replace(/\?$/,''),ex=w.ex,i=flat(ex).indexOf(flat(key));
+function clozeOf(w,ex=w.ex){
+  const key=w.nl.replace(/\?$/,''),i=flat(ex).indexOf(flat(key));
   if(i<0||key.length<2)return null;
   const L=/[A-Za-zÀ-ÿ]/;if(L.test(ex[i-1]||'')||L.test(ex[i+key.length]||''))return null;
   return {before:ex.slice(0,i),ans:ex.slice(i,i+key.length),after:ex.slice(i+key.length)};
 }
 const capLike=(t,like)=>/^[A-Z]/.test(like)?t.charAt(0).toUpperCase()+t.slice(1):t;
 function cloze(){
-  gStop();const P=met().filter(clozeOf);if(P.length<4)return go(home);
+  gStop();const P=met().filter(x=>clozeOf(x));if(P.length<4)return go(home);
   const items=shuffle(weakFirst(P).slice(0,12)).slice(0,Math.min(6,P.length));
   let i=0,ok=0;const missed=new Map();
   const q=()=>{
     rerender=q;if(i>=items.length)return end();
-    const w=items[i],c=clozeOf(w),typing=box(w.id)>=2;   /* strong words: type them; new words: choose */
-    const opts=typing?[]:shuffle([w,...shuffle(P.filter(x=>x.id!==w.id&&x.th===w.th).concat(shuffle(P.filter(x=>x.id!==w.id&&x.th!==w.th)))).slice(0,3)]);
+    const w=items[i],e2=ex2(w),two=Math.random()<.6&&clozeOf(w,e2[0]),c=two||clozeOf(w),sen=two?e2:[w.ex,w.exAr],typing=box(w.id)>=2;let h=0;   /* strong words: type them; new words: choose */
+    const opts=typing?[]:shuffle([w,...near(w,3,'nl',null,P)]);
     app.innerHTML=sheet({t:'أكمل الفراغ',r:`${i+1} من ${items.length}`,p:Math.round(i/items.length*100),pl:'التقدّم في اللعبة'},
       `<div class="cz" lang="nl" dir="ltr">${esc(c.before)}<span class="gap" id="gap">${typing?'?':'&nbsp;'}</span>${esc(c.after)}</div>
-      <p class="q">${esc(w.exAr)}</p>`,
+      <p class="q">${esc(sen[1])}</p>`,
       `<p class="lbl0">${typing?'اكتب الكلمة الناقصة:':'اختر الكلمة الناقصة:'}</p>
-      ${typing?`<input class="type" id="ti" lang="nl" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="اكتب الكلمة الناقصة بالهولندية"><div class="row"><button class="btn" id="chk">تحقّق</button><button class="tbtn" id="hint">${ic('bulb')}أول حرف</button></div>`
+      ${typing?`<input class="type" id="ti" lang="nl" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="اكتب الكلمة الناقصة بالهولندية"><p class="hs" id="hs" role="status"></p><div class="row"><button class="btn" id="chk">تحقّق</button>${hintBtn}</div>`
       :`<div class="opts">${opts.map((o,k)=>optBtn(o.id,esc(o.id===w.id?c.ans:capLike(o.nl.replace(/\?$/,''),c.ans)),k,1)).join('')}</div>`}
       <div id="fb"></div>`);
     $('q').onclick=()=>go(home);
     const answer=(right,picked)=>{
-      if(right)ok++;else missed.set(w.id,w);
+      if(right&&!h)ok++;else missed.set(w.id,w);if($('hs'))$('hs').hidden=true;
       app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.k===w.id)markOpt(x,true);else if(x.dataset.k===picked)markOpt(x,false)});
       const ti=$('ti');if(ti){ti.disabled=true;ti.classList.add(right?'ok':'bad');$('chk').disabled=true;$('hint').disabled=true;$('chk').parentElement.hidden=true}
       const g=$('gap');g.textContent=c.ans;g.classList.add(right?'ok':'bad');
       $('fb').innerHTML=`<div class="fb ${right?'is-ok':'is-bad'}" role="status">${fbt(right,right?praise():'ليس صحيحاً')}<p>${nlS(c.ans,'nlw')} = ${esc(w.ar)}</p>
-        <p>${right?'الكلمة في جملتها أسهل للتذكّر من الكلمة وحدها.':'اقرأ الجملة كاملة بصوت عالٍ مرة واحدة، فهذا يثبّت الكلمة.'}</p></div>
+        ${right?'':`<p>${whyNot(w,typing?'type':'gap',picked)}</p>`}<p>${right?h?'صحيح بمساعدة تلميح، لذلك لا تُحسب في النتيجة.':'الكلمة في جملتها أسهل للتذكّر من الكلمة وحدها.':'اقرأ الجملة كاملة بصوت عالٍ مرة واحدة، فهذا يثبّت الكلمة.'}</p></div>
         ${act(`<button class="btn" id="nx">${i+1<items.length?'الجملة التالية':'اعرض النتيجة'}</button><button class="tbtn" id="sx" aria-label="اسمع الجملة">${SPK}</button>`)}`;
-      $('sx').onclick=()=>say(w.ex);
+      $('sx').onclick=()=>say(sen[0]);
       $('nx').onclick=()=>{i++;q();window.scrollTo(0,0)};$('nx').focus({preventScroll:true});seeFb();
-      if(st.set.auto)say(w.ex);
+      if(st.set.auto)say(sen[0]);
     };
     app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b.dataset.k===w.id,b.dataset.k));
     const ti=$('ti');
@@ -1728,7 +2115,7 @@ function cloze(){
       typeWatch(ti);
       const chk=()=>{if(!typeOK(ti))return;answer(norm(ti.value)===norm(c.ans),ti.value)};
       $('chk').onclick=chk;ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();chk()}};
-      $('hint').onclick=()=>{ti.value=c.ans[0];ti.focus()};setTimeout(()=>ti.focus(),50)}
+      $('hint').onclick=()=>{putHint({t:c.ans},true,++h);ti.focus()};setTimeout(()=>ti.focus(),50)}
   };
   const end=()=>{
     rerender=()=>go(home);gPull();if(ok===items.length&&items.length>=6)gs.cloze6=1;gs.clozePlayed=(gs.clozePlayed||0)+1;gSave();const nb=checkBadges();
@@ -1793,7 +2180,7 @@ function anagram(){
     app.innerHTML=result('نقاطك',`<div class="score">${pts}</div>
       <p>${clean===items.length?'رائع! حللت كل الحزازير بلا تلميح.':'حللت '+clean+' من '+items.length+' بلا تلميح.'} ${pts>best&&best?'رقم قياسي جديد!':best?'أفضل نتيجة لك: '+ptsW(best)+'.':''}</p>`,
       `${badgeHtml(nb)}<p><b>لماذا هذه اللعبة؟</b> عندما تبني الكلمة حرفاً حرفاً تحفظ طريقة كتابتها، وهذا يساعدك في امتحان الكتابة.</p>`,
-      `<button class="btn" id="again">حزازير جديدة</button>${met().filter(clozeOf).length>=4?`<button class="btn ghost" id="other">${ic('pencil')}أكمل الفراغ</button>`:''}<button class="btn ghost" id="h">الرئيسية</button>`);
+      `<button class="btn" id="again">حزازير جديدة</button>${met().filter(x=>clozeOf(x)).length>=4?`<button class="btn ghost" id="other">${ic('pencil')}أكمل الفراغ</button>`:''}<button class="btn ghost" id="h">الرئيسية</button>`);
     $('again').onclick=()=>anagram();if($('other'))$('other').onclick=()=>cloze();$('h').onclick=()=>go(home);
     window.scrollTo(0,0);
   };
@@ -2600,6 +2987,127 @@ const GRAM=[
      ['Als ik u goed ___, bedoelt u dat…','إن فهمتك جيداً، فأنت تقصد أنّ…',['begrijp','begrijpt','begrepen'],'مع ik ← begrijp.'],
      ['Om af te ___ wil ik iedereen bedanken.','وفي الختام أودّ أن أشكر الجميع.',['ronden','maken','geven'],'Om af te ronden.']]}
 ];
+/* Exercises must not repeat the examples of the lesson. GQ: a new exercise in the place of one that did; the old one is now
+   a "try first" question before the rule. GWHY: fuller reasons for the other exercises. Key = lesson.question */
+const GQ={
+ "g03.0":["Ik ___ drie broers.", "عندي ثلاثة إخوة.", ["heb", "heeft", "hebben"], "مع ik نقول heb."],
+ "g05.2":["Ik zoek ___ appartement.", "أبحث عن شقّة (نكرة).", ["een", "de", "het"], "للنكرة نقول een."],
+ "g07.0":["Wij hebben ___ tuin.", "ليس عندنا حديقة.", ["geen", "niet", "nee"], "اسم بلا أداة ← geen."],
+ "g08.0":["", "اختر الجملة الصحيحة: هذا المساء أطبخ أنا.", ["Vanavond kook ik.", "Vanavond ik kook.", "Ik vanavond kook."], "Vanavond في المكان الأول، والفعل kook في الثاني."],
+ "g08.1":["", "اختر الجملة الصحيحة: يوم السبت نذهب إلى السوق.", ["Zaterdag gaan we naar de markt.", "Zaterdag we gaan naar de markt.", "Zaterdag naar de markt we gaan."], "الفعل في المكان الثاني."],
+ "g11.0":["", "اختر الجملة الصحيحة: تستيقظ كل يوم باكراً.", ["Zij staat elke dag vroeg op.", "Zij opstaat elke dag vroeg.", "Zij staat op elke dag vroeg op."], "الفعل opstaan منفصل: staat في المكان الثاني، و op في آخر الجملة."],
+ "g11.1":["Neem je kinderen ___!", "خذ أولادك معك!", ["mee", "op", "in"], "meenemen = يأخذ معه."],
+ "g11.2":["De bus komt om half negen ___.", "تصل الحافلة الساعة الثامنة والنصف.", ["aan", "op", "mee"], "aankomen = يصل."],
+ "g12.0":["___ even naar mij!", "انظر إليّ لحظة!", ["Kijk", "Kijkt", "Kijken"], "الأمر = الجذر: kijk."],
+ "g12.2":["", "اختر الشكل المؤدّب: اجلس من فضلك.", ["Gaat u zitten.", "Ga u zitten.", "Gaan u zitten."], "مع u نضيف t إلى الجذر: gaat u."],
+ "g12.3":["___ de brief goed.", "اقرأ الرسالة جيداً.", ["Lees", "Leest", "Lezen"], "الأمر = الجذر: lees."],
+ "g12.4":["___ u hier tekenen?", "هل توقّع هنا من فضلك؟", ["Wilt", "Wil", "Willen"], "مع u نقول wilt."],
+ "g13.0":["Dit is ___ kind.", "هذا طفلنا.", ["ons", "onze", "hun"], "kind كلمة het ← ons."],
+ "g13.1":["Dat is ___ straat.", "ذلك شارعنا.", ["onze", "ons", "hun"], "straat كلمة de ← onze."],
+ "g14.0":["Ik heb de deur ___. (maken)", "أصلحتُ الباب.", ["gemaakt", "gemaakd", "gemaken"], "maak ينتهي بـ k ← t."],
+ "g15.0":["een ___ boek (nieuw)", "كتاب جديد", ["nieuw", "nieuwe", "nieuwen"], "boek كلمة het، ومع een ← بلا ‑e."],
+ "g15.1":["het ___ boek (nieuw)", "الكتاب الجديد", ["nieuwe", "nieuw", "nieuwen"], "مع het المعرّفة ← ‑e."],
+ "g18.0":["Kunt u ___ horen?", "هل تسمعني؟", ["mij", "ik", "mijn"], "بعد الفعل ← mij."],
+ "g18.3":["De buurman praat met ___.", "يتكلّم الجار معنا.", ["ons", "wij", "onze"], "بعد met ← ons."],
+ "g19.3":["___ is mijn moeder.", "هذه أمي.", ["Dit", "Deze", "Die"], "للتعريف بشخص ← dit، حتى لو كانت الكلمة de."],
+ "g22.0":["Vorige week ___ hij in Den Haag. (zijn)", "الأسبوع الماضي كان في لاهاي.", ["was", "waren", "is"], "zijn في الماضي مع hij ← was."],
+ "g23.1":["Ik ___ de rekening betaald.", "دفعت الفاتورة.", ["heb", "ben", "heeft"], "خبر انتهى ← perfectum مع hebben."],
+ "g23.3":["", "اختر الجملة الصحيحة: أمس طبخنا.", ["Gisteren hebben we gekookt.", "Gisteren we hebben gekookt.", "Gisteren hebben gekookt we."], "الفعل المساعد في المكان الثاني، واسم المفعول في الآخر."],
+ "g24.0":["", "اختر الجملة الصحيحة: أشتري سترة لأن الجو بارد.", ["Ik koop een jas, omdat het koud is.", "Ik koop een jas, omdat het is koud.", "Ik koop een jas, omdat is het koud."], "بعد omdat ← الفعل في آخر الجملة."],
+ "g24.4":["", "اختر الجملة الصحيحة: أظنّ أن الحافلة متأخرة.", ["Ik denk dat de bus te laat is.", "Ik denk dat de bus is te laat.", "Ik denk dat is de bus te laat."], "بعد dat ← الفعل في الآخر."],
+ "g28.0":["Dit is de ___ winkel van de straat. (klein)", "هذا أصغر محل في الشارع.", ["kleinste", "kleinerste", "meest kleine"], "التفضيل قبل الاسم ← kleinste."],
+ "g30.2":["", "اختر الجملة الصحيحة: أستطيع أن أطبخ جيداً.", ["Ik kan goed koken.", "Ik kan goed te koken.", "Ik kan om goed te koken."], "بعد kunnen ← بلا te."],
+ "g30.3":["De baby begint ___ huilen.", "بدأ الرضيع يبكي.", ["te", "met", "voor"], "بعد beginnen ← te."],
+ "g30.4":["Ik hoop snel werk ___ vinden.", "آمل أن أجد عملاً قريباً.", ["te", "om", "voor"], "بعد hopen ← te."],
+ "g31.1":["", "اختر الجملة الصحيحة: آكل هذا المساء في المطعم.", ["Ik eet vanavond in een restaurant.", "Vanavond ik eet in een restaurant.", "Ik vanavond eet in een restaurant."], "الزمن قبل المكان، والفعل في المكان الثاني."],
+ "g31.2":["", "اختر الجملة الصحيحة: نسافر غداً بالقطار إلى روتردام.", ["We reizen morgen met de trein naar Rotterdam.", "We reizen naar Rotterdam morgen met de trein.", "Morgen we reizen met de trein naar Rotterdam."], "الزمن ثم الطريقة ثم المكان، والفعل في المكان الثاني."],
+ "g31.3":["", "اختر الجملة الصحيحة: تمشي كل صباح مع كلبها إلى الحديقة.", ["Zij loopt elke ochtend met haar hond naar het park.", "Zij loopt naar het park elke ochtend met haar hond.", "Elke ochtend zij loopt met haar hond naar het park."], "الزمن ثم الطريقة ثم المكان."],
+ "g36.0":["We gaan eten ___ papa thuis is.", "سنأكل حالما يصل أبي إلى البيت.", ["zodra", "hoewel", "doordat"], "حالما ← zodra."],
+ "g37.0":["", "اختر الجملة الصحيحة: لأن الجو بارد ألبس معطفاً.", ["Omdat het koud is, draag ik een jas.", "Omdat het koud is, ik draag een jas.", "Omdat het is koud, draag ik een jas."], "التابعة أولاً، ثم الفعل draag، ثم ik."],
+ "g41.3":["", "اختر الجملة الصحيحة: سأستطيع أن آتي الأسبوع القادم.", ["Ik zal volgende week kunnen komen.", "Ik zal kunnen volgende week komen.", "Ik kan volgende week zal komen."], "zal في المكان الثاني، و kunnen komen في الآخر."],
+ "g43.3":["", "اختر الجملة الصحيحة: أحتاج إلى قلم لكي أملأ هذا.", ["Ik heb een pen nodig om dit in te vullen.", "Ik heb een pen nodig om dit te invullen.", "Ik heb een pen nodig voor dit in te vullen."], "فعل منفصل ← om … in te vullen."],
+ "g46.1":["De afspraak kan telefonisch ___ gemaakt.", "يمكن تحديد الموعد بالهاتف.", ["worden", "wordt", "word"], "بعد kan ← المصدر worden."],
+ "g46.2":["De brief ___ vorige week moeten worden verstuurd.", "كان يجب أن تُرسل الرسالة الأسبوع الماضي.", ["had", "was", "is"], "كان يجب ولم يحدث ← had moeten worden."],
+ "g47.0":["___ wordt gezegd dat het morgen sneeuwt.", "يُقال إن الثلج سيسقط غداً.", ["Er", "Het", "Hij"], "المجهول بلا فاعل ← Er wordt."],
+ "g47.2":["", "اختر الجملة الصحيحة: يُرقَص كثيراً في الحفلة.", ["Er wordt veel gedanst op het feest.", "Het wordt veel gedanst op het feest.", "Er is veel dansen op het feest."], "Er wordt + اسم المفعول."],
+ "g48.2":["___ ligt een brief op de mat.", "توجد رسالة على ممسحة الباب.", ["Er", "Het", "Hij"], "فاعل نكرة مؤخّر ← er."],
+ "g50.3":["Het kind liep ___ naar huis. (huilen)", "مشى الطفل إلى البيت باكياً.", ["huilend", "gehuild", "huilende"], "بعد الفعل ← huilend، بلا ‑e."],
+ "g51.1":["Als je het had gevraagd, ___ ik het je verteld.", "لو سألت لأخبرتك.", ["had", "was", "heb"], "vertellen مع hebben ← had verteld."],
+ "g52.1":["U krijgt het geld terug, ___ u de bon hebt.", "تستردّ المال بشرط أن يكون معك الإيصال.", ["mits", "tenzij", "noch"], "بشرط أن ← mits."],
+ "g52.2":["Wij verkopen ___ nieuwe als oude fietsen.", "نبيع الدرّاجات الجديدة والقديمة كلتيهما.", ["zowel", "noch", "niet"], "كلٌّ من … و… ← zowel … als."],
+ "g52.3":["Hij drinkt ___ koffie noch thee.", "لا يشرب القهوة ولا الشاي.", ["noch", "zowel", "niet"], "لا … ولا… ← noch … noch."],
+ "g52.4":["Het huis is niet alleen klein, ___ ook duur.", "البيت ليس صغيراً فقط، بل غالٍ أيضاً.", ["maar", "want", "dus"], "أداة من جزأين: niet alleen … maar ook."],
+ "g53.3":["", "اختر الجملة الصحيحة: خرجت دون أن تقول شيئاً.", ["Zij ging weg zonder iets te zeggen.", "Zij ging weg zonder iets zeggen te.", "Zij ging weg zonder om iets te zeggen."], "zonder te + المصدر."],
+ "g58.0":["", "اختر الجملة الصحيحة: أولاً، الطريق أقصر.", ["Ten eerste is de weg korter.", "Ten eerste de weg is korter.", "Ten eerste korter de weg is."], "بعد Ten eerste ← الفعل مباشرة."],
+ "g61.0":["We hebben ___ gisteren over gepraat.", "تكلّمنا عن ذلك أمس.", ["er", "het", "dat"], "praten over: ينفصل er عن over."],
+ "g61.1":["Daar ben ik heel blij ___.", "أنا سعيد جداً بذلك.", ["mee", "aan", "over"], "blij zijn met ← daar … mee."],
+ "g61.2":["___ denk je aan?", "بماذا تفكّر؟", ["Waar", "Wat", "Waarom"], "denken aan ← Waar … aan."],
+ "g61.3":["Daar houd ik niet ___.", "لا أحبّ ذلك.", ["van", "aan", "op"], "houden van ← daar … van."],
+ "g62.1":["", "اختر الشكل الصحيح: الرسالة التي أُرسلت أمس", ["de gisteren verstuurde brief", "de verstuurde gisteren brief", "de brief gisteren verstuurde"], "الوصف كله قبل الاسم، واسم المفعول آخر الوصف."],
+ "g69.1":["Mag ik daar iets ___ vragen?", "هل يمكنني أن أسأل شيئاً عن ذلك؟", ["over", "aan", "met"], "vragen over ← daar … over."],
+ "g45.0":["", "كيف تبدأ رسالة رسمية إلى السيّدة يانسن؟", ["Geachte mevrouw Jansen,", "Hoi mevrouw Jansen,", "Lieve Jansen,"], "الرسالة الرسمية تبدأ بكلمة Geachte. أما Hoi و Lieve فللأصدقاء."],
+ "g45.1":["", "تكتب إلى مصلحة الضرائب. كيف تختم؟", ["Met vriendelijke groet,", "Tot snel!", "Liefs,"], "Met vriendelijke groet ختام رسمي. أما Liefs و Tot snel فللأصدقاء والعائلة."],
+ "g64.2":["Wij zien uw voorstel graag ___.", "ننتظر اقتراحكم.", ["tegemoet", "tegen", "toe"], "عبارة ثابتة تُحفظ كاملة: tegemoet zien (ينتظر باهتمام)."],
+ "g65.0":["Neem een paraplu mee, het regent ___!", "خذ مظلّة معك، فهي تمطر بغزارة!", ["pijpenstelen", "katten en honden", "emmers"], "يقول الهولنديون pijpenstelen. أما «القطط والكلاب» فتعبير إنجليزي."],
+ "g65.3":["Je bent begonnen, dus maak het af: wie A zegt, moet ook ___ zeggen.", "بدأت، فأكمل: من بدأ شيئاً عليه أن يكمله.", ["B", "Z", "C"], "بعد A يأتي B: من بدأ خطوة، فعليه الخطوة التالية."]};
+const GWHY=Object.fromEntries(`g07.3|نقول een auto (سيارة)، والنفي: een تصبح geen ← geen auto.
+g09.2|نسأل عن الثمن أو العدد بكلمة hoeveel (كم).
+g11.4|الفعل opbellen منفصل: bel في المكان الثاني، و op في آخر الجملة.
+g13.2|الزوج مذكّر (Ahmed)، ولذلك «ـه» = zijn. أما haar فهي «ـها».
+g15.2|مع de تأخذ الصفة ‑e دائماً: de nieuwe fiets.
+g16.3|الفاعل hij، ومعه يأخذ الفعل t: hij gaat.
+g20.0|للمقارنة نضيف ‑er إلى الصفة: groot ← groter، بحرف o واحد لأن المقطع صار مفتوحاً.
+g34.0|الفعل vertrekken (يغادر) حركة من مكان إلى مكان، فمساعده zijn، وماضيه was.
+g34.1|الفعل invullen له مفعول به، فمساعده hebben، وماضيه had.
+g34.3|كلمة weg تأتي مع zijn: de trein is weg. وفي الماضي: was weg.
+g36.1|بين الجملتين تناقض (مطر، ومع ذلك تمشّينا)، ومعنى hoewel: مع أنّ.
+g39.0|الفعل wachten يأتي دائماً مع op، حتى لو قلنا بالعربية «أنتظره» بلا حرف.
+g39.1|الفعل zorgen يأتي دائماً مع voor: zorgen voor = يعتني بـ.
+g39.2|«أفكّر في» بالهولندية: denken aan، لا in ولا op.
+g39.3|«يستمع إلى» بالهولندية: luisteren naar، لا aan ولا op.
+g39.4|«يتقدّم لوظيفة» بالهولندية: solliciteren naar.
+g40.3|الفعل nadenken يأتي مع over. وعندما نستعمل er ينفصلان: er … over.
+g41.2|مع فعلين بعد hebben لا نستعمل gemoeten، بل المصدر: heb moeten werken.
+g42.0|الضمير الراجع يتبع الفاعل: ik ← me.
+g42.1|الضمير الراجع يتبع الفاعل: wij ← ons.
+g42.2|الضمير الراجع يتبع الفاعل: hij ← zich. أما hem فتعني شخصاً آخر.
+g42.3|الضمير الراجع يتبع الفاعل: jij ← je.
+g49.0|نصنع الاسم من الفعل بإضافة ‑ing: betalen ← de betaling (الدفع).
+g49.2|اسم الصفة lang هو de lengte (الطول)، وهو شكل خاص يُحفظ.
+g49.3|كثير من الصفات تصير أسماء بإضافة ‑heid: gezond ← de gezondheid (الصحة).
+g51.0|الفعل weten مساعده hebben، وفي الماضي الذي لم يحدث: had geweten.
+g51.2|الفعل zijn مساعده zijn، وفي الماضي الذي لم يحدث: was geweest.
+g51.3|للتمنّي عن الماضي يبدأ الكلام بالفعل المساعد. مساعد leren هو hebben ← Had ik maar.
+g54.0|الصفة trots تأتي دائماً مع op، ولو قلنا بالعربية «فخور بـ».
+g54.1|«مسؤول عن» بالهولندية: verantwoordelijk voor، لا over.
+g54.2|«معتاد على» بالهولندية: gewend aan، لا op.
+g54.3|«معتمد على» بالهولندية: afhankelijk van، لا op.
+g54.4|«مهتمّ بـ» بالهولندية: geïnteresseerd in.
+g55.0|القرار «يؤخذ» بالهولندية: een besluit nemen، لا maken.
+g55.1|السؤال «يوضع» بالهولندية: een vraag stellen، لا vragen.
+g55.2|العبارة الثابتة rekening houden met تعني: يأخذ بالحسبان. الكلمة هنا لا تعني الفاتورة.
+g55.3|كما في العربية، الدور «يُلعب»: een rol spelen.
+g55.4|الخطأ «يُصنع» بالهولندية: een fout maken، ومنه gemaakt.
+g57.4|الجذر vind، ومع zij نضيف t، فنكتب dt ولو سمعنا t فقط: vindt.
+g59.1|بعد de نحتاج إلى اسم، والاسم من stijgen هو de stijging (الارتفاع).
+g59.3|بعد de نحتاج إلى اسم، والاسم من invoeren هو de invoering (التطبيق).
+g64.3|العبارة الثابتة: zo vriendelijk zijn. وبعد willen يأتي المصدر zijn.
+g65.1|التعبير iets onder de knie hebben معناه: يُتقن شيئاً. حرفياً: تحت الركبة.
+g65.2|التعبير De kogel is door de kerk معناه: اتُّخذ القرار نهائياً. حرفياً: مرّت الرصاصة من الكنيسة.
+g65.4|التعبير معناه: كثرة الأشجار تُخفي الغابة (het bos)، أي كثرة التفاصيل تُخفي الصورة.
+g66.0|عبارة ثابتة تُحفظ كاملة: met betrekking tot (بخصوص).
+g66.1|عبارة ثابتة تُحفظ كاملة: in het kader van (في إطار).
+g66.2|عبارة ثابتة تُحفظ كاملة: op grond van (استناداً إلى).
+g67.0|كلمة wellicht تعني «ربّما». أما nooit فتعني «أبداً»، و zelden «نادراً».
+g67.1|العبارة ثابتة: Het lijkt erop dat (يبدو أنّ)، مع الفعل lijken.
+g67.2|العبارة ثابتة: voor zover ik weet (على حدّ علمي)، و zover كلمة واحدة هنا.
+g67.3|قبل الاسم mate (وهو اسم de) تأخذ الصفة ‑e: in zekere mate.
+g68.0|«يتحدّث النص عن» بالهولندية: de tekst gaat over، من الفعل gaan.
+g69.0|العبارة ثابتة: het met iemand eens zijn (يوافق شخصاً)، وفي آخرها eens.
+g69.2|الفاعل ik، ومعه الجذر بلا t: begrijp.
+g69.3|الفعل afronden منفصل، ومع te يصير: af te ronden (لنختم).`.split('\n').map(x=>{const i=x.indexOf('|');return [x.slice(0,i),x.slice(i+1)]}));
+GRAM.forEach(g=>{g.first=[];g.q.forEach((q,n)=>{const k=g.id+'.'+n;if(GQ[k]){g.first.push(q);g.q[n]=GQ[k]}else if(GWHY[k])q[3]=GWHY[k]});
+  if(!g.first.length)g.first=g.x.map(x=>['','أيّهما تختار؟',[x[1],x[0]],''])});
 /* Keeps Dutch runs inside Arabic text in left-to-right order (<bdi>), also across <b>…</b>. Input is our own trusted markup. */
 function bidi(s){
   const out=[];let grp=null;const LAT=/^[A-Za-zÀ-ÿ‘’']/;
@@ -2629,7 +3137,7 @@ const gramPassed=()=>GRAM.filter(gramOK).length;
 function gramPage(lv){
   rerender=()=>gramPage(lv);
   const nx=gramNext(),open=lv||(nx?nx.lvl:GL[0]);
-  app.innerHTML=page('القواعد خطوة خطوة',`درس قصير لكل قاعدة: شرح بالعربية، وجدول، وأمثلة بالصوت، والأخطاء الشائعة عند العرب، ثم تمرين.${gramPassed()?` أتقنت ${gramPassed()} من ${GRAM.length}.`:''}`,
+  app.innerHTML=page('القواعد خطوة خطوة',`درس قصير لكل قاعدة: سؤال تجرّبه أولاً، ثم شرح بالعربية، وجدول، وأمثلة بالصوت، والأخطاء الشائعة عند العرب، ثم تمرين.${gramPassed()?` أتقنت ${gramPassed()} من ${GRAM.length}.`:''}`,
     `${GL.map(l=>{const list=GRAM.filter(g=>g.lvl===l),n=list.filter(gramOK).length;
       return `<details class="lv"${l===open?' open':''}><summary><span class="plate">${l}</span><span><h2>المستوى ${l}</h2><span class="meta">${n===list.length?'أتقنت كل الدروس':n?`أتقنت ${n} من ${list.length}`:lesW(list.length)}</span></span></summary>
       <div class="rows">${list.map(g=>{const s=gramState(g.id),sug=nx&&nx.id===g.id;
@@ -2640,7 +3148,26 @@ function gramPage(lv){
   app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gramLesson(GRAM.find(g=>g.id===b.dataset.g)));
 }
 const lesW=n=>n>=3&&n<=10?n+' دروس':n+' درساً';
-function gramLesson(g){
+/* Before the rule: one or two questions to try. Only right or wrong is shown; the reason is in the rule that follows. */
+function gramTry(g){
+  const items=shuffle(g.first).slice(0,2),res=[];let i=0;
+  const T=()=>{rerender=T;const it=items[i],opts=shuffle(it[2].map((o,k)=>({o,k})));
+    app.innerHTML=sheet({t:'جرّب قبل الشرح',quit:'رجوع إلى القواعد',r:items.length>1?`${i+1} من ${items.length}`:''},
+      `${it[0]?`<div class="cz" lang="nl" dir="ltr">${esc(it[0]).replace('___','<span class="gap" id="gap">&nbsp;</span>')}</div>`:''}<p class="q${it[0]?'':' solo'}">${bidi(esc(it[1]))}</p>`,
+      `<div class="opts">${opts.map((x,k)=>optBtn(x.k,esc(x.o),k,1)).join('')}</div>
+      <div class="row" id="tr"><button class="tbtn" id="skip" type="button">إلى الشرح مباشرة</button></div>
+      <p class="note" id="tn1">لم تتعلّم هذه القاعدة بعد، فلا بأس إن أخطأت. لا تُحسب النتيجة.</p><div id="fb"></div>`);
+    $('q').onclick=()=>go(gramV(g.lvl));$('skip').onclick=()=>gramRule(g);
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const right=b.dataset.k==='0';res.push(right);
+      app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.k==='0')markOpt(x,true);else if(x===b)markOpt(x,false)});
+      const gp=$('gap');if(gp){gp.textContent=it[2][0];gp.classList.add(right?'ok':'bad')}$('tr').hidden=true;$('tn1').hidden=true;
+      const last=i+1>=items.length;
+      $('fb').innerHTML=`<div class="fb ${right?'is-ok':'is-bad'}" role="status">${fbt(right,right?'صحيح':'ليس صحيحاً')}<p>${right?'هل تعرف السبب؟ ستجده في الشرح.':'ستجد السبب في الشرح.'}</p></div>${act(`<button class="btn" id="nx">${last?'اقرأ الشرح':'سؤال آخر'}</button>`)}`;
+      $('nx').onclick=()=>{if(last)return gramRule(g);i++;T();toHead();window.scrollTo(0,0)};$('nx').focus({preventScroll:true});seeFb()})};
+  go(T)}
+/* the first time a lesson is opened it starts with the questions; later the rule opens at once */
+const gramLesson=g=>gramState(g.id)?gramRule(g):gramTry(g);
+function gramRule(g){
   const L=()=>{rerender=L;
     app.innerHTML=sheet({t:'القواعد · المستوى '+g.lvl,tag:'span',quit:'رجوع إلى القواعد',r:`${gramNo(g)} من ${GRAM.length}`},
       `<h1>${bidi(esc(g.t))}</h1><span lang="nl" dir="ltr">${esc(g.nl)}</span>`,
@@ -2658,34 +3185,34 @@ function gramLesson(g){
   go(L);
 }
 function gramQuiz(g){
-  const items=shuffle(g.q);let i=0,ok=0;const miss=[];
+  const items=shuffle(g.q),N0=items.length;let i=0,ok=0;const miss=[];   /* a wrong one comes back once at the end, not counted */
   const q=()=>{rerender=q;if(i>=items.length)return end();
     const it=items[i],opts=shuffle(it[2].map((o,k)=>({o,k})));
     const sent=it[0]?`<div class="cz" lang="nl" dir="ltr">${esc(it[0]).replace('___','<span class="gap" id="gap">&nbsp;</span>')}</div>`:'';
-    app.innerHTML=sheet({t:bidi(esc(g.t)),quit:'رجوع إلى الدرس',r:`${i+1} من ${items.length}`,p:Math.round(i/items.length*100),pl:'التقدّم في التمرين'},
+    app.innerHTML=sheet({t:'تمرين القواعد',quit:'رجوع إلى الدرس',r:`${i+1} من ${items.length}`,p:Math.round(i/items.length*100),pl:'التقدّم في التمرين'},
       `${sent}<p class="q${sent?'':' solo'}">${bidi(esc(it[1]))}</p>`,
       `<div class="opts">${opts.map((x,k)=>optBtn(x.k,esc(x.o),k,1)).join('')}</div>
       <div id="fb"></div>`);
-    $('q').onclick=()=>gramLesson(g);
-    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const right=b.dataset.k==='0';if(right)ok++;else miss.push(it);
+    $('q').onclick=()=>gramRule(g);
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const right=b.dataset.k==='0';if(right){if(i<N0)ok++}else if(i<N0){miss.push(it);items.push(it)}
       app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.k==='0')markOpt(x,true);else if(x===b)markOpt(x,false)});
       const gp=$('gap');if(gp){gp.textContent=it[2][0];gp.classList.add(right?'ok':'bad')}
-      $('fb').innerHTML=`<div class="fb ${right?'is-ok':'is-bad'}" role="status">${fbt(right,right?praise():'ليس صحيحاً')}${right?'':`<p>الصحيح: ${nlS(it[2][0],'nlw')}</p>`}<p>${bidi(esc(it[3]))}</p></div>
+      $('fb').innerHTML=`<div class="fb ${right?'is-ok':'is-bad'}" role="status">${fbt(right,right?praise():'ليس صحيحاً')}${right?'':`<p>الصحيح: ${nlS(it[2][0],'nlw')}</p>`}<p>${bidi(esc(it[3]))}</p>${!right&&i<N0?'<p>سيعود إليك هذا السؤال في آخر التمرين.</p>':''}</div>
         ${act(`<button class="btn" id="nx">${i+1<items.length?'السؤال التالي':'اعرض النتيجة'}</button><button class="tbtn" id="sx" aria-label="اسمع الجواب">${SPK}</button>`)}`;
       const said=it[0]?it[0].replace(/\s*\(.*\)\s*$/,'').replace('___',it[2][0]):it[2][0];
       $('sx').onclick=()=>say(said);
       $('nx').onclick=()=>{i++;q();window.scrollTo(0,0)};$('nx').focus({preventScroll:true});seeFb();
     });
   };
-  const end=()=>{rerender=()=>go(home);const r=ok/items.length,old=gramState(g.id);
+  const end=()=>{rerender=()=>go(home);const r=ok/N0,old=gramState(g.id);
     gPull();const was=gramState(g.id);gs.gram=gs.gram||{};gs.gram[g.id]={b:Math.max(r,was?was.b:0),n:(was?was.n:0)+1,d:today()};gSave();const nb=checkBadges();
     const nx=gramNext();
-    app.innerHTML=result(bidi(esc(g.t)),`<div class="score">${ok}/${items.length}</div>${starsH(gStars(r),1)}
+    app.innerHTML=result(bidi(esc(g.t)),`<div class="score">${ok}/${N0}</div>${starsH(gStars(r),1)}
       <p>${r>=1?'ممتاز! أتقنت هذه القاعدة.':r>=.8?'أحسنت! نجحت في هذه القاعدة.':'جيد كبداية. اقرأ الشرح مرة أخرى ثم أعد التمرين؛ النجاح من 80%.'}</p>`,
       `${badgeHtml(nb)}${miss.length?`<div class="fb"><b>راجع هذه:</b>${miss.map(m=>`<p>${nlS(m[0]?m[0].replace('___',m[2][0]).replace(/\s*\(.*\)\s*$/,''):m[2][0],'nlw')}<br><span class="note">${bidi(esc(m[3]))}</span></p>`).join('')}</div>`:''}
       ${r>=.8&&nx?`<p>الدرس التالي: <b>${bidi(esc(nx.t))}</b></p>`:''}`,
       `${r<.8?'<button class="btn" id="les">اقرأ الشرح مرة أخرى</button>':nx?'<button class="btn" id="nxt">الدرس التالي</button>':''}<button class="btn ghost" id="again">أعد التمرين</button><button class="btn ghost" id="gl">كل القواعد</button><button class="btn ghost" id="h">الرئيسية</button>`);
-    if($('les'))$('les').onclick=()=>gramLesson(g);if($('nxt'))$('nxt').onclick=()=>gramLesson(nx);
+    if($('les'))$('les').onclick=()=>gramRule(g);if($('nxt'))$('nxt').onclick=()=>gramLesson(nx);
     $('again').onclick=()=>gramQuiz(g);$('h').onclick=()=>go(home);$('gl').onclick=()=>go(gramV(g.lvl));
     window.scrollTo(0,0);
   };
@@ -2747,7 +3274,7 @@ document.querySelectorAll('.sw a:not([id]),.ft a').forEach(a=>a.addEventListener
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.askbg,.tl-bg'))return;
   const tag=e.target.tagName;
-  if(/^[1-4]$/.test(e.key)&&tag!=='INPUT'){const b=app.querySelectorAll('.opt:not([disabled])')[+e.key-1];if(b){e.preventDefault();b.click()}return}
+  if(/^[1-4]$/.test(e.key)&&tag!=='INPUT'){const l=[...app.querySelectorAll('.opt:not([disabled])')],b=l.find(x=>{const k=x.querySelector('.kn');return k&&k.textContent===e.key})||(l[0]&&!l[0].querySelector('.kn')&&l[+e.key-1]);if(b){e.preventDefault();b.click()}return}
   if(e.key==='Enter'&&!/^(INPUT|BUTTON|A|TEXTAREA|SELECT|SUMMARY)$/.test(tag)){const n=$('nx')||app.querySelector('.res')&&app.querySelector('.work>.row:last-child>.btn');if(n&&!n.disabled){e.preventDefault();n.click()}}
 });
 /* Account: header button + trial banner */
