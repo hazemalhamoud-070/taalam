@@ -307,7 +307,7 @@ A('light','FOGR',1,
  ['شغّلت ضوء الضباب الخلفي، ثم انقشع الضباب وأصبحت الرؤية 200 متر. هل تتركه مشتعلاً؟',YN.ar,'ضوء الضباب الخلفي فقط عندما تكون الرؤية أقل من 50 متراً. وإلا فهو يُبهر من خلفك.'],
  ['Arka sis lambasını yaktınız, sonra sis kalktı ve görüş 200 metre oldu. Açık bırakır mısınız?',YN.tr,'Arka sis lambası sadece görüş 50 metrenin altındayken. Yoksa arkanızdakini kamaştırır.'],
  ['Je mistachterlicht staat aan, maar de mist trekt op en je zicht is nu 200 meter. Laat je het aan?',YN.nl,'Mistachterlicht alleen bij zicht onder 50 meter. Anders verblindt het wie achter je rijdt.']);
-A('light',{k:'r',fx:'night',v:[['car','A','me',0,{x:167,y:150}],['car','A','A',0,{x:133,y:40,r:180}]]},0,
+A('light',{k:'r',fx:'night',v:[['car','A','me',0,{x:167,y:150}],['car','A','A',0,{x:133,y:40,r:180}]],rural:1},0,
  ['ليلاً خارج المدينة تسير بالضوء العالي، وتقترب سيارة من الأمام. متى تعود إلى الضوء المنخفض؟',["في الوقت المناسب قبل أن أُبهر السائق","بعد أن يخفض هو أضواءه أولاً","في اللحظة التي يصبح فيها بجانبي"],'خفّض الضوء مبكراً بما يكفي حتى لا يُبهر القادم.'],
  ['Gece şehir dışında uzunlarla gidiyorsunuz ve karşıdan araç geliyor. Ne zaman kısaya geçersiniz?',["Sürücüyü kamaştırmadan önce, zamanında","Önce o kısa farlarını yaktıktan sonra","Tam yanımdan geçtiği anda"],'Karşıdan geleni kamaştırmamak için zamanında kısaya geçin.'],
  ['’s Nachts buiten de kom rijd je met grootlicht en er komt een tegenligger aan. Wanneer zet je dimlicht aan?',["Op tijd, voordat ik hem verblind","Pas als hij zelf dimlicht aandoet","Op het moment dat hij naast me is"],'Schakel op tijd terug naar dimlicht, zodat je de tegenligger niet verblindt.']);
