@@ -11,8 +11,8 @@
    fx: [[t, changes to the scene]] (a light that changes, a triangle put down) · sc: own scene · off:['A'] rides beside the road on purpose (a path) · free: 1 the order does not follow from the priority rules alone (a column, a blocked road): checked by hand · ind:{me:[[from,to,'l']]} ('h' = hazard lights) · end: seconds.
    w: {option: …} what happens with that wrong option: [who, whom] for an order (own paths: {pair:[who, whom],p}), else {m,p,s,ov}. It always stops before anyone is hit. */
 import { SCN } from './scenes.js';
-const EXT=SCN.EXT,V={car:68,cart:52,van:60,truck:52,bus:52,tram:58,train:70,amb:84,police:80,moto:62,bike:44,horse:32,ped:25,wheel:18,walkb:23,cop:20};
-const MOTOR=new Set(['car','cart','van','truck','bus','tram','amb','police','moto']);
+const EXT=SCN.EXT,V={car:68,cart:52,van:60,truck:52,bus:52,tram:58,train:70,amb:84,police:80,moto:62,bike:44,horse:32,ped:25,wheel:18,walkb:23,cop:20,tractor:30,mop:52,deer:40};
+const MOTOR=new Set(['car','cart','van','truck','bus','tram','amb','police','moto','tractor','mop']);
 
 /* ---------- paths ---------- */
 /* points every ~2 units: M L H V Q C and circle arcs A, all absolute */
@@ -131,6 +131,7 @@ function labels(m,spec,def){
   const over=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])),N=Math.ceil(m.dur*10)+1,bx=(p,w,h)=>[p[0]-w,p[1]-h,p[0]+w,p[1]+h];
   const fix=(spec.sg||[]).map(g=>bx([g[1],g[2]],(g[3]||26)/2,(g[3]||26)/2)).concat((spec.tx||[]).map(t=>bx([t[1],t[2]-4],t[0].length*3.5,7)),spec.mx?[[76,0,spec.mx.length>3?250:224,36]]:[]);
   if(LINE[spec.k])for(const g of spec.m||[])if(g[0]==='sign'){let x=40,y=LINE[spec.k]+6;for(let i=0;i<{S:0,W:1,N:2,E:3}[g[1]];i++)[x,y]=[-y,x];fix.push(bx([150+x,100+y],11,12))}
+  if(spec.adv)fix.push([190,126,218,156]);if(spec.wild)fix.push(bx(spec.wild,20,20));
   const mk=t=>m.ov.filter(o=>t>=o[1]-.2&&t<o[2]).map(o=>{const a=o.slice(3);if(o[0]==='d'){const w=a[4].length*3.1+4,v=Math.abs(a[2]-a[0])<Math.abs(a[3]-a[1]);return bx([(a[0]+a[2])/2+(a[5]??(v?w+6:0)),(a[1]+a[3])/2+(a[6]??(v?0:15))],w,9)}return o[0]==='z'||o[0]==='b'?null:bx(a,o[0]==='w'?17:10,o[0]==='w'?17:10)}).filter(Boolean);
   const pos=[],set=[];for(let i=0;i<N;i++)pos.push(m.A.map(a=>{const[x,y,r]=a.f(i/10);return{x,y,r}}));
   const last=m.order&&m.order.length>1&&!m.alt?m.A.map(a=>({x:a.x,y:a.y,r:a.r})):null,done=[];
@@ -153,8 +154,8 @@ const f1=n=>Math.round(n*10)/10;
 const lamps=a=>{const e=EXT[a.type]||EXT.car,w=Math.min(e[0]-2.6,7.4),h=a.type==='cart'?14:e[2]-(a.type==='car'||a.type==='cart'?0:.6),dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.6" fill="#ffa500" opacity=".35"/><circle cx="${x}" cy="${y}" r="2.4" fill="#ffa500" stroke="#fff" stroke-width=".6"/>`;
   if(a.type==='bike'||a.type==='horse'){const arm=s=>`<path d="M${s*5} -1H${s*13}" stroke="#f2c9a0" stroke-width="2.6" stroke-linecap="round"/>`;return['',arm(-1),arm(1),'']}
   if(!MOTOR.has(a.type)||a.type==='tram')return['','','',''];
-  const x=a.type==='moto'?4:w;
-  return[(a.type==='moto'?[0]:[-w+1.6,w-1.6]).map(x=>`<rect x="${x-3.4}" y="${h-3}" width="6.8" height="3.6" rx="1.6" fill="#ff1f2d" stroke="#fff" stroke-width=".5"/><ellipse cx="${x}" cy="${h+3}" rx="5" ry="4" fill="#ff1f2d" opacity=".35"/>`).join(''),dot(-x,-e[1]+3)+dot(-x,h-2),dot(x,-e[1]+3)+dot(x,h-2),[-w+1.6,w-1.6].map(x=>`<path d="M${x-2} ${h}L${x-5} ${h+15}H${x+5}L${x+2} ${h}Z" fill="#fff" opacity=".55"/><rect x="${x-3.2}" y="${h-3}" width="6.4" height="4" rx="1.6" fill="#fff" stroke="#14233a" stroke-width=".8"/>`).join('')]};
+  const two=/^mo/.test(a.type),x=two?4:w;
+  return[(two?[0]:[-w+1.6,w-1.6]).map(x=>`<rect x="${x-3.4}" y="${h-3}" width="6.8" height="3.6" rx="1.6" fill="#ff1f2d" stroke="#fff" stroke-width=".5"/><ellipse cx="${x}" cy="${h+3}" rx="5" ry="4" fill="#ff1f2d" opacity=".35"/>`).join(''),dot(-x,-e[1]+3)+dot(-x,h-2),dot(x,-e[1]+3)+dot(x,h-2),[-w+1.6,w-1.6].map(x=>`<path d="M${x-2} ${h}L${x-5} ${h+15}H${x+5}L${x+2} ${h}Z" fill="#fff" opacity=".55"/><rect x="${x-3.2}" y="${h-3}" width="6.4" height="4" rx="1.6" fill="#fff" stroke="#14233a" stroke-width=".8"/>`).join('')]};
 const pillAt=(a,p,t)=>{const o=t==='end'?a.lab1:a.lab(t),w=lw(a)/2;return[Math.max(w+1,Math.min(299-w,p.x+o[0])),Math.max(10,Math.min(190,p.y+o[1]))]};
 const INK='#14233a';
 const mark={
