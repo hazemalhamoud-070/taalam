@@ -2,7 +2,7 @@
    Works fully offline after the first visit. Also holds the shared ../brand files (same origin). To ship an update: run `node tools/sw-update.mjs`
    (refreshes ASSETS and VERSION below), upload, and the app shows an "update" banner. */
 /* @generated-start (tools/sw-update.mjs) */
-const VERSION = '6116c4f4a0';
+const VERSION = 'd1518d7683';
 const ASSETS = [
   './',
   './index.html',

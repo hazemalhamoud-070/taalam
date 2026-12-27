@@ -87,9 +87,10 @@ function fact(id, m) { const T = Math.round(m.dur / .05), S = Array.from({ lengt
   for (const f of (FACTS[id] || '').split(' ').filter(Boolean)) { facts++; const [n, v] = f.split(':'), x = v && k(v), p = me >= 0 && x >= 0 && x !== me && pass(x); let ok = false; const V = []; if (me >= 0) for (let i = 0; i < T && S[i][me].y > -10; i++) V.push(speed(i));
     if (n === 'left') ok = p ? p[0] < 0 && p[1] < -14 : false; else if (n === 'right') ok = p && p[0] < 0 && p[1] > 14;
     if (n === 'overtaken') ok = p && p[0] > 0 && p[1] > 14; if (n === 'overtakenr') ok = p && p[0] > 0 && p[1] < -14;
-    if (id === 'amb' || (n === 'left' && !ok && /amb/.test(m.A[x].type))) ok = p && p[0] > 0 && p[1] > 14; /* the ambulance passes on your left */
+    if (id === 'amb' || (n === 'left' && !ok && /amb|police/.test(m.A[x].type))) ok = p && p[0] > 0 && p[1] > 14; /* the ambulance passes on your left */
     if (n === 'behind') ok = S.every(s => s[me].y > s[x].y + 12 || s[x].y < -20);
     if (n === 'first') ok = cross(x, me) < 0 || Math.min(...V) < 1 && S.every(s => s[me].y > s[x].y + 14) && (S[0][x].x - S[0][me].x) * (E[x].x - E[me].x) < 0; /* or it crosses in front of you while you wait */ if (n === 'after') ok = cross(x, me) > 0; if (n === 'pfirst') ok = cross(x, k('A')) < 0;
+    if (n === 'tail' || n === 'lead') ok = Math.abs(E[me].x - E[x].x) < 10 && (n === 'tail' ? E[x].y < E[me].y : E[x].y > E[me].y);
     if (n === 'stop') ok = V.some((q, i) => i > 8 && q < 1); if (n === 'go') ok = V.every(q => q > 8); if (n === 'slow') ok = Math.min(...V) < Math.max(...V) * .6;
     if (n === 'wide') ok = m.A.some((a, i) => { const q = i !== me && !MOTOR.has(a.type) && pass(i); return q && Math.abs(q[1]) > 38; });
     if (n === 'gap') { const o = m.A.findIndex((a, i) => S[0][i].r === 180 && MOTOR.has(a.type)), i = S.findIndex(s => s[me].x < 150); ok = o >= 0 && S[i][o].y > S[i][me].y; }
