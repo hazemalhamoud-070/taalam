@@ -51,7 +51,7 @@ function picQ(q,full){
 }
 /* the scene that plays after the answer (js/sim.js). id: a question or a rule 'topic.number'; alt: the wrong option that was chosen */
 const hasSim=id=>!!DB.play&&Object.prototype.hasOwnProperty.call(DB.SIMS,id);
-const simCap=s=>{const n=k=>k==='me'?T('you'):k||'';return bx(DB.CAP[s[1]][L].replace('{x}',n(s[2])).replace('{y}',n(s[3])))};
+const simCap=s=>{const n=k=>k==='me'?T('you'):DB.CAP[k]?DB.CAP[k][L]:k||'',t=DB.CAP[s[1]][L].replace('{x}',n(s[2])).replace('{y}',n(s[3]));return bx(L==='ar'?t:t.charAt(0).toLocaleUpperCase(L)+t.slice(1))};
 function simIn(el,id,spec,alt,auto){
   try{DB.play(el,{spec,def:DB.SIMS[id],you:T('you'),cap:simCap,T,ic,alt,auto});return true}catch(e){return false}
 }
