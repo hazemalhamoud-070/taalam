@@ -1,0 +1,19 @@
+/* Reading pages of the driving theory (made by tools/theory-pages.mjs). Colours, fonts and header: brand/shell.css, layout: kalimat/kalimat.css */
+.t-ab{max-width:38em}
+.topics a>svg{width:44px;height:44px}
+[dir=ltr] .topics .pre{text-align:left}
+[dir=ltr] .k-back svg,[dir=ltr] .pn svg{transform:scaleX(-1)}
+.t-rules>li{display:grid;gap:16px;padding-block:24px;border-bottom:1px solid var(--line)}
+.t-rules p:first-child{font-weight:600;font-size:18px}
+.t-nl{color:var(--muted);margin-top:8px}[dir=rtl] .t-nl{text-align:right}
+.t-pic svg{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
+.t-pic.sg{background:var(--field);border-radius:var(--r-lg);padding:20px;display:grid;place-items:center}
+.t-pic.sg svg{width:132px;border-radius:0}
+h3{margin:0;font:600 19px/1.6 var(--f-body)}
+.t-qs>li{padding-block:24px;border-bottom:1px solid var(--line);max-width:44em}
+.t-qs ul{margin-top:8px}.t-qs ul li{padding-block:4px;padding-inline-start:16px;position:relative}
+.t-qs ul li::before{content:"";position:absolute;inset-inline-start:0;top:17px;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+summary{display:inline-flex;align-items:center;min-height:48px;color:var(--action);font-weight:600;cursor:pointer}
+details p+p{margin-top:4px}
+.pn{padding-bottom:40px}
+@media (min-width:700px){.t-rules>li{grid-template-columns:1fr 360px;gap:32px;align-items:center}}
