@@ -1,3 +1,5 @@
+/* the old address on GitHub Pages sends everyone to the real site */
+if (location.hostname === 'hazemalhamoud-070.github.io') location.replace('https://altariq.nl' + location.pathname.replace(/^\/taalam/, '') + location.search + location.hash);
 /* القائمة الجانبية المشتركة. Shared side menu: adds a button as the first item of .sh-in and a modal drawer (<dialog>).
    <link rel="stylesheet" href="{rel}brand/menu.css"> <script src="{rel}brand/menu.js" defer></script>
    Before leaving it fires a cancelable window event "mt:navigate" {detail:{href}}: preventDefault() to ask first, then navigate yourself.

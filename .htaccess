@@ -38,6 +38,9 @@ ErrorDocument 404 /taalam/404.html
   RewriteRule ^(supabase|docs|tests|tools|deploy|node_modules|madrasa/tools)(/|$) - [F,L]
   RewriteRule (^|/)(package(-lock)?\.json|[^/]*\.(md|mjs|sql|py|sh|log|bak|old|orig|swp|tmp|zip|tar|gz))$ - [F,L]
 
+  # the first version of the driving section lived here; saved progress has the same key and stays
+  RewriteRule ^rijbewijs(/|$) https://altariq.nl/madrasa/ [L,R=301]
+
   # ---------- force HTTPS (also behind the host's proxy / CDN) ----------
   # not /.well-known/: the first SSL certificate check comes over http
   # one address: www goes to the bare domain (learning progress is stored per address)

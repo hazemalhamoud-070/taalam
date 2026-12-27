@@ -6,7 +6,7 @@ import { Q, TOPICS } from '../madrasa/js/data/index.js';
 import { SCN } from '../madrasa/js/scenes.js';
 import { SIGNS } from '../madrasa/js/signs.js';
 process.chdir(new URL('..', import.meta.url).pathname);
-const SITE = 'https://hazemalhamoud-070.github.io/taalam/', PER = 8, DAY = process.argv[2] || new Date().toISOString().slice(0, 10);
+const SITE = 'https://altariq.nl/', PER = 8, DAY = process.argv[2] || new Date().toISOString().slice(0, 10);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const kal = readFileSync('kalimat/hi/index.html', 'utf8');
 const csp = kal.match(/<meta http-equiv="Content-Security-Policy"[^>]*>/)[0], bust = kal.match(/<script>if[^<]*<\/script>/)[0];
