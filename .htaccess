@@ -40,6 +40,10 @@ ErrorDocument 404 /404.html
 
   # ---------- force HTTPS (also behind the host's proxy / CDN) ----------
   # not /.well-known/: the first SSL certificate check comes over http
+  # one address: www goes to the bare domain (learning progress is stored per address)
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
   RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
