@@ -18,7 +18,6 @@
 3. في **Redirect URLs** أضف هذه الثلاثة، كل واحد وحده:
    - `https://altariq.nl/`
    - `https://altariq.nl/madrasa/`
-   - `https://altariq.nl/rijbewijs/`
 4. اضغط **Save**.
 
 ### الخطوة 2: صفحة Google
