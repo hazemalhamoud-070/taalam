@@ -20,13 +20,13 @@ function answerOrder(id, q, d) {
   const l = who(a).map(lab);
   if (/volgorde/i.test(nl[0]) && l.length > 1) return l.join() === d.o.flat().join() ? 1 : say(id, `order ${d.o} but the answer is "${a}"`);
   if (/als laatste/i.test(ques) && l.length) return l[0] === d.o.flat().pop() ? 1 : say(id, `last ${d.o} but the answer is "${a}"`);
-  if (/(eerst|gaat voor|voorrang)/i.test(ques) && l.length === 1) return l[0] === d.o.flat()[0] ? 1 : say(id, `first ${d.o} but the answer is "${a}"`);
+  if (/(eerst|gaat voor|voorrang)/i.test(ques) && l.length === 1 && !/verleen je|wat betekent/i.test(ques)) return l[0] === d.o.flat()[0] ? 1 : say(id, `first ${d.o} but the answer is "${a}"`);
   return 0;
 }
 /* priority between two whose ways cross: true = a before b */
 const K = { S: 0, W: 1, N: 2, E: 3 };
 function before(spec, a, b) {
-  const has = (x, k) => (spec.m || []).some(m => m[0] === k && m[1] === x.dir), low = x => x.dir === 'S' && (spec.sg || []).some(g => /^(B6|STOP)$/.test(g[0]) && g[1] > 184 && g[2] > 134) || has(x, 'shark') || has(x, 'stop') || has(x, 'uitrit') || ((spec.dirt || '').includes(x.dir) && spec.dirt.length < 4);
+  const prio = (spec.sg || []).some(g => /^B[13]$/.test(g[0])); /* your road has priority */ const has = (x, k) => (spec.m || []).some(m => m[0] === k && m[1] === x.dir), low = x => x.dir === 'S' && (spec.sg || []).some(g => /^(B6|STOP)$/.test(g[0]) && g[1] > 184 && g[2] > 134) || has(x, 'shark') || has(x, 'stop') || has(x, 'uitrit') || ((spec.dirt || '').includes(x.dir) && spec.dirt.length < 4) || prio && /[WE]/.test(x.dir);
   const dir = x => x.dir !== 'A' ? x.dir : { 0: 'S', 90: 'W', 180: 'N', 270: 'E' }[(((x.r || 0) % 360) + 360) % 360] || 'A', walk = x => /ped|walkb|wheel/.test(x.type);
   const siren = x => x.type === 'amb' || x.type === 'police';
   if (siren(a) !== siren(b)) return siren(a);
@@ -54,11 +54,16 @@ function world(id, spec, m, alt) { const d = SIMS[id];
       const wrong = up && dx < 0 || dn && dx > 0 || rt && dy < 0 || lf && dy > 0;
       if (spec.k === 'x' || spec.k === 't') { if (Math.max(Math.abs(dx), Math.abs(dy)) > 34 && wrong && a.type !== 'tram' && !d.free && !passes(m, a, t)) side++; if (Math.abs(dx) > 27 && Math.abs(dy) > 27) off++; }
       if (spec.k === 'o') { const R = Math.hypot(dx, dy); if (R > 75 && wrong) side++; if (R < 36) off++; }
-      if (ROAD[spec.k]) { const [l, r] = ROAD[spec.k], R = spec.ramp === 'in' ? p.y > 120 ? 250 : p.y > 70 ? 215 + (p.y - 70) * .7 : r : spec.ramp ? p.y > 140 ? r : p.y > 90 ? 215 + (140 - p.y) * .7 : 250 + (spec.gore ? (90 - p.y) * .2 : 0) : spec.sh ? 241 : spec.bay ? 202 : r; if (p.x < l + 6 || p.x > R - 5) off++;
+      if (spec.bend) { /* distance to the middle of the road: 8 to 25 on the right */
+        const q = p.y > 125 ? dx : p.x < 85 ? 60 - p.y : Math.hypot(p.x - 85, p.y - 125) - 65; if (q > 26) off++; if (q < 7) side++; continue; }
+      if (spec.nar && p.y > spec.nar[0] - 6 && p.y < spec.nar[1] + 6 && Math.abs(dx) > 8) off++;
+      if (ROAD[spec.k]) { const [l, r] = ROAD[spec.k], R = spec.ramp === 'weave' ? 250 + Math.max(0, 45 - p.y, p.y - 155) * .4 : spec.ramp === 'in' ? p.y > 120 ? 250 : p.y > 70 ? 215 + (p.y - 70) * .7 : r : spec.ramp ? p.y > 140 ? r : p.y > 90 ? 215 + (140 - p.y) * .7 : 250 + (spec.gore ? (90 - p.y) * .2 : 0) : spec.sh ? 241 : spec.bay || spec.hat ? 204 : spec.busl ? 213 : spec.nic && p.y > spec.nic[0] + 6 && p.y < spec.nic[1] - 6 ? 246 : r; if (p.x < l + 6 || p.x > R - 5) off++;
         if (alt === undefined && spec.k === 'h' && !a.still && p.y > 6 && p.y < 34) { const i = p.x > 212 ? 3 : Math.round((p.x - 106) / 44); if ((spec.mx || [])[i] === 'X') return say(tag, `${a.name} drives under the red cross`); }
         if (alt === undefined && spec.gore && p.y < 60 && p.x > 206 && p.x - 8 < 214 + (70 - p.y) * .285) return say(tag, `${a.name} on the hatched area`);
         if (alt === undefined && spec.cut && (spec.cut === 'l' ? p.x - 9 < 88 + Math.max(0, Math.min(66, 96 - p.y)) * .606 : p.x + 9 > 213 - Math.max(0, Math.min(66, 96 - p.y)) * .62)) return say(tag, `${a.name} on the closed lane`);
         if (alt === undefined && spec.rs && p.y > spec.rs && Math.abs(p.x - 214) < 8) return say(tag, `${a.name} crosses the solid line`);
+        if (alt === undefined && spec.busl && !/bus/.test(a.type) && p.x > 178) return say(tag, `${a.name} on the bus lane`);
+        if (alt === undefined && spec.hat && p.x > 178 && p.y > spec.hat[0] - 14 && p.y < spec.hat[1] + 14) return say(tag, `${a.name} on the hatched area`);
         if (spec.k === 'r' && dn && dx > 0) side++;
         if (spec.k === 'r' && up && p.x < 141 && alt === undefined && a.v[i] > 5 && !passes(m, a, t)) side++;
         if (alt === undefined && spec.yl === 'solid' && Math.abs(dx) < 8) return say(tag, `${a.name} crosses the solid line`); }
@@ -94,6 +99,7 @@ function fact(id, m) { const T = Math.round(m.dur / .05), S = Array.from({ lengt
     if (n === 'stop') ok = V.some((q, i) => i > 8 && q < 1); if (n === 'go') ok = V.every(q => q > 8); if (n === 'slow') ok = Math.min(...V) < Math.max(...V) * .6;
     if (n === 'wide') ok = m.A.some((a, i) => { const q = i !== me && !MOTOR.has(a.type) && pass(i); return q && Math.abs(q[1]) > 38; });
     if (n === 'gap') { const o = m.A.findIndex((a, i) => S[0][i].r === 180 && MOTOR.has(a.type)), i = S.findIndex(s => s[me].x < 150); ok = o >= 0 && S[i][o].y > S[i][me].y; }
+    if (n === 'coast') ok = S.every(s => !s[me].brk); /* lets the car roll, no brake lights */
     if (n === 'x') { const [a, b] = v.split('-').map(Number); ok = E[me].x >= a && E[me].x <= b; }
     if (n === 'clear') ok = E[me].y - half(m.A[me]) >= +v; if (n === 'clear-') ok = E[me].y + half(m.A[me]) <= +v;
     if (n === 'd') ok = m.ov.some(o => o[0] === 'd' && o[7].replace(' ', '') === v); if (n === 'tri') ok = !!m.layers.at(-1)[1].tri && !m.layers[0][1].tri;
@@ -104,7 +110,7 @@ for (const id in FACTS) if (!SIMS[id]) say(id, 'facts without a scene');
 const free = []; let read = 0, crossings = 0, rules = 0, alts = 0;
 for (const id in SIMS) { n++; const d = SIMS[id], q = QM.get(id), rk = /^(\w+)\.(\d+)$/.exec(id);
   const spec0 = q ? q.img : rk && TOPICS.find(t => t.id === rk[1])?.rules[rk[2]]?.[4];
-  if (!spec0 || (typeof spec0 !== 'object' && !d.sc)) { say(id, 'no scene'); continue; } const spec = d.sc || spec0;
+  if (!d.sc && (!spec0 || typeof spec0 !== 'object')) { say(id, 'no scene'); continue; } const spec = d.sc || spec0;
   let m; try { m = build(spec, d); } catch (e) { say(id, e.stack.slice(0, 200)); continue; }
   if (d.o) { const O = d.o.flat(); if (d.free) free.push(id); if (q) read += answerOrder(id, q, d) || 0;
     const C = m.A.filter(a => O.includes(a.name)); for (const a of C) if (!a.turn) a.turn = 's';
