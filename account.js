@@ -1,5 +1,5 @@
 /* Taalam accounts: a free launch period (launchFree), later a 7-day trial, then an account (e-mail + password) and a 5 €/month subscription.
-   Shared by index.html (Dutch language) and rijbewijs/index.html. Arabic UI in فصحى مبسّطة.
+   Shared by index.html (Dutch language) and madrasa/index.html. Arabic UI in فصحى مبسّطة.
    Backend: Supabase; sign-in, account and sync are in brand/auth.js, consent in brand/consent.js, set-up in supabase/SETUP.md
    (supabase/connect.mjs fills in the config below). Until TAALAM_CONFIG has a project URL and its public (anon) key, the page runs in
    "local" mode: the trial is counted in this browser and sign-up shows that accounts open soon.
@@ -54,7 +54,7 @@
   }
   if (LOCK) needCss();
 
-  /* ---------- icons: the same drawings as brand/icons.js, copied because rijbewijs/ does not load that file ---------- */
+  /* ---------- icons: the same drawings as brand/icons.js ---------- */
   function svg(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>' }
   var IC = {
     close: svg('<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>'),

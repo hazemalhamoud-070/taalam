@@ -1,10 +1,10 @@
 /* مدرسة الطريق: العمل بدون إنترنت لقسم اللغة وصفحات الكلمات. Service worker for the root app (language section + kalimat/).
-   madrasa/ has its own worker and caches; this one never answers requests under madrasa/ or rijbewijs/.
+   madrasa/ has its own worker and caches; this one never answers requests under madrasa/ (rijbewijs/ is the old address, the server sends it on).
    Pages, css and js: network first, so an update shows on the next load; the copy is only for offline or a dead-slow network.
    Fonts, icons and pictures in brand/: cache first, per VERSION.
    VERSION = hash of the files in SHELL. If a file in the list changes, change VERSION, so that offline copies are renewed too. */
 /* @generated-start */
-const VERSION = '236aaa5c65';
+const VERSION = 'dff1ca4e0c';
 const SHELL = [
   './',
   './account.js',

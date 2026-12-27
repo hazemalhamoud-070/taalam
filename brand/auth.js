@@ -9,7 +9,7 @@
   'use strict';
   var me = document.currentScript, ROOT = new URL('../', me && me.src || location.href).href, DAY = 864e5;
   var RETURN_KEY = 'mt-auth-return', CODE_KEY = 'mt-auth-code', OPEN_KEY = 'mt-app-open', META_KEY = 'mt-sync', RELOAD_KEY = 'mt-sync-reload', KEPT_KEY = 'mt-kept', UI_KEY = 'nl-ar-a0-ui', EXAM_KEY = 'madrasa-exam-v1', FORMAT = 1;
-  var PATHS = ['', 'madrasa/', 'rijbewijs/'];
+  var PATHS = ['', 'madrasa/'];
   var HASHES = ['#lesson', '#words', '#grammar', '#tests', '#games', '#badges', '#lessons', '#exam', '#smart', '#wrong', '#flash', '#settings'];
   var MIN_PW = 10, WAIT = 60;                        // seconds before another code may be asked: Supabase refuses sooner
 
@@ -151,7 +151,7 @@
   function writeLocal(sec, data, replace) { var raw = replace ? null : lsJson(KEYS[sec]); return lsSet(KEYS[sec], JSON.stringify(Object.assign({}, isObj(raw) ? raw : {}, data))); }
   function here() { return location.href.split(/[?#]/)[0].replace(/index\.html$/, ''); }
   /* sections this page holds in memory: writing them needs a reload, or the page would write its old copy back */
-  function live() { return here() === ROOT + 'madrasa/' || here() === ROOT + 'rijbewijs/' ? ['drive'] : here() === ROOT ? ['lang', 'games'] : []; }
+  function live() { return here() === ROOT + 'madrasa/' ? ['drive'] : here() === ROOT ? ['lang', 'games'] : []; }
 
   async function syncSection(sec, uid) {
     for (var tries = 0; tries < 4; tries++) {
